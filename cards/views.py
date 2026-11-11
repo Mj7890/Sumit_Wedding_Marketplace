@@ -5,7 +5,7 @@ from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
 from django.db.models import Q
-from .models import WeddingCard, Category, Review, Customization, CartItem, Order, OrderItem, PrinterCardOrder, EmailOTP
+from .models import WeddingCard, Category, Review, Customization, CartItem, Order, OrderItem, PrinterCardOrder, EmailOTP, VideoTemplate, VideoProject
 from .forms import CustomizationForm, ReviewForm, UserRegistrationForm, PrinterCardOrderForm
 
 
@@ -690,3 +690,197 @@ def contact(request):
             messages.error(request, 'Please fill all required fields.')
         return redirect('contact')
     return render(request, 'cards/contact.html', {'categories': categories})
+
+
+# ── DIGITAL VIDEO INVITATION CONTROLLERS (Invito AI Blueprint) ───────────────
+
+import json
+from django.views.decorators.csrf import csrf_exempt
+from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
+import base64
+import uuid
+
+
+def video_catalog(request):
+    """Browse animated video invitation templates."""
+    templates = VideoTemplate.objects.filter(is_active=True)
+    selected_cat = request.GET.get('category', '').strip()
+    search = request.GET.get('q', '').strip()
+
+    if selected_cat:
+        templates = templates.filter(category=selected_cat)
+    if search:
+        templates = templates.filter(Q(title__icontains=search) | Q(description__icontains=search) | Q(category__icontains=search))
+
+    categories = list(VideoTemplate.objects.filter(is_active=True).values_list('category', flat=True).distinct())
+
+    return render(request, 'cards/video_catalog.html', {
+        'templates': templates,
+        'categories': categories,
+        'selected_category': selected_cat,
+        'search': search,
+    })
+
+
+def video_studio(request, video_id):
+    """
+    Invito AI-style coordinate visual authoring environment.
+    Normalized 1080x1920 canvas with real-time text and timeline editing.
+    """
+    template = get_object_or_404(VideoTemplate, video_id=video_id, is_active=True)
+    raw_data = template.raw_json or {}
+    clips = raw_data.get('clips', [])
+
+    project_id = request.GET.get('project_id')
+    project = None
+    if project_id:
+        try:
+            project = VideoProject.objects.get(pk=project_id)
+            if project.custom_clips_data:
+                clips = project.custom_clips_data
+        except VideoProject.DoesNotExist:
+            pass
+
+    return render(request, 'cards/video_studio.html', {
+        'template': template,
+        'clips_json': json.dumps(clips),
+        'template_json': json.dumps(raw_data),
+        'project': project,
+    })
+
+
+@csrf_exempt
+def api_save_video_project(request):
+    """Saves user project draft state (Phase 5: State Serialization)."""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        video_id = data.get('video_id')
+        project_id = data.get('project_id')
+        clips_data = data.get('clips', [])
+        bride_name = data.get('bride_name', '')
+        groom_name = data.get('groom_name', '')
+        wedding_date = data.get('wedding_date', '')
+        venue = data.get('venue', '')
+
+        template = get_object_or_404(VideoTemplate, video_id=video_id)
+
+        user = request.user if request.user.is_authenticated else None
+
+        if project_id:
+            project = VideoProject.objects.get(pk=project_id)
+            project.custom_clips_data = clips_data
+            project.bride_name = bride_name
+            project.groom_name = groom_name
+            project.wedding_date = wedding_date
+            project.venue = venue
+            project.save()
+        else:
+            title = f"{bride_name} & {groom_name} Video Invitation" if bride_name and groom_name else f"Video Invitation - {template.title}"
+            project = VideoProject.objects.create(
+                user=user,
+                template=template,
+                title=title,
+                bride_name=bride_name,
+                groom_name=groom_name,
+                wedding_date=wedding_date,
+                venue=venue,
+                custom_clips_data=clips_data,
+                status='draft',
+            )
+
+        return JsonResponse({
+            'status': 'success',
+            'project_id': project.pk,
+            'redirect_url': f'/video-projects/{project.pk}/',
+        })
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+@csrf_exempt
+def api_render_video_project(request, project_id):
+    """
+    Triggers rendering pipeline (Phase 6 & 7: Decision Gate & Rendering).
+    Bifurcates: 'draft' (free watermarked) vs 'order' (clean HD).
+    """
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
+
+    try:
+        data = json.loads(request.body) if request.body else {}
+        order_type = data.get('type', 'draft')
+
+        project = get_object_or_404(VideoProject, pk=project_id)
+        project.status = 'processing'
+        project.is_watermarked = (order_type == 'draft')
+        project.save()
+
+        # In production, this queues a Celery worker with FFmpeg.
+        # For instant demo, we map the template preview or generated sample:
+        preview_url = project.template.preview_url
+        if not preview_url and project.template.raw_json.get('clips'):
+            preview_url = project.template.raw_json['clips'][0].get('image', '')
+
+        project.rendered_video_url = preview_url
+        project.status = 'completed'
+        project.save()
+
+        return JsonResponse({
+            'status': 'success',
+            'project_id': project.pk,
+            'video_url': project.rendered_video_url,
+        })
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+def api_video_project_status(request, project_id):
+    """Status polling endpoint queried every 5-10s (Phase 8)."""
+    project = get_object_or_404(VideoProject, pk=project_id)
+    return JsonResponse({
+        'status': project.status,
+        'is_watermarked': project.is_watermarked,
+        'video_url': project.rendered_video_url,
+        'title': project.title,
+    })
+
+
+@csrf_exempt
+def api_upload_face(request):
+    """Receives cropped circular face cutout PNG from Cropper.js."""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        img_data = data.get('image', '')  # Base64 dataURL
+        if ',' in img_data:
+            img_data = img_data.split(',')[1]
+
+        binary_data = base64.b64decode(img_data)
+        filename = f"face_cutouts/{uuid.uuid4().hex}.png"
+        saved_path = default_storage.save(filename, ContentFile(binary_data))
+        file_url = default_storage.url(saved_path)
+
+        return JsonResponse({'status': 'success', 'url': file_url})
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+def video_project_detail(request, project_id):
+    """Renders finished video invitation preview, download, and WhatsApp share page."""
+    project = get_object_or_404(VideoProject, pk=project_id)
+    
+    # Generate WhatsApp share text
+    couple = f"{project.bride_name} & {project.groom_name}" if project.bride_name else project.title
+    share_msg = f"💍 You're warmly invited to our Wedding Celebration! Check out our video invitation here: {request.build_absolute_uri()}"
+
+    return render(request, 'cards/video_project_detail.html', {
+        'project': project,
+        'whatsapp_msg': share_msg,
+    })
+

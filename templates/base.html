@@ -319,6 +319,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
   <!-- Nav links -->
   <ul class="nav-links">
     <li><a href="{% url 'marketplace' %}">Collection</a></li>
+    <li><a href="{% url 'video_catalog' %}" style="color:#f0d080;">🎬 Video Invites</a></li>
     <li><a href="{% url 'about' %}">About</a></li>
     <li><a href="{% url 'contact' %}">Contact</a></li>
     {% if user.is_authenticated %}
@@ -413,6 +414,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
   <ul class="mobile-menu-links">
     <li><a href="{% url 'home' %}" onclick="toggleMenu()">🏠 Home</a></li>
     <li><a href="{% url 'marketplace' %}" onclick="toggleMenu()">🃏 Collection</a></li>
+    <li><a href="{% url 'video_catalog' %}" onclick="toggleMenu()" class="m-gold">🎬 Video Invites</a></li>
     <li><a href="{% url 'about' %}" onclick="toggleMenu()">ℹ About Us</a></li>
     <li><a href="{% url 'contact' %}" onclick="toggleMenu()">📞 Contact</a></li>
     {% if user.is_authenticated %}

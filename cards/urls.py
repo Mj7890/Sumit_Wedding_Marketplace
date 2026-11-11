@@ -25,4 +25,12 @@ urlpatterns = [
     path('search-suggestions/', views.search_api, name='search_suggestions'),
     path('about/', views.about, name='about'),
     path('contact/', views.contact, name='contact'),
+    # Digital Video Invitation Engine (Invito AI Pipeline)
+    path('video-invitations/', views.video_catalog, name='video_catalog'),
+    path('video-studio/<int:video_id>/', views.video_studio, name='video_studio'),
+    path('video-projects/<int:project_id>/', views.video_project_detail, name='video_project_detail'),
+    path('api/video/save-project/', views.api_save_video_project, name='api_save_video_project'),
+    path('api/video/render/<int:project_id>/', views.api_render_video_project, name='api_render_video_project'),
+    path('api/video/project/<int:project_id>/status/', views.api_video_project_status, name='api_video_project_status'),
+    path('api/video/upload-face/', views.api_upload_face, name='api_upload_face'),
 ]
