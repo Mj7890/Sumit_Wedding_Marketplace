@@ -31,7 +31,8 @@
   padding: 0.5rem 1.2rem; border-radius: 4px; font-family: 'Jost', sans-serif;
   font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
   font-weight: 500; cursor: pointer; transition: all 0.25s; border: none;
-  display: inline-flex; align-items: center; gap: 0.4rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 44px; touch-action: manipulation;
 }
 .s-btn-ghost {
   background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);
@@ -180,12 +181,52 @@
   background: #181826; border: 1px solid rgba(255,255,255,0.12);
   border-radius: 12px; width: 100%; max-width: 500px; padding: 2rem;
   box-shadow: 0 20px 60px rgba(0,0,0,0.7); position: relative;
+  max-height: 90vh; overflow-y: auto;
 }
 .modal-card h3 {
   font-family: 'Cormorant Garamond', serif; font-size: 1.8rem;
   color: #f0d080; margin-bottom: 0.5rem; font-weight: 300;
 }
-.cropper-container-box { width: 100%; height: 320px; background: #000; margin: 1rem 0; }
+.cropper-container-box {
+  width: 100%; height: 300px; max-height: 50vh; background: #000; margin: 1rem 0;
+  touch-action: none; /* Required for Cropper touch/pinch gestures */
+}
+
+/* ── MOBILE / HYBRID APP RESPONSIVENESS ── */
+@media (max-width: 850px) {
+  .studio-root {
+    height: auto; min-height: calc(100vh - 65px);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .studio-header {
+    padding: 0 1rem;
+    height: auto; min-height: 56px;
+    flex-wrap: wrap; gap: 0.5rem; padding-top: 0.5rem; padding-bottom: 0.5rem;
+  }
+  .studio-workspace {
+    grid-template-columns: 1fr;
+    display: flex; flex-direction: column;
+    overflow: visible;
+  }
+  .canvas-stage-wrap {
+    min-height: 440px; height: 58vh;
+    padding: 0.8rem; overflow: hidden;
+  }
+  .studio-timeline-rail {
+    position: relative; right: 0; bottom: auto; left: auto;
+    width: 100%; height: 86px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    padding: 0 1rem;
+  }
+  .studio-timeline-rail::-webkit-scrollbar { display: none; }
+  .timeline-clip-card { touch-action: manipulation; }
+  .studio-inspector {
+    border-left: none;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    width: 100%; padding: 1.25rem 1rem;
+    overflow-y: visible;
+  }
+}
 </style>
 {% endblock %}
 
@@ -361,10 +402,18 @@ function applyResponsiveScale() {
   const canvas = document.getElementById('masterCanvas');
   if (!stage || !canvas) return;
 
-  // Scale to fit available stage height (leave space for timeline)
-  const availableH = stage.offsetHeight - 110;
-  const scale = (availableH * 0.94) / 1920;
-  canvas.style.transform = `scale(${scale})`;
+  const isMobile = window.innerWidth <= 850;
+  // On desktop, timeline sits at bottom inside stageWrap (96px). On mobile, timeline is stacked.
+  const timelineSpace = isMobile ? 12 : 110;
+  const availableH = Math.max(180, stage.clientHeight - timelineSpace);
+  const availableW = Math.max(180, stage.clientWidth - 20);
+
+  // 9:16 master resolution is 1080w x 1920h
+  const scaleH = (availableH * 0.94) / 1920;
+  const scaleW = availableW / 1080;
+  const scale = Math.min(scaleH, scaleW);
+
+  canvas.style.transform = `scale(${Math.max(0.15, scale)})`;
 }
 
 window.addEventListener('resize', applyResponsiveScale);

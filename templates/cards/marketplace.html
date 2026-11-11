@@ -18,6 +18,7 @@
   background:white; cursor:pointer; text-decoration:none; color:var(--text);
   font-size:0.75rem; font-weight:500; letter-spacing:0.04em;
   transition:all 0.25s; box-shadow:0 1px 6px var(--shadow);
+  touch-action: manipulation;
 }
 .cat-pill:hover  { border-color:var(--gold); color:var(--gold); transform:translateY(-1px); box-shadow:0 4px 14px var(--shadow); }
 .cat-pill.active { background:var(--deep); color:white; border-color:var(--deep); box-shadow:0 4px 14px rgba(59,42,42,0.25); }
@@ -47,16 +48,61 @@
   perspective: 1200px;
   -webkit-perspective: 1200px;
   height: 450px;
+  touch-action: manipulation;
 }
 .flip-hint-btn {
   position: absolute; top: 0.7rem; left: 0.7rem; z-index: 5;
   background: rgba(20,10,5,0.75); backdrop-filter: blur(8px);
   color: #f7e7a8; border: 1px solid rgba(212,175,55,0.5);
-  font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 0.25rem 0.65rem; border-radius: 20px; cursor: pointer;
-  transition: all 0.2s;
+  font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.35rem 0.85rem; border-radius: 20px; cursor: pointer;
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s; touch-action: manipulation;
 }
 .flip-hint-btn:hover { background: #d4af37; color: #201005; }
+
+@media (max-width: 768px) {
+  .cat-filter-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0.4rem 1.2rem 0.8rem;
+    margin-left: -1.2rem;
+    margin-right: -1.2rem;
+    scroll-snap-type: x mandatory;
+    gap: 0.5rem;
+  }
+  .cat-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+  }
+  .search-row {
+    flex-direction: column;
+    width: 100%;
+  }
+  .search-input, .sort-select, .search-row .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .card-3d-wrap {
+    height: 440px;
+    max-width: 100%;
+  }
+}
 </style>
 {% endblock %}
 
@@ -181,4 +227,17 @@
   </div>
 
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Reliable 3D flip card interaction for mobile tap & desktop click
+document.querySelectorAll('.card-3d-wrap').forEach(wrap => {
+  wrap.addEventListener('click', (e) => {
+    // If the tap/click is on an action button or link inside the card, allow normal execution
+    if (e.target.closest('a') || e.target.closest('button')) return;
+    wrap.classList.toggle('flipped');
+  });
+});
+</script>
 {% endblock %}

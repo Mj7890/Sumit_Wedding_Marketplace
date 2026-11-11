@@ -3,8 +3,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}Vows & Blooms{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title>{% block title %}Arts By Graphic — Royal Wedding Stationery &amp; Video Invitations{% endblock %}</title>
+<meta name="description" content="Handcrafted Indian wedding invitation cards, royal gold-foil embossed stationery, and 9:16 vertical digital video invitations with interactive studio.">
+<link rel="icon" type="image/png" href="{% static 'logo.png' %}">
+<link rel="apple-touch-icon" href="{% static 'logo.png' %}">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -38,7 +41,13 @@
     inset 0 0 35px rgba(184,147,90,0.05);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-html{scroll-behavior:smooth;}
+html{
+  scroll-behavior:smooth;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+  max-width:100vw;
+}
 body{
   font-family:'Jost',sans-serif;
   background: var(--cream);
@@ -48,6 +57,14 @@ body{
   color:var(--text);
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+  max-width:100vw;
+}
+button, a, input, select, textarea {
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
 
 /* ══════════════════════════════════════════
@@ -208,7 +225,11 @@ body{
 
 /* NAV */
 nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
-  padding:0.75rem 3rem;background:rgba(20, 10, 6, 0.94);backdrop-filter:blur(20px);
+  padding:0.75rem 3rem;
+  padding-top:max(0.75rem, env(safe-area-inset-top));
+  padding-left:max(3rem, env(safe-area-inset-left));
+  padding-right:max(3rem, env(safe-area-inset-right));
+  background:rgba(20, 10, 6, 0.94);backdrop-filter:blur(20px);
   border-bottom:2px solid #b38728;box-shadow:0 8px 24px rgba(15, 6, 3, 0.35);}
 .nav-logo-img{display:flex;align-items:center;gap:0.7rem;text-decoration:none;flex-shrink:0;}
 .nav-logo-image{height:46px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));}
@@ -323,7 +344,9 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 /* ── HAMBURGER BUTTON ── */
 .hamburger{
   display:none;flex-direction:column;gap:5px;cursor:pointer;
-  background:none;border:none;padding:6px;z-index:200;flex-shrink:0;
+  background:none;border:none;padding:10px;z-index:200;flex-shrink:0;
+  min-width:44px;min-height:44px;align-items:center;justify-content:center;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 .hamburger span{
   display:block;width:24px;height:2px;background:rgba(255,255,255,0.85);
@@ -339,25 +362,33 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
   background:rgba(10,10,20,0.98);backdrop-filter:blur(20px);
   z-index:150;flex-direction:column;align-items:center;justify-content:center;
   gap:0;overflow-y:auto;
+  padding-top:max(2.5rem, env(safe-area-inset-top));
+  padding-bottom:max(2rem, env(safe-area-inset-bottom));
+  padding-left:max(1rem, env(safe-area-inset-left));
+  padding-right:max(1rem, env(safe-area-inset-right));
 }
 .mobile-menu.open{display:flex;}
-.mobile-menu-links{list-style:none;text-align:center;width:100%;padding:2rem 1.5rem;}
+.mobile-menu-links{list-style:none;text-align:center;width:100%;padding:1.5rem 1.5rem;}
 .mobile-menu-links li{border-bottom:1px solid rgba(255,255,255,0.06);}
 .mobile-menu-links li:first-child{border-top:1px solid rgba(255,255,255,0.06);}
 .mobile-menu-links a{
-  display:block;padding:1.1rem 1.5rem;
+  display:flex;align-items:center;justify-content:center;
+  min-height:48px;padding:0.8rem 1.5rem;
   font-size:1rem;letter-spacing:0.15em;text-transform:uppercase;
   color:rgba(255,255,255,0.75);text-decoration:none;
   transition:all 0.2s;font-family:'Jost',sans-serif;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 .mobile-menu-links a:hover,.mobile-menu-links a:active{color:#f0d080;background:rgba(200,150,46,0.08);}
 .mobile-menu-links .m-gold{color:#f0d080;}
 .mobile-menu-links .m-blue{color:#38bdf8;}
 .mobile-menu-links .m-purple{color:#c084fc;font-weight:500;}
 .mobile-menu-close{
-  position:absolute;top:1rem;right:1.2rem;
-  background:none;border:none;color:rgba(255,255,255,0.5);
+  position:absolute;top:max(1rem, env(safe-area-inset-top));right:max(1.2rem, env(safe-area-inset-right));
+  background:none;border:none;color:rgba(255,255,255,0.7);
   font-size:1.8rem;cursor:pointer;line-height:1;padding:0.5rem;
+  min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 .mobile-cart-badge{background:var(--rose);color:white;border-radius:50%;
   width:18px;height:18px;font-size:0.6rem;display:inline-flex;
@@ -366,16 +397,21 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 /* logout form inside mobile menu */
 .mobile-menu-links .m-logout-form{margin:0;}
 .mobile-menu-links .m-logout-btn{
-  width:100%;display:block;padding:1.1rem 1.5rem;
+  width:100%;display:flex;align-items:center;justify-content:center;
+  min-height:48px;padding:0.8rem 1.5rem;
   font-size:1rem;letter-spacing:0.15em;text-transform:uppercase;
   color:rgba(239,68,68,0.8);background:none;border:none;cursor:pointer;
   font-family:'Jost',sans-serif;text-align:center;transition:all 0.2s;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
 .mobile-menu-links .m-logout-btn:hover{color:#ef4444;background:rgba(239,68,68,0.08);}
 
 @media(max-width:768px){
   nav{
     padding:0.6rem 1rem;
+    padding-top:max(0.75rem, env(safe-area-inset-top));
+    padding-left:max(1rem, env(safe-area-inset-left));
+    padding-right:max(1rem, env(safe-area-inset-right));
     gap:0;
   }
   .nav-logo-image{height:36px;}
@@ -754,6 +790,9 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
   .footer-bottom {
     border-top: 1px solid rgba(255,255,255,0.06);
     padding: 1.2rem 3rem;
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    padding-left: max(3rem, env(safe-area-inset-left));
+    padding-right: max(3rem, env(safe-area-inset-right));
     display: flex; justify-content: space-between; align-items: center;
     flex-wrap: wrap; gap: 0.8rem; max-width: 100%;
   }
@@ -762,8 +801,8 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
   .footer-legal a { font-size: 0.65rem; color: rgba(255,255,255,0.25); text-decoration: none; transition: color 0.2s; }
   .footer-legal a:hover { color: #c8962e; }
   @media(max-width:768px){
-    .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; padding: 2.5rem 1.5rem; }
-    .footer-bottom { padding: 1rem 1.5rem; }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; padding: 2.5rem 1.5rem; padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); }
+    .footer-bottom { padding: 1rem 1.5rem; padding-bottom: max(2rem, env(safe-area-inset-bottom)); padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); }
   }
   @media(max-width:480px){ .footer-inner { grid-template-columns: 1fr; } }
   </style>
@@ -817,20 +856,18 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     <!-- Contact -->
     <div class="footer-col">
       <div class="footer-col-title">Contact</div>
-      <a href="#">📞 9312666004</a>
-      <a href="#">📞 9315705376</a>
-      <a href="#">📍 Sonia Nagar, Gali No. 4</a>
-      <a href="#">Near Patwa Mandir</a>
-      <a href="#">Indrapuri Ashram Road</a>
-      <a href="#">Loni, Ghaziabad</a>
+      <a href="tel:+919312666004">📞 +91 93126 66004</a>
+      <a href="tel:+919315705376">📞 +91 93157 05376</a>
+      <a href="mailto:info@artsbygraphic.com">✉️ info@artsbygraphic.com</a>
+      <a href="https://maps.google.com/?q=Loni+Ghaziabad+Patwa+Mandir" target="_blank" rel="noopener">📍 Sonia Nagar, Gali No. 4, Loni, Ghaziabad</a>
     </div>
   </div>
 
   <div class="footer-bottom">
-    <div class="footer-copy">© 2024 Arts By Graphic. All rights reserved.</div>
+    <div class="footer-copy">© {% now "Y" %} Arts By Graphic. All rights reserved.</div>
     <div class="footer-links footer-legal">
-      <a href="#">Privacy Policy</a>
-      <a href="#">Terms of Service</a>
+      <a href="{% url 'about' %}">Privacy Policy</a>
+      <a href="{% url 'about' %}">Terms of Service</a>
       <a href="{% url 'design_system' %}">🎨 Design System Showcase</a>
       <a href="{% url 'about' %}">About Us</a>
       <a href="{% url 'contact' %}">Contact</a>

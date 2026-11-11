@@ -586,6 +586,59 @@ body.theme-minimal .wish-card {
     grid-column: span 1;
   }
 }
+
+@media(max-width: 768px) {
+  .bento-page {
+    padding: 1.5rem 0.8rem 4rem;
+  }
+  .bento-card {
+    padding: 1.25rem 1rem;
+    border-radius: 16px;
+  }
+  .bento-grid-container {
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  .col-span-12, .col-span-8, .col-span-7, .col-span-6, .col-span-5, .col-span-4 {
+    grid-column: span 1;
+  }
+  .countdown-box {
+    padding: 0.8rem 0.25rem;
+  }
+  .countdown-num {
+    font-size: 1.6rem;
+  }
+  .btn-pill {
+    min-height: 44px;
+    width: 100%;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .theme-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    touch-action: manipulation;
+  }
+  .bento-input {
+    min-height: 44px;
+  }
+  .toggle-choice {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .bento-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .theme-switch-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
 </style>
 {% endblock %}
 
