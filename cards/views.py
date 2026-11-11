@@ -728,10 +728,12 @@ def video_catalog(request):
     })
 
 
+@login_required(login_url='login')
 def video_studio(request, video_id):
     """
     Digital Video Invitation coordinate visual authoring environment.
     Normalized 1080x1920 canvas with real-time text and timeline editing.
+    Requires user authentication before accessing studio or saving edits.
     """
     template = get_object_or_404(VideoTemplate, video_id=video_id, is_active=True)
     raw_data = template.raw_json or {}
@@ -757,9 +759,17 @@ def video_studio(request, video_id):
 
 @csrf_exempt
 def api_save_video_project(request):
-    """Saves user project draft state (Phase 5: State Serialization)."""
+    """Saves user project draft state (Requires user login)."""
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            'status': 'error',
+            'code': 'login_required',
+            'message': 'Please log in to save and customize your video invitation.',
+            'login_url': '/login/'
+        }, status=401)
 
     try:
         data = json.loads(request.body)
@@ -815,6 +825,14 @@ def api_render_video_project(request, project_id):
     """
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            'status': 'error',
+            'code': 'login_required',
+            'message': 'Please log in to render your video invitation.',
+            'login_url': '/login/'
+        }, status=401)
 
     try:
         data = json.loads(request.body) if request.body else {}
@@ -875,6 +893,14 @@ def api_upload_face(request):
     """Receives cropped circular face cutout PNG from Cropper.js."""
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
+
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            'status': 'error',
+            'code': 'login_required',
+            'message': 'Please log in to upload face cutout photos.',
+            'login_url': '/login/'
+        }, status=401)
 
     try:
         data = json.loads(request.body)

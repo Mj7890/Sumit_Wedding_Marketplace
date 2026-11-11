@@ -1,4 +1,5 @@
 from django.urls import path
+from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
@@ -22,6 +23,7 @@ urlpatterns = [
     # Dashboard & Admin Upload
     path('dashboard/', views.dashboard, name='dashboard'),
     path('admin-upload/', views.admin_upload_collection, name='admin_upload_collection'),
+    path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
     path('logout/', views.custom_logout, name='logout'),
     path('search-suggestions/', views.search_api, name='search_suggestions'),
     path('api/search/', views.search_api, name='api_search'),

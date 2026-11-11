@@ -523,8 +523,16 @@ class ViewEndpointsTests(TestCase):
         self.assertIn("templates", response.context)
         self.assertEqual(len(response.context["templates"]), 1)
 
-    def test_video_studio_view_success(self):
-        """video_studio view should return HTTP 200 for valid video_id."""
+    def test_video_studio_view_requires_login(self):
+        """Unauthenticated access to video_studio view redirects to login page."""
+        url = reverse("video_studio", kwargs={"video_id": self.video_template.video_id})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login/", response.url)
+
+    def test_video_studio_view_success_authenticated(self):
+        """video_studio view should return HTTP 200 for authenticated user and valid video_id."""
+        self.client.force_login(self.user)
         response = self.client.get(reverse("video_studio", kwargs={"video_id": self.video_template.video_id}))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "cards/video_studio.html")
@@ -533,7 +541,8 @@ class ViewEndpointsTests(TestCase):
         self.assertIn("template_json", response.context)
 
     def test_video_studio_view_404_for_unknown_template(self):
-        """video_studio view should return HTTP 404 for non-existent video_id."""
+        """video_studio view should return HTTP 404 for non-existent video_id when logged in."""
+        self.client.force_login(self.user)
         response = self.client.get(reverse("video_studio", kwargs={"video_id": 99999}))
         self.assertEqual(response.status_code, 404)
 
@@ -603,8 +612,21 @@ class APIEndpointsTests(TestCase):
         data = response.json()
         self.assertEqual(data["status"], "error")
 
+    def test_api_save_video_project_requires_login(self):
+        """Unauthenticated POST to api_save_video_project returns HTTP 401."""
+        payload = {"video_id": self.template.video_id, "clips": []}
+        response = self.client.post(
+            reverse("api_save_video_project"),
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 401)
+        data = response.json()
+        self.assertEqual(data["code"], "login_required")
+
     def test_api_save_video_project_creates_new_project(self):
-        """POST with valid JSON saves a new VideoProject draft and returns project_id."""
+        """POST with valid JSON saves a new VideoProject draft when authenticated."""
+        self.client.force_login(self.user)
         payload = {
             "video_id": self.template.video_id,
             "bride_name": "Radhika",
@@ -632,7 +654,8 @@ class APIEndpointsTests(TestCase):
         self.assertEqual(len(project.custom_clips_data), 1)
 
     def test_api_save_video_project_updates_existing_project(self):
-        """POST with existing project_id updates the existing VideoProject."""
+        """POST with existing project_id updates the existing VideoProject when authenticated."""
+        self.client.force_login(self.user)
         project = VideoProject.objects.create(
             template=self.template,
             bride_name="Original Bride",
@@ -684,8 +707,21 @@ class APIEndpointsTests(TestCase):
         response = self.client.get(reverse("api_video_project_status", kwargs={"project_id": 99999}))
         self.assertEqual(response.status_code, 404)
 
+    def test_api_render_video_project_requires_login(self):
+        """Unauthenticated POST to api_render_video_project returns HTTP 401."""
+        project = VideoProject.objects.create(template=self.template, status="draft")
+        response = self.client.post(
+            reverse("api_render_video_project", kwargs={"project_id": project.pk}),
+            data=json.dumps({"type": "draft"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 401)
+        data = response.json()
+        self.assertEqual(data["code"], "login_required")
+
     def test_api_render_video_project(self):
-        """api_render_video_project POST triggers rendering and returns processing status."""
+        """api_render_video_project POST triggers rendering when authenticated."""
+        self.client.force_login(self.user)
         project = VideoProject.objects.create(
             template=self.template,
             status="draft",
@@ -719,6 +755,8 @@ class VideoInvitationEngineTests(TestCase):
 
     def setUp(self):
         self.client = Client()
+        self.user = User.objects.create_user(username="enguser", password="password123")
+        self.client.force_login(self.user)
         self.template = VideoTemplate.objects.create(
             video_id=901,
             title="Royal Rajasthani Wedding Video",
@@ -949,6 +987,8 @@ class BentoItineraryAndRSVPEndpointsTests(TestCase):
 
     def setUp(self):
         self.client = Client()
+        self.user = User.objects.create_user(username="enguser", password="password123")
+        self.client.force_login(self.user)
         self.template = VideoTemplate.objects.create(
             video_id=401,
             title="Royal Palace Video",
