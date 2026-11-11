@@ -16,6 +16,9 @@ This documentation suite provides a complete end-to-end architectural and design
 | **[3. Low-Level Design (LLD)](LLD.md)** | Technical implementations, database schema, and view algorithms. | Complete Mermaid ER diagram, data dictionary for all 9 models, form classes, business logic algorithms, 3-step OTP state machine. |
 | **[4. Data Flow & Security (DFD)](DATA_FLOW_AND_SECURITY.md)** | Process decompositions and threat modeling. | DFD Levels 0, 1, and 2, STRIDE threat model, authorization boundaries, CSRF/XSS defenses. |
 | **[5. API & Scaling Guide](API_AND_SCALING_GUIDE.md)** | Interface contracts and production readiness. | Live autocomplete API specification, Mailbuster contract, database indexing, PostgreSQL migration, code quality audit. |
+| **[6. Video Invitation Architecture](VIDEO_INVITATION_SYSTEM_ARCHITECTURE.md)** | Animated 9:16 vertical video studio specification. | Normalized 1080x1920 canvas, Invito AI importer, multi-layer personalization, FFmpeg rendering pipeline. |
+| **[7. Product Roadmap & Component Flowchart](PRODUCT_ROADMAP_AND_COMPONENT_FLOWCHART.md)** | PM vision, master component flowchart & roadmap. | End-to-end component lifecycle, Existing vs. Planned feature matrix, Sprints 1 to 5, AARRR growth KPIs. |
+
 
 ---
 

@@ -59,3 +59,4 @@ for name, url in PORTRAITS:
         print(f"Error processing {name}: {e}")
 
 print("\nDone! All high quality Bride and Groom face PNGs stored in media/.")
+
