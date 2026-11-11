@@ -22,7 +22,9 @@ urlpatterns = [
     # Dashboard & Admin Upload
     path('dashboard/', views.dashboard, name='dashboard'),
     path('admin-upload/', views.admin_upload_collection, name='admin_upload_collection'),
+    path('logout/', views.custom_logout, name='logout'),
     path('search-suggestions/', views.search_api, name='search_suggestions'),
+    path('api/search/', views.search_api, name='api_search'),
     path('about/', views.about, name='about'),
     path('contact/', views.contact, name='contact'),
     # Digital Video Invitation Engine (Invito AI Pipeline)
@@ -33,4 +35,10 @@ urlpatterns = [
     path('api/video/render/<int:project_id>/', views.api_render_video_project, name='api_render_video_project'),
     path('api/video/project/<int:project_id>/status/', views.api_video_project_status, name='api_video_project_status'),
     path('api/video/upload-face/', views.api_upload_face, name='api_upload_face'),
+    # UI/UX 10-Style Design System Showcase
+    path('design-system/', views.design_system_showcase, name='design_system'),
+    # Feature 3.3: Bento Grid Wedding Itinerary & RSVP Module
+    path('itinerary/', views.bento_itinerary, name='bento_itinerary'),
+    path('itinerary/<int:project_id>/', views.bento_itinerary, name='bento_itinerary_project'),
+    path('api/rsvp/', views.api_submit_rsvp, name='api_submit_rsvp'),
 ]

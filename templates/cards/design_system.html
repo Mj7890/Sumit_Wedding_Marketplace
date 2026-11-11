@@ -1,0 +1,726 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}UI/UX Design System Showcase — 10 Modern Aesthetics{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── SHOWCASE ROOT ── */
+.ds-page {
+  padding: 4rem 1.5rem 6rem;
+  background: radial-gradient(ellipse at 50% 15%, #181528 0%, #0d0d16 50%, #06060c 100%);
+  color: #eee; min-height: 100vh;
+}
+.ds-header { text-align: center; max-width: 800px; margin: 0 auto 3rem; }
+.ds-eyebrow {
+  font-size: 0.68rem; letter-spacing: 0.35em; text-transform: uppercase;
+  color: #f0d080; margin-bottom: 0.8rem; display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.ds-eyebrow::before, .ds-eyebrow::after {
+  content: ''; width: 28px; height: 1px; background: #f0d080; opacity: 0.4;
+}
+.ds-h1 {
+  font-family: 'Cormorant Garamond', serif; font-size: clamp(2.4rem, 5.5vw, 4rem);
+  font-weight: 300; color: white; line-height: 1.15; margin-bottom: 0.8rem;
+}
+.ds-h1 em { font-style: italic; color: #f0d080; }
+.ds-sub { font-size: 0.95rem; color: rgba(255,255,255,0.55); line-height: 1.7; }
+
+/* ── STYLE SWITCHER TABS ── */
+.ds-tabs-wrap {
+  max-width: 1100px; margin: 0 auto 3rem;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem;
+}
+.ds-tab-btn {
+  padding: 0.55rem 1.2rem; border-radius: 40px; font-family: 'Jost', sans-serif;
+  font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.25s; border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.7);
+  display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.ds-tab-btn:hover {
+  background: rgba(255,255,255,0.1); color: white; border-color: rgba(240, 208, 128, 0.4);
+  transform: translateY(-2px);
+}
+.ds-tab-btn.active {
+  background: linear-gradient(135deg, #c8962e, #8b5a0a); color: white;
+  border-color: #f0d080; box-shadow: 0 4px 20px rgba(200,150,46,0.4);
+}
+
+/* ── PREVIEW STAGE ── */
+.ds-stage {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem;
+  align-items: start;
+}
+.ds-info-col h2 {
+  font-family: 'Cormorant Garamond', serif; font-size: 2.2rem;
+  color: #f0d080; font-weight: 300; margin-bottom: 0.6rem;
+}
+.ds-info-desc { font-size: 0.92rem; color: rgba(255,255,255,0.7); line-height: 1.7; margin-bottom: 1.5rem; }
+.ds-feature-list { list-style: none; margin-bottom: 2rem; }
+.ds-feature-list li {
+  font-size: 0.85rem; color: rgba(255,255,255,0.8); margin-bottom: 0.6rem;
+  display: flex; align-items: baseline; gap: 0.6rem;
+}
+.ds-feature-list li::before { content: '✦'; color: #f0d080; font-size: 0.8rem; }
+.ds-code-box {
+  background: #090910; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px; padding: 1.2rem; font-family: monospace;
+  font-size: 0.78rem; color: #a5b4fc; overflow-x: auto;
+  line-height: 1.6; max-height: 250px;
+}
+
+/* ── 1. SKEUOMORPHISM STYLE ── */
+.skeuo-card-demo {
+  background: linear-gradient(135deg, #fffef9 0%, #f7f1e5 100%);
+  border: 1px solid #dfd3be;
+  box-shadow: 
+    0 1px 3px rgba(0,0,0,0.06),
+    0 12px 28px rgba(59,42,42,0.14),
+    0 30px 60px rgba(59,42,42,0.22),
+    inset 0 0 50px rgba(184,147,90,0.08);
+  border-radius: 4px; padding: 3rem 2.5rem; text-align: center;
+  position: relative; color: #3b2a2a;
+}
+.skeuo-foil-text {
+  background: linear-gradient(180deg, #ffe6a3 0%, #d4af37 40%, #aa771c 80%, #80500e 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0px 1px 1px rgba(255,255,255,0.9)) drop-shadow(0px -1px 1px rgba(0,0,0,0.45));
+  font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 700;
+}
+.skeuo-wax-seal {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #dc2626 0%, #991b1b 60%, #450a0a 100%);
+  box-shadow: 
+    inset 0 2px 4px rgba(255,255,255,0.4),
+    inset 0 -3px 6px rgba(0,0,0,0.65),
+    0 8px 20px rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  color: #fef08a; font-size: 1.4rem; margin: 1.5rem auto 0;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* ── 2. NEUMORPHISM STYLE ── */
+.neu-card-demo {
+  background: #252538;
+  border-radius: 24px;
+  box-shadow: 
+    12px 12px 28px #191926,
+    -12px -12px 28px #31314a;
+  padding: 3rem 2.5rem; text-align: center; color: #eee;
+}
+.neu-btn {
+  background: #252538; border-radius: 14px;
+  box-shadow: 6px 6px 14px #191926, -6px -6px 14px #31314a;
+  border: none; padding: 0.8rem 1.8rem; color: #f0d080;
+  font-family: 'Jost', sans-serif; font-size: 0.8rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer;
+  transition: all 0.2s;
+}
+.neu-btn:active {
+  box-shadow: inset 4px 4px 8px #191926, inset -4px -4px 8px #31314a;
+}
+.neu-inset-box {
+  background: #252538; border-radius: 12px;
+  box-shadow: inset 5px 5px 10px #191926, inset -5px -5px 10px #31314a;
+  padding: 0.8rem 1.2rem; font-size: 0.85rem; color: #aaa;
+  margin: 1.5rem 0;
+}
+
+/* ── 3. GLASSMORPHISM STYLE ── */
+.glass-card-demo {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 25px 60px rgba(0,0,0,0.4),
+    inset 0 1px 1px rgba(255,255,255,0.4);
+  border-radius: 20px; padding: 3rem 2.5rem; text-align: center;
+  position: relative; overflow: hidden;
+}
+.glass-card-demo::before {
+  content: ''; position: absolute; top: -50px; left: -50px; width: 150px; height: 150px;
+  border-radius: 50%; background: rgba(240, 208, 128, 0.35); filter: blur(40px); pointer-events: none;
+}
+
+/* ── 4. CLAYMORPHISM STYLE ── */
+.clay-card-demo {
+  background: #fbf5eb;
+  border-radius: 36px;
+  box-shadow: 
+    16px 20px 36px rgba(184, 147, 90, 0.25),
+    inset -10px -10px 18px rgba(0, 0, 0, 0.07),
+    inset 10px 10px 18px rgba(255, 255, 255, 0.95);
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  padding: 3rem 2.5rem; text-align: center; color: #4a3728;
+}
+.clay-pill-btn {
+  background: linear-gradient(135deg, #facc15, #eab308);
+  border-radius: 50px; border: 2px solid rgba(255,255,255,0.8);
+  box-shadow: 
+    6px 8px 18px rgba(234, 179, 8, 0.35),
+    inset -4px -4px 8px rgba(0,0,0,0.1),
+    inset 4px 4px 8px rgba(255,255,255,0.6);
+  padding: 0.8rem 2rem; color: #422006; font-weight: 600;
+  font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ── 5. NEO-BRUTALISM STYLE ── */
+.brutal-card-demo {
+  background: #ffffff;
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0px #000;
+  border-radius: 0px; padding: 2.5rem;
+  color: #000; text-align: center;
+}
+.brutal-badge {
+  background: #a855f7; color: white; border: 2px solid #000;
+  box-shadow: 3px 3px 0px #000; padding: 0.3rem 0.8rem;
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+  display: inline-block; margin-bottom: 1rem;
+}
+.brutal-btn-demo {
+  background: #facc15; border: 3px solid #000;
+  box-shadow: 5px 5px 0px #000; padding: 0.85rem 1.8rem;
+  font-weight: 700; text-transform: uppercase; cursor: pointer;
+  font-family: 'Jost', sans-serif; transition: all 0.1s;
+}
+.brutal-btn-demo:active {
+  transform: translate(3px, 3px); box-shadow: 2px 2px 0px #000;
+}
+
+/* ── 6. MINIMALISM STYLE ── */
+.minimal-card-demo {
+  background: #ffffff; border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.03);
+  padding: 3.5rem 2.5rem; text-align: center; color: #222;
+}
+.minimal-hr {
+  width: 45px; height: 1px; background: rgba(0,0,0,0.25);
+  margin: 1.5rem auto;
+}
+
+/* ── 7. MAXIMALISM STYLE ── */
+.maximal-card-demo {
+  background: radial-gradient(ellipse at 50% 30%, #4a0e24 0%, #1c040d 70%, #0a0104 100%);
+  border: 2px solid #d4af37;
+  outline: 6px solid #1c040d; outline-offset: -12px;
+  box-shadow: 
+    0 0 35px rgba(212, 175, 55, 0.3),
+    0 25px 60px rgba(0,0,0,0.8);
+  padding: 3.2rem 2.5rem; text-align: center; color: #fff;
+  position: relative;
+}
+.maximal-ornament { font-size: 2.2rem; color: #d4af37; margin-bottom: 0.5rem; }
+
+/* ── 8. LIQUID GLASS STYLE ── */
+.liquid-card-demo {
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+  backdrop-filter: blur(28px) brightness(1.15);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 
+    0 30px 70px rgba(0,0,0,0.5),
+    inset 0 1px 2px rgba(255,255,255,0.6);
+  border-radius: 24px; padding: 3rem 2.5rem; text-align: center;
+  position: relative;
+}
+.liquid-card-demo::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 26px; padding: 2px;
+  background: linear-gradient(135deg, #f0d080, #ec4899, #38bdf8, #f0d080);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+}
+
+/* ── 9. BENTO GRID STYLE ── */
+.bento-wrap-demo {
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem;
+}
+.bento-tile {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 1.4rem; backdrop-filter: blur(12px);
+}
+.bento-tile-large { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; }
+.bento-clock-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; text-align: center; margin-top: 0.6rem; }
+.bento-num { font-size: 1.4rem; font-weight: 700; color: #f0d080; }
+.bento-lbl { font-size: 0.55rem; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+
+/* ── 10. SPATIAL UI STYLE ── */
+.spatial-stage-box {
+  perspective: 1200px; transform-style: preserve-3d;
+}
+.spatial-card-demo {
+  background: rgba(26, 26, 40, 0.85);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 20px; padding: 3rem 2.5rem; text-align: center;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+  transform: translateZ(0);
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s ease;
+  cursor: pointer;
+}
+.spatial-card-demo:hover {
+  transform: translateZ(40px) translateY(-10px) rotateX(6deg);
+  box-shadow: 0 35px 80px rgba(0,0,0,0.7), 0 0 40px rgba(200,150,46,0.3);
+}
+
+.ds-copy-btn {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.75); border-radius: 4px; padding: 0.3rem 0.75rem;
+  font-size: 0.7rem; font-family: 'Jost', sans-serif; cursor: pointer;
+  letter-spacing: 0.05em; transition: all 0.2s;
+}
+.ds-copy-btn:hover {
+  background: rgba(200,150,46,0.15); border-color: rgba(200,150,46,0.5); color: #f0d080;
+}
+
+@media(max-width: 900px) {
+  .ds-stage { grid-template-columns: 1fr; gap: 2.5rem; }
+}
+@media(max-width: 600px) {
+  .ds-page { padding: 3rem 1rem 5rem; }
+  .ds-h1 { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+  .skeuo-card-demo, .neu-card-demo, .glass-card-demo,
+  .clay-card-demo, .brutal-card-demo, .minimal-card-demo,
+  .maximal-card-demo, .liquid-card-demo, .spatial-card-demo {
+    padding: 2.2rem 1.4rem;
+  }
+  .bento-wrap-demo { grid-template-columns: 1fr; }
+  .bento-tile-large { grid-row: auto; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ds-page">
+  <!-- HEADER -->
+  <header class="ds-header">
+    <p class="ds-eyebrow">✦ Interactive Design System Playground</p>
+    <h1 class="ds-h1">10 Modern Design Aesthetics for<br><em>Wedding Stationery &amp; Studio</em></h1>
+    <p class="ds-sub">Explore and test the 10 visual design paradigms specified in <code>UI/UX_Design.md</code>. Click on any style tab below to see the interactive wedding card and CSS architecture.</p>
+  </header>
+
+  <!-- STYLE SWITCHER TABS -->
+  <nav class="ds-tabs-wrap" id="styleTabs">
+    <button class="ds-tab-btn active" onclick="switchStyle('skeuomorphism')">📜 Skeuomorphism</button>
+    <button class="ds-tab-btn" onclick="switchStyle('neumorphism')">🔘 Neumorphism</button>
+    <button class="ds-tab-btn" onclick="switchStyle('glassmorphism')">💎 Glassmorphism</button>
+    <button class="ds-tab-btn" onclick="switchStyle('claymorphism')">🎈 Claymorphism</button>
+    <button class="ds-tab-btn" onclick="switchStyle('brutalism')">⚡ Neo-Brutalism</button>
+    <button class="ds-tab-btn" onclick="switchStyle('minimalism')">🕊️ Minimalism</button>
+    <button class="ds-tab-btn" onclick="switchStyle('maximalism')">👑 Royal Maximalism</button>
+    <button class="ds-tab-btn" onclick="switchStyle('liquid')">💧 Liquid Glass</button>
+    <button class="ds-tab-btn" onclick="switchStyle('bento')">🍱 Bento Grid</button>
+    <button class="ds-tab-btn" onclick="switchStyle('spatial')">🪐 Spatial UI</button>
+  </nav>
+
+  <!-- INTERACTIVE PREVIEW STAGE -->
+  <main class="ds-stage">
+    <!-- LEFT: Interactive Preview Render -->
+    <div id="previewContainer">
+      <!-- Injected by JavaScript -->
+    </div>
+
+    <!-- RIGHT: Style Explanation & CSS Code -->
+    <div class="ds-info-col">
+      <h2 id="styleTitle">Skeuomorphism</h2>
+      <p class="ds-info-desc" id="styleDesc">Emulates physical handmade cotton wedding paper, metallic hot-stamped gold foil typography, and embossed wax seals. Ideal for traditional heritage stationery and Rajputana royal cards.</p>
+
+      <ul class="ds-feature-list" id="featureList">
+        <li>Heavy, tactile cotton paper stock with subtle fiber shading.</li>
+        <li>Embossed metallic gold foil hot stamping.</li>
+        <li>Physical wax stamp seal with ambient occlusion drop shadow.</li>
+      </ul>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem;">
+        <h4 style="font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:#f0d080;margin:0;">CSS Implementation Recipe</h4>
+        <button id="copyCssBtn" onclick="copyCss()" class="ds-copy-btn">📋 Copy CSS</button>
+      </div>
+      <pre class="ds-code-box" id="codeBox"></pre>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ── 10 STYLES DATA REGISTRY ── */
+const stylesData = {
+  skeuomorphism: {
+    title: "1. Skeuomorphism (Tactile Paper & Gold Foil)",
+    desc: "Emulates the physical texture of handmade cotton wedding stationery, metallic hot-stamped gold foil typography, and authentic embossed wax seals. Ideal for traditional heritage and Rajputana Royal cards.",
+    features: [
+      "Heavy handmade cotton paper gradient with subtle fiber shading.",
+      "Embossed 3D metallic gold foil typography with cast highlights.",
+      "Realistic red wax seal badge with insignia emblem.",
+      "Multi-layered ambient occlusion card drop shadows."
+    ],
+    html: `
+      <div class="skeuo-card-demo">
+        <p style="font-size:0.75rem;letter-spacing:0.25em;text-transform:uppercase;color:#80500e;margin-bottom:0.8rem;">✦ Wedding Invitation ✦</p>
+        <h2 class="skeuo-foil-text">Ananya &amp; Kabir</h2>
+        <div style="width:40px;height:1px;background:#c8962e;margin:1rem auto;"></div>
+        <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;margin-bottom:0.4rem;">Request the honour of your presence</p>
+        <p style="font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;color:#665;">Saturday, 14th December 2024<br>Udaivilas Palace, Udaipur</p>
+        <div class="skeuo-wax-seal">ॐ</div>
+      </div>
+    `,
+    css: `.skeuo-card {
+  background: linear-gradient(135deg, #fffef9 0%, #f7f1e5 100%);
+  border: 1px solid #dfd3be;
+  box-shadow: 
+    0 1px 3px rgba(0,0,0,0.06),
+    0 12px 28px rgba(59,42,42,0.14),
+    0 30px 60px rgba(59,42,42,0.22);
+}
+.skeuo-gold-foil {
+  background: linear-gradient(180deg, #ffe6a3 0%, #d4af37 40%, #aa771c 80%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px #fff) drop-shadow(0 -1px 1px rgba(0,0,0,0.45));
+}`
+  },
+
+  neumorphism: {
+    title: "2. Neumorphism ('Soft UI' Extruded Surfaces)",
+    desc: "Soft, continuous forms that seem to push out seamlessly from the background substrate using dual directional lighting. Ideal for tactile quantity counters, customizer steppers, and filter buttons.",
+    features: [
+      "Extruded raised surface using dual light & dark shadow blending.",
+      "Inset debossed state for active inputs and pressed toggles.",
+      "Clean monochromatic surface harmony without harsh borders."
+    ],
+    html: `
+      <div class="neu-card-demo">
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2rem;color:#f0d080;margin-bottom:0.5rem;">Soft UI Customizer</h2>
+        <p style="font-size:0.8rem;opacity:0.6;margin-bottom:1.5rem;">Tactile extruded wedding stationery controls</p>
+        <div class="neu-inset-box">👰 Bride: Ananya Sharma</div>
+        <div class="neu-inset-box">🤵 Groom: Kabir Oberoi</div>
+        <button class="neu-btn">✦ Press To Confirm</button>
+      </div>
+    `,
+    css: `.neu-card {
+  background: #252538;
+  border-radius: 24px;
+  box-shadow: 
+    12px 12px 28px #191926,
+    -12px -12px 28px #31314a;
+}
+.neu-inset {
+  box-shadow: 
+    inset 5px 5px 10px #191926,
+    inset -5px -5px 10px #31314a;
+}`
+  },
+
+  glassmorphism: {
+    title: "3. Glassmorphism (Frosted Glass & Iridescence)",
+    desc: "Simulates floating translucent frosted glass sheets over vibrant, atmospheric backdrops. Highly aesthetic for video studio inspector sidebars, modal dialogues, and modern evening invitations.",
+    features: [
+      "Deep optical backdrop blur (24px) with saturation boost.",
+      "Semi-transparent glass surface with specular white top highlight.",
+      "Vibrant luminous bokeh blur reflections beneath the card."
+    ],
+    html: `
+      <div class="glass-card-demo">
+        <p style="font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;color:#f0d080;margin-bottom:0.8rem;">✦ Evening Reception ✦</p>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:white;font-weight:300;margin-bottom:0.5rem;">Ananya &amp; Kabir</h2>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-bottom:1.8rem;">Join us under the starlight for Cocktails &amp; Celebration</p>
+        <button class="btn btn-gold" style="border-radius:30px;">RSVP Online</button>
+      </div>
+    `,
+    css: `.glass-panel {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 25px 60px rgba(0,0,0,0.4),
+    inset 0 1px 1px rgba(255,255,255,0.4);
+}`
+  },
+
+  claymorphism: {
+    title: "4. Claymorphism (Inflated 3D Friendly Forms)",
+    desc: "A playful, tactile evolution with smooth, puffy rounded geometry, double inner shadows, and soft ambient drop shadows. Best suited for interactive celebratory features, anniversary invitations, and couple caricatures.",
+    features: [
+      "Inflated cushion effect created via dual inner shadows (highlight & lowlight).",
+      "Large, pillowy border radiuses (36px).",
+      "Soft, warm celebratory pastel color tone."
+    ],
+    html: `
+      <div class="clay-card-demo">
+        <span style="font-size:2.5rem;display:block;margin-bottom:0.5rem;">💍</span>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:#4a3728;margin-bottom:0.4rem;">Ananya &amp; Kabir</h2>
+        <p style="font-size:0.88rem;color:#785842;margin-bottom:1.8rem;">We are getting married! Save our date.</p>
+        <button class="clay-pill-btn">Save Date ✦</button>
+      </div>
+    `,
+    css: `.clay-card {
+  background: #fbf5eb;
+  border-radius: 36px;
+  box-shadow: 
+    16px 20px 36px rgba(184, 147, 90, 0.25),
+    inset -10px -10px 18px rgba(0, 0, 0, 0.07),
+    inset 10px 10px 18px rgba(255, 255, 255, 0.95);
+  border: 3px solid rgba(255, 255, 255, 0.8);
+}`
+  },
+
+  brutalism: {
+    title: "5. Neo-Brutalism (Bold High-Contrast High-Fashion)",
+    desc: "Raw, confident, and high-energy design inspired by modernist graphic design and high-fashion editorial invitations. Features thick black outlines, stark unblurred hard drop shadows, and vibrant saturated accents.",
+    features: [
+      "Thick solid black borders (4px solid #000).",
+      "Hard unblurred offset drop shadows (8px 8px 0px #000).",
+      "High-contrast color blocks with uppercase typography."
+    ],
+    html: `
+      <div class="brutal-card-demo">
+        <span class="brutal-badge">⚡ SANGEET NIGHT ⚡</span>
+        <h2 style="font-size:2.5rem;font-weight:900;text-transform:uppercase;margin-bottom:0.5rem;line-height:1.1;">ANANYA<br>+ KABIR</h2>
+        <p style="font-weight:600;font-size:0.9rem;margin-bottom:1.5rem;">DECEMBER 14 · UDAIPUR</p>
+        <button class="brutal-btn-demo">ENTER THE PARTY →</button>
+      </div>
+    `,
+    css: `.brutal-card {
+  background: #ffffff;
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0px #000;
+}
+.brutal-btn {
+  background: #facc15;
+  border: 3px solid #000;
+  box-shadow: 5px 5px 0px #000;
+}`
+  },
+
+  minimalism: {
+    title: "6. Minimalism (Refined Modern Luxury)",
+    desc: "'Less is more' luxury stationery. Prioritizes generous whitespace, exquisite Cormorant Garamond typography, hairline dividers, and muted neutral color palettes. Perfect for contemporary high-end urban weddings.",
+    features: [
+      "Ample whitespace with serene breathing room.",
+      "Ultra-fine hairline separator lines.",
+      "Pure focus on typography and timeless elegance."
+    ],
+    html: `
+      <div class="minimal-card-demo">
+        <p style="font-size:0.68rem;letter-spacing:0.35em;text-transform:uppercase;color:#888;margin-bottom:1.5rem;">THE WEDDING OF</p>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:300;color:#111;margin-bottom:0.5rem;">Ananya &amp; Kabir</h2>
+        <div class="minimal-hr"></div>
+        <p style="font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;color:#555;">DECEMBER 14, 2024 · UDAIPUR</p>
+      </div>
+    `,
+    css: `.minimal-card {
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.03);
+  padding: 3.5rem 2.5rem;
+}`
+  },
+
+  maximalism: {
+    title: "7. Maximalism / Indian Royal Opulence",
+    desc: "Celebrates the rich grandeur of Indian weddings (Mughal, Rajputana, South Indian Temple weddings). Saturated crimson velvet gradients, intricate double gold borders, mandala emblems, and ornate flourishes.",
+    features: [
+      "Deep royal crimson and ruby velvet gradients.",
+      "Ornate double gold border with auspicious filigree.",
+      "Rich gold emblems (ॐ, 卐, ⚜, ❦)."
+    ],
+    html: `
+      <div class="maximal-card-demo">
+        <div class="maximal-ornament">⚜</div>
+        <p style="font-size:0.75rem;letter-spacing:0.3em;text-transform:uppercase;color:#d4af37;margin-bottom:0.5rem;">शुभ विवाह</p>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:#fdf0d5;margin-bottom:0.8rem;font-weight:600;">Ananya weds Kabir</h2>
+        <p style="font-size:0.88rem;color:#fce7f3;line-height:1.6;margin-bottom:1.5rem;">Royal Rajputana Palace Ceremony<br>Under the divine blessings of our ancestors</p>
+        <div style="font-size:1.4rem;color:#d4af37;">卐</div>
+      </div>
+    `,
+    css: `.maximal-card {
+  background: radial-gradient(ellipse at 50% 30%, #4a0e24 0%, #1c040d 70%, #0a0104 100%);
+  border: 2px solid #d4af37;
+  outline: 6px solid #1c040d;
+  outline-offset: -12px;
+  box-shadow: 0 0 35px rgba(212, 175, 55, 0.3);
+}`
+  },
+
+  liquid: {
+    title: "8. Liquid Glass (Refractive Fluid Glassmorphism)",
+    desc: "Advanced dynamic glass with iridescent border gradients, chromatic refraction, and fluid motion. Provides a mesmerizing, ultra-modern luxury feel for digital video studios and VIP invitations.",
+    features: [
+      "Dynamic multi-color gradient border clipping mask (gold, cyan, pink).",
+      "Optical refraction with 28px backdrop blur and brightness boost.",
+      "Deep holographic reflection glow."
+    ],
+    html: `
+      <div class="liquid-card-demo">
+        <span style="font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;color:#38bdf8;margin-bottom:0.8rem;display:block;">✦ VIP DIGITAL INVITATION ✦</span>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:white;font-weight:300;margin-bottom:0.6rem;">Ananya &amp; Kabir</h2>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-bottom:1.5rem;">An interactive animated digital experience</p>
+        <button class="btn btn-dark" style="background:#0a0a14;border:1px solid #f0d080;color:#f0d080;border-radius:30px;">Play Story ▶</button>
+      </div>
+    `,
+    css: `.liquid-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+  backdrop-filter: blur(28px) brightness(1.15);
+  border-radius: 24px;
+}
+.liquid-card::after {
+  background: linear-gradient(135deg, #f0d080, #ec4899, #38bdf8, #f0d080);
+}`
+  },
+
+  bento: {
+    title: "9. Bento Grid (Modular Information Architecture)",
+    desc: "Inspired by Apple product marketing and Japanese bento boxes. Breaks down wedding information (Couple story, ceremony countdown clock, venue map, RSVP pill) into clean, rounded, asymmetric modular tiles.",
+    features: [
+      "Asymmetric CSS Grid layout with weighted tiles.",
+      "Live countdown timer tile for the big day.",
+      "Clean unified 16px corner radiuses."
+    ],
+    html: `
+      <div class="bento-wrap-demo">
+        <div class="bento-tile bento-tile-large">
+          <div>
+            <span style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#f0d080;">✦ Main Event</span>
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:white;margin:0.3rem 0;">Ananya &amp; Kabir</h3>
+            <p style="font-size:0.75rem;color:rgba(255,255,255,0.6);">Udaivilas Palace, Udaipur</p>
+          </div>
+          <div style="font-size:0.75rem;color:#f0d080;margin-top:1rem;">December 14, 2024 →</div>
+        </div>
+        <div class="bento-tile">
+          <span style="font-size:0.65rem;text-transform:uppercase;color:rgba(255,255,255,0.5);">Countdown</span>
+          <div class="bento-clock-grid">
+            <div><div class="bento-num">28</div><div class="bento-lbl">Days</div></div>
+            <div><div class="bento-num">14</div><div class="bento-lbl">Hrs</div></div>
+            <div><div class="bento-num">32</div><div class="bento-lbl">Min</div></div>
+            <div><div class="bento-num">10</div><div class="bento-lbl">Sec</div></div>
+          </div>
+        </div>
+        <div class="bento-tile" style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:0.75rem;color:white;">RSVP Status: Confirmed</span>
+          <span style="color:#22c55e;">✔</span>
+        </div>
+        <div style="grid-column:span 2;text-align:center;margin-top:0.4rem;">
+          <a href="/itinerary/" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1.2rem;border-radius:20px;background:linear-gradient(135deg,#06b6d4,#0284c7);color:#fff;text-decoration:none;font-size:0.75rem;font-weight:600;letter-spacing:0.05em;box-shadow:0 4px 14px rgba(6,182,212,0.35);">
+            🍱 Open Full Live Bento Itinerary &amp; RSVP Module →
+          </a>
+        </div>
+      </div>
+    `,
+    css: `.bento-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1rem;
+}
+.bento-tile {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+}`
+  },
+
+  spatial: {
+    title: "10. Spatial UI (VisionOS Layered Depth & Elevation)",
+    desc: "Simulates next-generation spatial computing interfaces (inspired by Apple VisionOS). Uses 3D perspective, z-axis parallax elevation on hover, luminous edge specular highlights, and ambient light tracking.",
+    features: [
+      "Interactive 3D depth with CSS perspective (1200px).",
+      "Dynamic Z-axis translation and subtle tilt on hover.",
+      "Specular edge highlight reacting to spatial hover."
+    ],
+    html: `
+      <div class="spatial-stage-box">
+        <div class="spatial-card-demo">
+          <span style="font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:#f0d080;margin-bottom:0.8rem;display:block;">✦ SPATIAL 3D CARD ✦</span>
+          <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;color:white;font-weight:300;margin-bottom:0.4rem;">Ananya &amp; Kabir</h2>
+          <p style="font-size:0.82rem;color:rgba(255,255,255,0.6);margin-bottom:1.5rem;">Hover over this card to experience 3D spatial elevation</p>
+          <button class="btn btn-gold" style="border-radius:30px;">Open in 3D Stage</button>
+        </div>
+      </div>
+    `,
+    css: `.spatial-stage {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+.spatial-card:hover {
+  transform: translateZ(40px) translateY(-10px) rotateX(6deg);
+  box-shadow: 0 35px 80px rgba(0,0,0,0.7), 0 0 40px rgba(200,150,46,0.3);
+}`
+  }
+};
+
+/* ── SWITCHER FUNCTION ── */
+function switchStyle(key) {
+  const data = stylesData[key];
+  if (!data) return;
+
+  // Update tabs
+  document.querySelectorAll('.ds-tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('onclick').includes(key));
+  });
+
+  // Update Preview Render
+  document.getElementById('previewContainer').innerHTML = data.html;
+
+  // Update Details
+  document.getElementById('styleTitle').innerText = data.title;
+  document.getElementById('styleDesc').innerText = data.desc;
+  document.getElementById('codeBox').innerText = data.css;
+
+  // Update features list
+  document.getElementById('featureList').innerHTML = data.features.map(f => `<li>${f}</li>`).join('');
+
+  // Update URL hash without scroll jump
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', '#' + key);
+  }
+}
+
+/* ── COPY CSS FUNCTION ── */
+function copyCss() {
+  const code = document.getElementById('codeBox').innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(() => {
+      const btn = document.getElementById('copyCssBtn');
+      btn.textContent = '✔ Copied!';
+      setTimeout(() => { btn.textContent = '📋 Copy CSS'; }, 2000);
+    }).catch(() => fallbackCopy(code));
+  } else {
+    fallbackCopy(code);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  const btn = document.getElementById('copyCssBtn');
+  btn.textContent = '✔ Copied!';
+  setTimeout(() => { btn.textContent = '📋 Copy CSS'; }, 2000);
+}
+
+// Initialize on page load: sync with URL hash if present
+document.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash.replace('#', '').toLowerCase();
+  if (hash && stylesData[hash]) {
+    switchStyle(hash);
+  } else {
+    switchStyle('skeuomorphism');
+  }
+});
+
+// Support back/forward browser navigation
+window.addEventListener('hashchange', () => {
+  const hash = window.location.hash.replace('#', '').toLowerCase();
+  if (hash && stylesData[hash]) {
+    switchStyle(hash);
+  }
+});
+</script>
+{% endblock %}
+

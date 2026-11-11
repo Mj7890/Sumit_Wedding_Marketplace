@@ -56,6 +56,8 @@
 .hbtn-gold:hover   { transform:translateY(-2px); box-shadow:0 8px 28px rgba(200,150,46,0.55); }
 .hbtn-blue   { background:linear-gradient(135deg,#0ea5e9,#0369a1); color:white; box-shadow:0 4px 20px rgba(14,165,233,0.35); }
 .hbtn-blue:hover   { transform:translateY(-2px); box-shadow:0 8px 28px rgba(14,165,233,0.5); }
+.hbtn-purple { background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:white; box-shadow:0 4px 20px rgba(139,92,246,0.35); }
+.hbtn-purple:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(139,92,246,0.5); }
 .hbtn-ghost  { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.75); border:1px solid rgba(255,255,255,0.15); backdrop-filter:blur(8px); }
 .hbtn-ghost:hover  { background:rgba(255,255,255,0.12); color:#f0d080; border-color:#f0d080; }
 
@@ -229,7 +231,9 @@
     <p class="hero-sub">Discover handcrafted Indian wedding invitation cards — customize, order print, and share with everyone you love.</p>
     <div class="hero-btns">
       <a href="{% url 'marketplace' %}" class="hbtn hbtn-gold">✦ Browse Collection</a>
-      <a href="{% url 'marketplace' %}" class="hbtn hbtn-blue">🎨 Explore Designs</a>
+      <a href="{% url 'video_catalog' %}" class="hbtn hbtn-blue">🎬 Video Invites</a>
+      <a href="{% url 'bento_itinerary' %}" class="hbtn" style="background:linear-gradient(135deg,#06b6d4,#0284c7);color:white;box-shadow:0 4px 20px rgba(6,182,212,0.35);">🍱 Bento Itinerary</a>
+      <a href="{% url 'design_system' %}" class="hbtn hbtn-purple">🎨 Design System</a>
       {% if not user.is_authenticated %}
       <a href="{% url 'register' %}" class="hbtn hbtn-ghost">Create Account →</a>
       {% endif %}

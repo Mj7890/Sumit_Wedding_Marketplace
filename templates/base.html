@@ -22,9 +22,21 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
   border-bottom:1px solid rgba(200,150,46,0.18);}
 .nav-logo-img{display:flex;align-items:center;text-decoration:none;flex-shrink:0;}
 .nav-logo-image{height:48px;width:auto;object-fit:contain;}
-.nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+.nav-links{display:flex;align-items:center;gap:1.6rem;list-style:none;}
 .nav-links a{font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.7);text-decoration:none;opacity:1;transition:all 0.2s;}
 .nav-links a:hover{color:#f0d080;}
+.nav-ds-badge {
+  display:inline-flex !important; align-items:center; gap:0.35rem;
+  padding:0.32rem 0.8rem !important; border-radius:20px;
+  background:rgba(192,132,252,0.12); border:1px solid rgba(192,132,252,0.35);
+  color:#c084fc !important; font-weight:500; letter-spacing:0.08em;
+  transition:all 0.25s ease !important;
+}
+.nav-ds-badge:hover {
+  background:rgba(192,132,252,0.24) !important; border-color:rgba(192,132,252,0.65) !important;
+  color:#ffffff !important; box-shadow:0 0 16px rgba(192,132,252,0.35);
+  transform:translateY(-1px);
+}
 .nav-cart{position:relative;display:inline-flex;align-items:center;gap:0.4rem;}
 .cart-badge{background:var(--rose);color:white;border-radius:50%;width:18px;height:18px;
   font-size:0.65rem;display:flex;align-items:center;justify-content:center;position:absolute;top:-6px;right:-8px;}
@@ -131,6 +143,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 .mobile-menu-links a:hover,.mobile-menu-links a:active{color:#f0d080;background:rgba(200,150,46,0.08);}
 .mobile-menu-links .m-gold{color:#f0d080;}
 .mobile-menu-links .m-blue{color:#38bdf8;}
+.mobile-menu-links .m-purple{color:#c084fc;font-weight:500;}
 .mobile-menu-close{
   position:absolute;top:1rem;right:1.2rem;
   background:none;border:none;color:rgba(255,255,255,0.5);
@@ -320,6 +333,8 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
   <ul class="nav-links">
     <li><a href="{% url 'marketplace' %}">Collection</a></li>
     <li><a href="{% url 'video_catalog' %}" style="color:#f0d080;">🎬 Video Invites</a></li>
+    <li><a href="{% url 'bento_itinerary' %}" style="color:#38bdf8;">🍱 Itinerary</a></li>
+    <li><a href="{% url 'design_system' %}" class="nav-ds-badge">🎨 Design System</a></li>
     <li><a href="{% url 'about' %}">About</a></li>
     <li><a href="{% url 'contact' %}">Contact</a></li>
     {% if user.is_authenticated %}
@@ -367,7 +382,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
         {% endif %}
         <div style="border-top:1px solid rgba(255,255,255,0.06);margin:0.3rem 0;"></div>
         <!-- POST logout form — required by Django CSRF protection -->
-        <form method="post" action="/logout/" style="margin:0;">
+        <form method="post" action="{% url 'logout' %}" style="margin:0;">
           {% csrf_token %}
           <button type="submit" style="
             width:100%;display:flex;align-items:center;gap:0.6rem;
@@ -415,6 +430,8 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     <li><a href="{% url 'home' %}" onclick="toggleMenu()">🏠 Home</a></li>
     <li><a href="{% url 'marketplace' %}" onclick="toggleMenu()">🃏 Collection</a></li>
     <li><a href="{% url 'video_catalog' %}" onclick="toggleMenu()" class="m-gold">🎬 Video Invites</a></li>
+    <li><a href="{% url 'bento_itinerary' %}" onclick="toggleMenu()" class="m-blue">🍱 Bento Itinerary</a></li>
+    <li><a href="{% url 'design_system' %}" onclick="toggleMenu()" class="m-purple">🎨 Design System</a></li>
     <li><a href="{% url 'about' %}" onclick="toggleMenu()">ℹ About Us</a></li>
     <li><a href="{% url 'contact' %}" onclick="toggleMenu()">📞 Contact</a></li>
     {% if user.is_authenticated %}
@@ -427,7 +444,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     <li><a href="{% url 'admin_upload_collection' %}" onclick="toggleMenu()" class="m-gold">⬆ Upload Cards</a></li>
     {% endif %}
     <li>
-      <form method="post" action="/logout/" class="m-logout-form">
+      <form method="post" action="{% url 'logout' %}" class="m-logout-form">
         {% csrf_token %}
         <button type="submit" class="m-logout-btn">🚪 Logout ({{ user.username }})</button>
       </form>
@@ -574,6 +591,9 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
       <a href="{% url 'contact' %}">Contact Us</a>
       <a href="{% url 'printer_card_form' %}">Print Order Form</a>
       <a href="{% url 'marketplace' %}">Digital Cards</a>
+      <a href="{% url 'video_catalog' %}">Video Invitations</a>
+      <a href="{% url 'bento_itinerary' %}" style="color:#38bdf8;">🍱 Bento Itinerary &amp; RSVP</a>
+      <a href="{% url 'design_system' %}" style="color:#c084fc;">🎨 Design System Showcase</a>
       {% if user.is_authenticated %}
       <a href="{% url 'dashboard' %}">My Dashboard</a>
       <a href="{% url 'orders' %}">My Orders</a>
@@ -598,9 +618,10 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 
   <div class="footer-bottom">
     <div class="footer-copy">© 2024 Arts By Graphic. All rights reserved.</div>
-    <div class="footer-legal">
+    <div class="footer-links footer-legal">
       <a href="#">Privacy Policy</a>
       <a href="#">Terms of Service</a>
+      <a href="{% url 'design_system' %}">🎨 Design System Showcase</a>
       <a href="{% url 'about' %}">About Us</a>
       <a href="{% url 'contact' %}">Contact</a>
     </div>

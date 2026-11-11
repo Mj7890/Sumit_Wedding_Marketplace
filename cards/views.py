@@ -4,8 +4,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
-from django.db.models import Q
-from .models import WeddingCard, Category, Review, Customization, CartItem, Order, OrderItem, PrinterCardOrder, EmailOTP, VideoTemplate, VideoProject
+from django.db.models import Q, Sum
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_exempt
+import json
+
+from .models import WeddingCard, Category, Review, Customization, CartItem, Order, OrderItem, PrinterCardOrder, EmailOTP, VideoTemplate, VideoProject, GuestRSVP
 from .forms import CustomizationForm, ReviewForm, UserRegistrationForm, PrinterCardOrderForm
 
 
@@ -883,4 +888,217 @@ def video_project_detail(request, project_id):
         'project': project,
         'whatsapp_msg': share_msg,
     })
+
+
+def design_system_showcase(request):
+    """
+    Interactive UI/UX Design System Showcase demonstrating all 10 modern design aesthetics:
+    Skeuomorphism, Neumorphism, Glassmorphism, Claymorphism, Neo-Brutalism, Minimalism,
+    Maximalism, Liquid Glass, Bento Grid, and Spatial UI.
+    """
+    return render(request, 'cards/design_system.html')
+
+
+def bento_itinerary(request, project_id=None):
+    """
+    Feature 3.3: Interactive Bento Grid Wedding Itinerary & RSVP Module.
+    Renders an asymmetric modular Bento Grid displaying:
+      - Couple Hero Banner & Portrait Avatars
+      - Live Real-time Countdown Timer
+      - Multi-day Ceremony Schedule & Timelines
+      - Venue Map with Navigation Coordinates
+      - Dress Code & Event Guidelines Swatches
+      - Interactive Guest RSVP Card with Live Submission
+      - Romantic Milestones Journey
+      - Live Guestbook Wishes
+    Can be loaded standalone for demo or bound to an existing VideoProject.
+    """
+    project = None
+    if project_id:
+        project = get_object_or_404(VideoProject, pk=project_id)
+
+    # Couple details
+    bride_name = project.bride_name if (project and project.bride_name) else "Ananya Sharma"
+    groom_name = project.groom_name if (project and project.groom_name) else "Kabir Oberoi"
+    wedding_date = project.wedding_date if (project and project.wedding_date) else "December 14, 2026"
+    wedding_iso_date = "2026-12-14T17:00:00"
+    venue = project.venue if (project and project.venue) else "The Oberoi Udaivilas, Lake Pichola, Udaipur, Rajasthan"
+    hashtag = f"#{groom_name.split()[0]}Ki{bride_name.split()[0]}"
+    
+    bride_img = project.bride_face_url if (project and project.bride_face_url) else "/media/faces/bride_1.png"
+    groom_img = project.groom_face_url if (project and project.groom_face_url) else "/media/faces/groom_1.png"
+
+    # Multi-event ceremonies schedule
+    events = [
+        {
+            "id": "mehendi",
+            "title": "Mehendi & Phoolon Ki Holi",
+            "date": "Dec 13, 2026",
+            "time": "10:30 AM – 02:30 PM",
+            "location": "Poolside Courtyard & Lawns",
+            "icon": "🌸",
+            "theme_color": "#eab308",
+            "dress_code": "Floral Pastels & Sunny Marigold Yellow",
+            "desc": "Intricate traditional henna art, marigold floral rain shower, live dholak beats, and street food chaat counters."
+        },
+        {
+            "id": "sangeet",
+            "title": "Sangeet & Cocktail Soirée",
+            "date": "Dec 13, 2026",
+            "time": "07:30 PM – Late",
+            "location": "Grand Amphitheatre by the Lake",
+            "icon": "✨",
+            "theme_color": "#8b5cf6",
+            "dress_code": "Indo-Western Glam & Black-Tie Sparkle",
+            "desc": "Family dance performances, live acoustic Bollywood fusion band, signature cocktail mixology, and DJ night."
+        },
+        {
+            "id": "haldi",
+            "title": "Haldi & Chooda Ceremony",
+            "date": "Dec 14, 2026",
+            "time": "09:30 AM – 12:00 PM",
+            "location": "Zen Garden Courtyard",
+            "icon": "☀️",
+            "theme_color": "#f59e0b",
+            "dress_code": "Ochre Yellow & Traditional Silk Kurtas",
+            "desc": "Auspicious turmeric blessings, fragrant floral holy bath, sweet treats, and family folk music."
+        },
+        {
+            "id": "baraat_pheras",
+            "title": "Baraat Swagat & Vedic Pheras",
+            "date": "Dec 14, 2026",
+            "time": "05:00 PM – 09:30 PM",
+            "location": "Sacred Island Mandap over Lake Pichola",
+            "icon": "🔥",
+            "theme_color": "#ef4444",
+            "dress_code": "Royal Traditional Heritage (Sherwani / Banarasi Lehenga)",
+            "desc": "Grand royal procession with vintage dhol, varmala garland exchange, and holy Vedic fire pheras under starry skies."
+        },
+        {
+            "id": "reception",
+            "title": "Grand Royal Reception Gala",
+            "date": "Dec 15, 2026",
+            "time": "08:00 PM – 11:30 PM",
+            "location": "Maharana Grand Ballroom",
+            "icon": "👑",
+            "theme_color": "#c8962e",
+            "dress_code": "Royal Velvet, Tuxedos & Evening Gowns",
+            "desc": "Formal dinner banquet, string quartet recital, celebratory toasts, and newlyweds first dance."
+        }
+    ]
+
+    # Milestones story
+    milestones = [
+        {"year": "Nov 2021", "title": "The First Meeting", "desc": "A serendipitous conversation over cold brew in Bandra sparked an unforgettable 5-hour connection."},
+        {"year": "Feb 2024", "title": "The Proposal", "desc": "Under the dancing midnight Northern Lights in Tromsø, Norway, Kabir asked the question that changed everything."},
+        {"year": "Dec 2026", "title": "Our Forever Chapter", "desc": "Tying the knot in royal Udaipur surrounded by the unconditional love of family and lifelong friends."}
+    ]
+
+    # Dress Code Swatches
+    palette_swatches = [
+        {"name": "Marigold Gold", "hex": "#f59e0b", "event": "Mehendi / Haldi"},
+        {"name": "Midnight Velvet", "hex": "#312e81", "event": "Sangeet Soirée"},
+        {"name": "Sacred Crimson", "hex": "#991b1b", "event": "Vedic Pheras"},
+        {"name": "Champagne Ivory", "hex": "#fdfbf7", "event": "Reception Gala"},
+        {"name": "Sage Mist", "hex": "#10b981", "event": "Daytime Ceremonies"}
+    ]
+
+    # RSVPs list & stats
+    if project:
+        rsvps = GuestRSVP.objects.filter(project=project)
+    else:
+        rsvps = GuestRSVP.objects.all()
+
+    attending_rsvps = rsvps.filter(attendance_status='attending')
+    total_attending_count = attending_rsvps.aggregate(total=Sum('party_size'))['total'] or 0
+    recent_wishes = rsvps.exclude(wishes_message__exact='')[:6]
+
+    return render(request, 'cards/bento_itinerary.html', {
+        'project': project,
+        'bride_name': bride_name,
+        'groom_name': groom_name,
+        'wedding_date': wedding_date,
+        'wedding_iso_date': wedding_iso_date,
+        'venue': venue,
+        'hashtag': hashtag,
+        'bride_img': bride_img,
+        'groom_img': groom_img,
+        'events': events,
+        'milestones': milestones,
+        'palette_swatches': palette_swatches,
+        'rsvps_count': attending_rsvps.count(),
+        'total_attending_count': total_attending_count,
+        'recent_wishes': recent_wishes,
+    })
+
+
+@require_POST
+def api_submit_rsvp(request):
+    """
+    AJAX endpoint for guests to submit RSVPs from the Bento Itinerary page.
+    Accepts application/json or form-encoded POST.
+    """
+    try:
+        if request.content_type == 'application/json':
+            data = json.loads(request.body)
+        else:
+            data = request.POST
+
+        guest_name = data.get('guest_name', '').strip()
+        if not guest_name:
+            return JsonResponse({'status': 'error', 'message': 'Please provide your full name.'}, status=400)
+
+        phone = data.get('phone', '').strip()
+        email = data.get('email', '').strip()
+        attendance_status = data.get('attendance_status', 'attending')
+        if attendance_status not in ['attending', 'declined', 'tentative']:
+            attendance_status = 'attending'
+
+        try:
+            party_size = int(data.get('party_size', 1))
+            party_size = max(1, min(party_size, 10))
+        except (ValueError, TypeError):
+            party_size = 1
+
+        events_attending = data.get('events_attending', [])
+        if isinstance(events_attending, str):
+            try:
+                events_attending = json.loads(events_attending)
+            except Exception:
+                events_attending = [e.strip() for e in events_attending.split(',') if e.strip()]
+
+        dietary_preference = data.get('dietary_preference', '').strip()
+        wishes_message = data.get('wishes_message', '').strip()
+
+        project_id = data.get('project_id')
+        project = None
+        if project_id:
+            project = VideoProject.objects.filter(pk=project_id).first()
+
+        rsvp = GuestRSVP.objects.create(
+            project=project,
+            guest_name=guest_name,
+            phone=phone,
+            email=email,
+            attendance_status=attendance_status,
+            party_size=party_size,
+            events_attending=events_attending,
+            dietary_preference=dietary_preference,
+            wishes_message=wishes_message,
+        )
+
+        status_display = rsvp.get_attendance_status_display()
+        return JsonResponse({
+            'status': 'success',
+            'message': f'Thank you, {guest_name}! Your response ({status_display}) has been recorded.',
+            'rsvp_id': rsvp.id,
+            'guest_name': rsvp.guest_name,
+            'attendance_status': rsvp.attendance_status,
+            'status_display': status_display,
+            'party_size': rsvp.party_size,
+        })
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
+
+
 

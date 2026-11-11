@@ -315,3 +315,35 @@ class VideoProject(models.Model):
     def __str__(self):
         return f"Video Project #{self.pk} - {self.template.title}"
 
+
+class GuestRSVP(models.Model):
+    """
+    RSVP response submitted by a guest for a couple's wedding itinerary.
+    Can be associated with a specific VideoProject or standalone.
+    """
+    ATTENDANCE_CHOICES = [
+        ('attending', 'Joyfully Accepts'),
+        ('declined', 'Regretfully Declines'),
+        ('tentative', 'Tentative / Unsure'),
+    ]
+
+    project             = models.ForeignKey(VideoProject, on_delete=models.CASCADE, null=True, blank=True, related_name='rsvps')
+    guest_name          = models.CharField(max_length=150)
+    phone               = models.CharField(max_length=30, blank=True)
+    email               = models.EmailField(blank=True)
+    attendance_status   = models.CharField(max_length=20, choices=ATTENDANCE_CHOICES, default='attending')
+    party_size          = models.PositiveIntegerField(default=1)
+    events_attending    = models.JSONField(default=list, blank=True)
+    dietary_preference  = models.CharField(max_length=50, blank=True)
+    wishes_message      = models.TextField(blank=True)
+    created_at          = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Guest RSVP'
+        verbose_name_plural = 'Guest RSVPs'
+
+    def __str__(self):
+        return f"RSVP: {self.guest_name} ({self.get_attendance_status_display()}, {self.party_size} guests)"
+
+

@@ -194,3 +194,4 @@ Sprint Timeline:
 2. **Draft-to-Paid Conversion**: $\ge 8\%$ of users who generate a free watermarked video draft upgrade to the ₹399 HD export.
 3. **Average Order Value (AOV)**: Target ₹12,500 on physical wedding card orders (enforced by the 100-card batch rule).
 4. **Viral WhatsApp Growth Coefficient ($k$-factor)**: Target $k \ge 1.4$ (each video invitation shared in family WhatsApp groups generates an average of 1.4 new prospective couples to the platform).
+
