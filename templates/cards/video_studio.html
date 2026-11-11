@@ -265,18 +265,36 @@
         </div>
       </div>
 
-      <!-- COUPLE FACE CUTOUT (Cropper.js) -->
-      {% if template.has_caricature %}
+      <!-- COUPLE FACE CUTOUT (Cropper.js & Samples) -->
       <div class="inspector-section" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1.2rem;">
-        <label class="ins-label">Couple Face Cutout</label>
+        <label class="ins-label">Couple Face Cutout (Bride &amp; Groom)</label>
+        
+        <!-- Sample Avatars Quick Picker -->
+        <div style="margin-bottom:0.8rem;">
+          <div style="font-size:0.65rem;color:rgba(255,255,255,0.5);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.1em;">Sample Brides</div>
+          <div style="display:flex;gap:0.5rem;overflow-x:auto;padding-bottom:0.4rem;">
+            <img src="/media/face_cutouts/bride_1_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Bride 1">
+            <img src="/media/face_cutouts/bride_2_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Bride 2">
+            <img src="/media/face_cutouts/bride_3_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Bride 3">
+            <img src="/media/face_cutouts/bride_4_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Bride 4">
+          </div>
+
+          <div style="font-size:0.65rem;color:rgba(255,255,255,0.5);margin:0.5rem 0 0.4rem;text-transform:uppercase;letter-spacing:0.1em;">Sample Grooms</div>
+          <div style="display:flex;gap:0.5rem;overflow-x:auto;padding-bottom:0.4rem;">
+            <img src="/media/face_cutouts/groom_1_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Groom 1">
+            <img src="/media/face_cutouts/groom_2_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Groom 2">
+            <img src="/media/face_cutouts/groom_3_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Groom 3">
+            <img src="/media/face_cutouts/groom_4_cutout.png" onclick="selectPresetFace(this.src)" style="width:44px;height:44px;border-radius:50%;cursor:pointer;border:2px solid rgba(200,150,46,0.3);background:#222;" title="Groom 4">
+          </div>
+        </div>
+
         <div class="face-upload-box" onclick="document.getElementById('faceFileInput').click()">
           <img id="facePreviewImg" class="face-preview-circle" alt="Face Cutout">
           <div style="font-size:1.5rem;margin-bottom:0.3rem;">👤</div>
-          <div style="font-size:0.75rem;color:rgba(255,255,255,0.7);">Upload &amp; Crop Face Photo</div>
+          <div style="font-size:0.75rem;color:rgba(255,255,255,0.7);">Upload &amp; Crop Custom Photo</div>
         </div>
         <input type="file" id="faceFileInput" accept="image/*" style="display:none;" onchange="onFaceSelected(event)">
       </div>
-      {% endif %}
     </aside>
   </div>
 </div>
@@ -608,6 +626,23 @@ function applyFaceCrop() {
   });
 }
 
+function selectPresetFace(url) {
+  const prev = document.getElementById('facePreviewImg');
+  if (prev) {
+    prev.src = url;
+    prev.style.display = 'block';
+  }
+  // Overlay cutout on master canvas
+  const container = document.getElementById('caricatureSlotsContainer');
+  if (container) {
+    container.innerHTML = `
+      <div class="caricature-face-slot" style="top:720px;left:440px;width:200px;height:200px;">
+        <img src="${url}" alt="Selected Face">
+      </div>
+    `;
+  }
+}
+
 /* Initialize Studio */
 document.addEventListener('DOMContentLoaded', () => {
   applyResponsiveScale();
@@ -616,3 +651,4 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 {% endblock %}
+

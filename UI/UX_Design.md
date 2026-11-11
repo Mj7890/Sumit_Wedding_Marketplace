@@ -1,0 +1,4 @@
+Skeumorphism
+Neumorphism
+Glassmorphism
+Claymorphism
