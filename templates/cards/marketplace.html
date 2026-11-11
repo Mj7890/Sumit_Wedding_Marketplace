@@ -36,6 +36,27 @@
 .empty-state p{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-style:italic;margin-bottom:1rem;}
 
 .results-count{font-size:0.78rem;opacity:0.5;text-align:center;margin-bottom:1.5rem;}
+
+/* 3D Flip Card System for Marketplace */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 2rem;
+}
+.card-3d-wrap {
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  height: 450px;
+}
+.flip-hint-btn {
+  position: absolute; top: 0.7rem; left: 0.7rem; z-index: 5;
+  background: rgba(20,10,5,0.75); backdrop-filter: blur(8px);
+  color: #f7e7a8; border: 1px solid rgba(212,175,55,0.5);
+  font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.25rem 0.65rem; border-radius: 20px; cursor: pointer;
+  transition: all 0.2s;
+}
+.flip-hint-btn:hover { background: #d4af37; color: #201005; }
 </style>
 {% endblock %}
 
@@ -94,37 +115,63 @@
     {% if search %}for <strong>"{{ search }}"</strong>{% endif %}
   </p>
 
-  <!-- Cards grid -->
+  <!-- Cards grid with 3D Flip Invitation Cards -->
   <div class="cards-grid">
     {% for card in cards %}
-    <a href="{% url 'card_detail' card.slug %}" class="product-card">
-      <div class="product-thumb">
-        {% if card.image %}
-        <img src="{{ card.image.url }}" alt="{{ card.name }}"
-             style="width:100%;height:100%;object-fit:cover;display:block;">
-        {% else %}
-        <div class="card-visual palette-{{ card.palette }}" style="height:100%;border-radius:0;">
-          <div class="card-ornament-display">{{ card.ornament }}</div>
-          <div class="card-sample-text">{{ card.name }}</div>
+    <div class="card-3d-wrap">
+      <div class="card-3d-inner">
+        <!-- Front side of 3D card -->
+        <div class="card-3d-front product-card" style="box-shadow:none;border-radius:6px;display:flex;flex-direction:column;">
+          <button type="button" class="flip-hint-btn" onclick="event.preventDefault();this.closest('.card-3d-wrap').classList.toggle('flipped');">Flip Leaf ↺</button>
+          <div class="product-thumb">
+            {% if card.image %}
+            <img src="{{ card.image.url }}" alt="{{ card.name }}"
+                 style="width:100%;height:100%;object-fit:cover;display:block;">
+            {% else %}
+            <div class="card-visual palette-{{ card.palette }}" style="height:100%;border-radius:0;">
+              <div class="card-ornament-display">{{ card.ornament }}</div>
+              <div class="card-sample-text">{{ card.name }}</div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="product-info" style="margin-top:auto;">
+            <div class="product-name" style="font-family:'Cinzel',serif;font-weight:700;">{{ card.name }}</div>
+            <div style="font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;
+                        color:var(--gold);opacity:0.8;margin-bottom:0.3rem;font-weight:600;">
+              {{ card.category.name|default:"Royal Heritage" }} Cards
+            </div>
+            <div class="stars">
+              {% for i in "12345" %}{% if forloop.counter <= card.average_rating %}★{% else %}☆{% endif %}{% endfor %}
+              <span style="font-size:0.65rem;opacity:0.4;margin-left:0.3rem">({{ card.reviews.count }})</span>
+            </div>
+            <div class="product-meta">
+              <span class="product-style">{{ card.get_palette_display }}</span>
+              <span class="product-price">₹{{ card.price }}</span>
+            </div>
+          </div>
         </div>
-        {% endif %}
+
+        <!-- Back side of 3D card (Gold foil letterpress interior leaf) -->
+        <div class="card-3d-back">
+          <div>
+            <div style="font-family:'Noto Serif Devanagari',serif;font-size:0.85rem;color:#8c2010;font-weight:700;margin-bottom:0.2rem;">॥ शुभ विवाह ॥</div>
+            <h4 style="font-family:'Cinzel Decorative',serif;font-size:1.15rem;color:#7a5010;margin-bottom:0.4rem;">{{ card.name }}</h4>
+            <div class="skeuo-wax-seal" style="width:42px;height:42px;font-size:1rem;margin:0.4rem auto;">卐</div>
+            <p style="font-size:0.75rem;color:#4a3424;line-height:1.45;margin-top:0.4rem;font-style:italic;">
+              Handcrafted 350 GSM cotton paper with metallic gold-foil embossing and custom wax seal stamp.
+            </p>
+          </div>
+          <div style="margin-top:0.8rem;">
+            <div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:#8c5b08;margin-bottom:0.55rem;font-weight:600;">
+              ₹{{ card.price }} • Free Digital Card Included
+            </div>
+            <a href="{% url 'card_detail' card.slug %}" class="btn-skeuo-gold" style="width:100%;padding:0.65rem 1rem;font-size:0.72rem;text-decoration:none;">
+              ✦ Customize &amp; Order
+            </a>
+          </div>
+        </div>
       </div>
-      <div class="product-info">
-        <div class="product-name">{{ card.name }}</div>
-        <div style="font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;
-                    color:var(--gold);opacity:0.7;margin-bottom:0.3rem;">
-          {{ card.category.name|default:"Generic" }} Cards
-        </div>
-        <div class="stars">
-          {% for i in "12345" %}{% if forloop.counter <= card.average_rating %}★{% else %}☆{% endif %}{% endfor %}
-          <span style="font-size:0.65rem;opacity:0.4;margin-left:0.3rem">({{ card.reviews.count }})</span>
-        </div>
-        <div class="product-meta">
-          <span class="product-style">{{ card.get_palette_display }}</span>
-          <span class="product-price">₹{{ card.price }}</span>
-        </div>
-      </div>
-    </a>
+    </div>
     {% empty %}
     <div class="empty-state">
       <p>No designs found</p>

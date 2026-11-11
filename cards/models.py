@@ -248,11 +248,11 @@ class EmailOTP(models.Model):
         return f'{self.email} — {self.otp} ({"verified" if self.is_verified else "pending"})'
 
 
-# ── DIGITAL VIDEO INVITATION MODELS (Invito AI Architecture) ───────────────
+# ── DIGITAL VIDEO INVITATION MODELS (Digital Video Invitation Engine) ───────────────
 
 class VideoTemplate(models.Model):
-    """Stores master video invitation templates imported from Invito AI."""
-    video_id       = models.IntegerField(unique=True, verbose_name="Invito Video ID")
+    """Stores master video invitation templates."""
+    video_id       = models.IntegerField(unique=True, verbose_name="Video Template ID")
     title          = models.CharField(max_length=250)
     category       = models.CharField(max_length=100)
     description    = models.TextField(blank=True)
@@ -304,6 +304,8 @@ class VideoProject(models.Model):
     bride_face_url     = models.URLField(max_length=500, blank=True)
     groom_face_url     = models.URLField(max_length=500, blank=True)
     status             = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    render_stage       = models.CharField(max_length=50, default='draft', blank=True)
+    render_progress    = models.IntegerField(default=0)
     is_watermarked     = models.BooleanField(default=True)
     rendered_video_url = models.URLField(max_length=500, blank=True)
     created_at         = models.DateTimeField(auto_now_add=True)

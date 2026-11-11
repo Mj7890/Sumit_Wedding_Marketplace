@@ -27,7 +27,7 @@ urlpatterns = [
     path('api/search/', views.search_api, name='api_search'),
     path('about/', views.about, name='about'),
     path('contact/', views.contact, name='contact'),
-    # Digital Video Invitation Engine (Invito AI Pipeline)
+    # Digital Video Invitation Engine
     path('video-invitations/', views.video_catalog, name='video_catalog'),
     path('video-studio/<int:video_id>/', views.video_studio, name='video_studio'),
     path('video-projects/<int:project_id>/', views.video_project_detail, name='video_project_detail'),

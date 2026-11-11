@@ -1,6 +1,10 @@
+import os
+import io
 import json
 from decimal import Decimal
 from datetime import timedelta
+from PIL import Image
+from django.conf import settings
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.utils import timezone
@@ -21,6 +25,7 @@ from .models import (
     PrinterCardOrder,
     GuestRSVP,
 )
+from cards.services.video_engine import VideoInvitationEngine
 
 
 class CategoryModelTests(TestCase):
@@ -680,7 +685,7 @@ class APIEndpointsTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_api_render_video_project(self):
-        """api_render_video_project POST sets status to completed and assigns video url."""
+        """api_render_video_project POST triggers rendering and returns processing status."""
         project = VideoProject.objects.create(
             template=self.template,
             status="draft",
@@ -692,13 +697,226 @@ class APIEndpointsTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertEqual(data["status"], "success")
+        self.assertEqual(data["status"], "processing")
         self.assertEqual(data["project_id"], project.pk)
+        self.assertEqual(data["message"], "Rendering initiated")
 
         project.refresh_from_db()
-        self.assertEqual(project.status, "completed")
+        self.assertEqual(project.status, "processing")
         self.assertTrue(project.is_watermarked)
-        self.assertEqual(project.rendered_video_url, self.template.preview_url)
+
+
+class VideoInvitationEngineTests(TestCase):
+    """
+    Comprehensive test suite for VideoInvitationEngine:
+    - Text overlay generation with Pillow (1080x1920 RGBA).
+    - Bride & groom circular face cutout overlay compositing.
+    - Watermark application.
+    - Master scene composite rendering.
+    - Full synchronous render_project pipeline and media file creation on disk.
+    - Asynchronous API render trigger and real-time status polling endpoints.
+    """
+
+    def setUp(self):
+        self.client = Client()
+        self.template = VideoTemplate.objects.create(
+            video_id=901,
+            title="Royal Rajasthani Wedding Video",
+            category="Rajasthani Wedding",
+            price=Decimal("499.00"),
+            is_active=True,
+            raw_json={
+                "clips": [
+                    {
+                        "name": "Scene 1",
+                        "clipDuration": 2,
+                        "text": [
+                            {
+                                "name": "S1_T1",
+                                "text": "Shree Ganeshay Namah",
+                                "top": 400,
+                                "left": 540,
+                                "fontSize": 52,
+                                "color": "#d4af37",
+                                "textAlign": "center",
+                            }
+                        ],
+                    }
+                ]
+            },
+        )
+        self.project = VideoProject.objects.create(
+            template=self.template,
+            title="Aarav & Diya Wedding Invitation",
+            bride_name="Diya",
+            groom_name="Aarav",
+            wedding_date="November 28, 2026",
+            venue="Udaivilas Palace, Udaipur",
+            status="draft",
+        )
+        self.created_files = []
+
+    def tearDown(self):
+        for path in self.created_files:
+            if os.path.exists(path):
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
+
+    def test_text_overlay_generation_produces_1080x1920_rgba(self):
+        """Verifies text overlay produces a 1080x1920 RGBA image with rendered text."""
+        clip_data = {
+            "textList": [
+                {
+                    "text": "Aarav weds Diya",
+                    "top": 800,
+                    "left": 540,
+                    "fontSize": 60,
+                    "color": "#ffffff",
+                    "textAlign": "center",
+                },
+                {
+                    "text": "November 28, 2026",
+                    "top": 920,
+                    "left": 540,
+                    "fontSize": 40,
+                    "color": "#ffd700",
+                    "textAlign": "center",
+                },
+            ]
+        }
+        overlay = VideoInvitationEngine.render_text_overlay(clip_data, canvas_width=1080, canvas_height=1920)
+        self.assertEqual(overlay.size, (1080, 1920))
+        self.assertEqual(overlay.mode, "RGBA")
+
+        # Verify that text was drawn (non-transparent pixels exist in alpha channel)
+        alpha = overlay.split()[-1]
+        extrema = alpha.getextrema()
+        self.assertGreater(extrema[1], 0, "Overlay should contain rendered non-transparent pixels")
+
+    def test_face_cutout_overlay_compositing(self):
+        """Verifies circular face cutout overlay is composited at character coordinates."""
+        face_img = Image.new("RGBA", (200, 200), (220, 160, 120, 255))
+        face_path = os.path.join(settings.MEDIA_ROOT, "test_face_cutout.png")
+        os.makedirs(os.path.dirname(face_path), exist_ok=True)
+        face_img.save(face_path, "PNG")
+        self.created_files.append(face_path)
+
+        clip_data = {
+            "characterList": [
+                {
+                    "role": "bride",
+                    "left": 300,
+                    "top": 600,
+                    "width": 180,
+                    "height": 180,
+                    "rotate": 0,
+                    "face_url": face_path,
+                }
+            ]
+        }
+        overlay = VideoInvitationEngine.render_face_cutout_overlay(
+            clip_data,
+            bride_face_url=face_path,
+            canvas_width=1080,
+            canvas_height=1920,
+        )
+        self.assertEqual(overlay.size, (1080, 1920))
+        self.assertEqual(overlay.mode, "RGBA")
+
+        alpha = overlay.split()[-1]
+        extrema = alpha.getextrema()
+        self.assertGreater(extrema[1], 0, "Face cutout overlay should contain visible pixels")
+
+    def test_watermark_generator(self):
+        """Verifies watermark modifies canvas and preserves 1080x1920 dimensions."""
+        base_img = Image.new("RGB", (1080, 1920), (20, 25, 40))
+        watermarked = VideoInvitationEngine.apply_watermark(base_img, "Arts By Graphic Preview")
+        self.assertEqual(watermarked.size, (1080, 1920))
+        self.assertNotEqual(base_img.tobytes(), watermarked.tobytes())
+
+    def test_render_scene_composite_watermarked_and_clean(self):
+        """Verifies render_scene_composite combines background, text, and watermark."""
+        clip_data = {
+            "clipDuration": 2,
+            "textList": [
+                {"text": "Grand Wedding Ceremony", "top": 500, "left": 540, "fontSize": 48, "color": "#d4af37"}
+            ],
+        }
+        comp_watermarked = VideoInvitationEngine.render_scene_composite(
+            clip_data, self.project, is_watermarked=True
+        )
+        self.assertEqual(comp_watermarked.size, (1080, 1920))
+
+        comp_clean = VideoInvitationEngine.render_scene_composite(
+            clip_data, self.project, is_watermarked=False
+        )
+        self.assertEqual(comp_clean.size, (1080, 1920))
+
+    def test_render_project_synchronous_flow_and_disk_file_existence(self):
+        """
+        Full render pipeline test:
+        - Project transitions from draft -> processing -> completed.
+        - Video file saved to disk in media/rendered_videos/project_{id}.mp4.
+        - Output file exists and is non-empty.
+        """
+        self.project.custom_clips_data = [
+            {
+                "name": "Scene 1",
+                "clipDuration": 1,
+                "textList": [
+                    {"text": "Aarav & Diya", "top": 900, "left": 540, "fontSize": 56, "color": "#d4af37"}
+                ],
+            }
+        ]
+        self.project.save()
+
+        expected_file = os.path.join(settings.MEDIA_ROOT, "rendered_videos", f"project_{self.project.pk}.mp4")
+        self.created_files.append(expected_file)
+
+        output_path = VideoInvitationEngine.render_project(self.project.pk, order_type="draft")
+        self.assertEqual(output_path, expected_file)
+
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.status, "completed")
+        self.assertEqual(self.project.render_stage, "completed")
+        self.assertEqual(self.project.render_progress, 100)
+        self.assertTrue(self.project.is_watermarked)
+        self.assertEqual(self.project.rendered_video_url, f"/media/rendered_videos/project_{self.project.pk}.mp4")
+
+        self.assertTrue(os.path.exists(expected_file), f"Rendered video must exist at {expected_file}")
+        self.assertGreater(os.path.getsize(expected_file), 0, "Rendered video file must not be empty")
+
+    def test_api_render_video_project_endpoint(self):
+        """api_render_video_project endpoint initiates async render with JSON response."""
+        response = self.client.post(
+            reverse("api_render_video_project", kwargs={"project_id": self.project.pk}),
+            data=json.dumps({"type": "draft"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["status"], "processing")
+        self.assertEqual(data["project_id"], self.project.pk)
+        self.assertEqual(data["message"], "Rendering initiated")
+
+    def test_api_video_project_status_endpoint(self):
+        """api_video_project_status endpoint reports status, stage, progress, and video_url."""
+        self.project.status = "completed"
+        self.project.render_stage = "completed"
+        self.project.render_progress = 100
+        self.project.rendered_video_url = f"/media/rendered_videos/project_{self.project.pk}.mp4"
+        self.project.save()
+
+        response = self.client.get(reverse("api_video_project_status", kwargs={"project_id": self.project.pk}))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["status"], "completed")
+        self.assertEqual(data["stage"], "completed")
+        self.assertEqual(data["progress"], 100)
+        self.assertEqual(data["video_url"], f"/media/rendered_videos/project_{self.project.pk}.mp4")
+        self.assertTrue(data["is_watermarked"])
 
 
 class GuestRSVPModelTests(TestCase):

@@ -5,7 +5,7 @@ from cards.models import VideoTemplate
 
 
 class Command(BaseCommand):
-    help = 'Import wedding video invitation templates from Invito AI API'
+    help = 'Import wedding video invitation templates into Video Invitation Engine'
 
     def add_arguments(self, parser):
         parser.add_argument('--limit', type=int, default=25, help='Number of templates to import (default: 25)')
@@ -15,13 +15,13 @@ class Command(BaseCommand):
         limit = options['limit']
         filter_cat = options['category'].lower()
 
-        self.stdout.write(self.style.NOTICE('Connecting to Invito AI video catalog...'))
+        self.stdout.write(self.style.NOTICE('Connecting to Video Template catalog...'))
         try:
             r = requests.get('https://invitoai.com/invito/api/video_list.php', timeout=15)
             r.raise_for_status()
             data = r.json()
         except Exception as e:
-            self.stdout.write(self.style.ERROR(f'Failed to fetch video list from Invito: {e}'))
+            self.stdout.write(self.style.ERROR(f'Failed to fetch video catalog: {e}'))
             return
 
         cat_list = data.get('result', {}).get('data', [])

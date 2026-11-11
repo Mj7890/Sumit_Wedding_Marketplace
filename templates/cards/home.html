@@ -214,6 +214,225 @@
   .stats-row { grid-template-columns:repeat(2,1fr); }
   .featured-section { padding:4rem 1.5rem; }
 }
+
+/* ═══════════════════════════════════════
+   3D ROYAL INVITATION BOOK / FOLIO SYSTEM
+═══════════════════════════════════════ */
+.book-showcase-wrap {
+  width: 100%; max-width: 900px; margin: 1.5rem auto 2.5rem;
+  perspective: 2500px; -webkit-perspective: 2500px;
+  position: relative; z-index: 15;
+}
+.book-container {
+  width: 100%; height: 490px;
+  position: relative;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+  transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* 3D Book Shadow on Tabletop */
+.book-table-mat {
+  position: absolute; bottom: -25px; left: 5%; right: 5%; height: 50px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 75%);
+  filter: blur(12px); pointer-events: none; z-index: 0;
+  transform: translateZ(-60px);
+}
+
+/* The Book Folio (Double Spread) */
+.book-folio {
+  width: 780px; height: 470px;
+  position: relative;
+  transform-style: preserve-3d;
+  display: flex;
+  box-shadow: 0 25px 60px -10px rgba(0,0,0,0.7), 0 0 0 2px rgba(212,175,55,0.45);
+  border-radius: 6px;
+  background: #140804;
+}
+
+/* Left & Right Pages */
+.book-page {
+  flex: 1; height: 100%; position: relative;
+  background: linear-gradient(135deg, #fdfbf7 0%, #f7f0e3 50%, #eee3ce 100%);
+  padding: 2.2rem 2rem;
+  box-shadow: inset 0 0 45px rgba(184,147,90,0.12);
+  display: flex; flex-direction: column; justify-content: space-between;
+  overflow: hidden;
+}
+.book-page-left {
+  border-radius: 6px 0 0 6px;
+  border-right: 1px solid rgba(184,147,90,0.25);
+  box-shadow: inset -15px 0 25px -10px rgba(0,0,0,0.15), inset 0 0 40px rgba(184,147,90,0.08);
+}
+.book-page-right {
+  border-radius: 0 6px 6px 0;
+  box-shadow: inset 15px 0 25px -10px rgba(0,0,0,0.15), inset 0 0 40px rgba(184,147,90,0.08);
+}
+
+/* Hardcover Front Flap (Flips Open in 3D) */
+.book-cover-flap {
+  position: absolute; top: 0; left: 0;
+  width: 50%; height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.4s cubic-bezier(0.25, 1, 0.35, 1);
+  z-index: 20;
+  border-radius: 6px 0 0 6px;
+  cursor: pointer;
+}
+.book-container.open .book-cover-flap {
+  transform: rotateY(-172deg);
+}
+
+/* Front side of flap (Velvet Hardcover with Gold Foil & Seal) */
+.flap-front {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: radial-gradient(ellipse at 40% 30%, #3d1c10 0%, #200d07 65%, #100603 100%);
+  border: 3px double #d4af37;
+  border-radius: 6px 0 0 6px;
+  padding: 2.5rem 2rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  box-shadow: inset 0 0 50px rgba(0,0,0,0.7), 4px 0 15px rgba(0,0,0,0.4);
+  text-align: center;
+}
+.flap-front::after {
+  content:''; position:absolute; inset:8px;
+  border: 1px dashed rgba(247,231,168,0.35); pointer-events:none;
+}
+.flap-back {
+  position: absolute; inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: linear-gradient(135deg, #fdfbf7 0%, #f7f0e3 50%, #eee3ce 100%);
+  border-radius: 0 6px 6px 0;
+  padding: 2.2rem 2rem;
+  box-shadow: inset 0 0 40px rgba(184,147,90,0.12);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+
+/* Spine line */
+.book-spine-line {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 6px;
+  margin-left: -3px;
+  background: linear-gradient(to right, rgba(0,0,0,0.25), rgba(212,175,55,0.4), rgba(0,0,0,0.25));
+  z-index: 10; pointer-events: none;
+}
+
+/* Flip Trigger Pill */
+.book-toggle-bar {
+  display: flex; justify-content: center; gap: 1rem; margin-top: 1rem;
+}
+.book-toggle-btn {
+  background: linear-gradient(180deg, #ffe89e 0%, #d4af37 40%, #b8860b 80%, #8c5b08 100%);
+  color: #2b1800; font-family: 'Cinzel', serif; font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; padding: 0.6rem 1.6rem;
+  border-radius: 30px; border: 1px solid #7a5010; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 14px rgba(0,0,0,0.35);
+  transition: all 0.25s ease; display: inline-flex; align-items: center; gap: 0.45rem;
+}
+.book-toggle-btn:hover {
+  transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,175,55,0.45);
+}
+
+/* Inside Page Typography */
+.book-shlok {
+  font-family: 'Noto Serif Devanagari', 'Cormorant Garamond', serif;
+  font-size: 0.84rem; color: #8c2010; font-weight: 600; text-align: center;
+  line-height: 1.5; letter-spacing: 0.05em; margin-bottom: 0.4rem;
+}
+.book-couple-title {
+  font-family: 'Cinzel Decorative', 'Cormorant Garamond', serif;
+  font-size: 1.75rem; font-weight: 700; text-align: center; margin: 0.2rem 0;
+  background: var(--gold-foil-grad);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(255,255,255,0.9)) drop-shadow(0 -1px 1px rgba(60,30,0,0.6));
+}
+.book-meta-text {
+  font-size: 0.78rem; color: #4a3424; text-align: center; line-height: 1.5; font-style: italic;
+}
+.book-date-badge {
+  display: inline-block; padding: 0.35rem 0.9rem; border-radius: 20px;
+  background: rgba(212,175,55,0.12); border: 1px solid #d4af37;
+  color: #7a5010; font-weight: 600; font-size: 0.72rem; letter-spacing: 0.08em;
+  margin: 0.5rem auto; text-align: center;
+}
+
+/* Right Page Ceremony List */
+.ceremony-mini-list { list-style: none; margin: 0.5rem 0; }
+.ceremony-mini-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.4rem 0.5rem; border-bottom: 1px dotted rgba(184,147,90,0.4);
+  font-size: 0.74rem; color: #2c180e;
+}
+.ceremony-mini-item:last-child { border-bottom: none; }
+.c-name { font-weight: 600; color: #7a2010; }
+.c-time { font-size: 0.68rem; color: #8a6520; }
+
+@media(max-width:850px){
+  .book-folio { width: 95%; height: auto; min-height: 440px; }
+  .book-container { height: auto; min-height: 460px; }
+  .book-page { padding: 1.4rem 1rem; }
+  .book-couple-title { font-size: 1.35rem; }
+}
+@media(max-width:640px){
+  .book-folio { flex-direction: column; }
+  .book-cover-flap { display: none; }
+}
+
+/* ═══════════════════════════════════════
+   3D CARD FLIP ON HOVER (FEATURED SECTION)
+═══════════════════════════════════════ */
+.flip-card-item {
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  height: 440px;
+  border-radius: 6px;
+}
+.flip-card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.25, 1, 0.45, 1);
+  box-shadow: 0 10px 30px -4px rgba(40,20,8,0.18), inset 0 1px 0 rgba(255,255,255,0.9);
+  border-radius: 6px;
+}
+.flip-card-item:hover .flip-card-inner,
+.flip-card-item.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+.flip-face-front, .flip-face-back {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 6px; overflow: hidden;
+}
+.flip-face-front {
+  background: white; z-index: 2;
+  transform: rotateY(0deg);
+  display: flex; flex-direction: column;
+}
+.flip-face-back {
+  background: linear-gradient(135deg, #fffcf5 0%, #f7f0e1 60%, #eee1ca 100%);
+  border: 2px solid #d4af37;
+  transform: rotateY(180deg);
+  z-index: 1;
+  padding: 1.8rem 1.4rem;
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: inset 0 0 35px rgba(184,147,90,0.12);
+  text-align: center;
+}
+.flip-hint-btn {
+  position: absolute; top: 0.8rem; left: 0.8rem; z-index: 5;
+  background: rgba(20,10,5,0.75); backdrop-filter: blur(8px);
+  color: #f7e7a8; border: 1px solid rgba(212,175,55,0.5);
+  font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.25rem 0.65rem; border-radius: 20px; cursor: pointer;
+  transition: all 0.2s;
+}
+.flip-hint-btn:hover { background: #d4af37; color: #201005; }
 </style>
 {% endblock %}
 
@@ -237,6 +456,103 @@
       {% if not user.is_authenticated %}
       <a href="{% url 'register' %}" class="hbtn hbtn-ghost">Create Account →</a>
       {% endif %}
+    </div>
+  </div>
+
+  <!-- 3D ROYAL INVITATION BOOK / FOLIO SHOWCASE -->
+  <div class="book-showcase-wrap" id="royalBookWrap">
+    <div class="book-container open" id="royalBook">
+      <div class="book-table-mat"></div>
+
+      <div class="book-folio">
+        <!-- Central 3D spine line -->
+        <div class="book-spine-line"></div>
+
+        <!-- Inside Left Page -->
+        <div class="book-page book-page-left">
+          <div>
+            <div class="book-shlok">॥ श्री गणेशाय नमः ॥<br><span style="font-size:0.7rem;font-weight:400;color:#6b4423;">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ। निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥</span></div>
+            <div style="text-align:center;margin:0.7rem 0;">
+              <span class="skeuo-wax-seal">ॐ</span>
+            </div>
+            <h2 class="book-couple-title">Sumit &amp; Priya</h2>
+            <p class="book-meta-text">Together with their families, joyfully request the honour of your presence at the celebration of their holy matrimony.</p>
+          </div>
+          <div style="text-align:center;">
+            <div class="book-date-badge">✦ Sunday, 14th December 2026 ✦</div>
+            <p style="font-size:0.7rem;color:#7a5010;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;">The Grand Jagmandir Palace • Udaipur, Rajasthan</p>
+          </div>
+        </div>
+
+        <!-- Inside Right Page -->
+        <div class="book-page book-page-right">
+          <div>
+            <p style="font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:#b38728;text-align:center;margin-bottom:0.5rem;">Royal Wedding Celebrations</p>
+            <ul class="ceremony-mini-list">
+              <li class="ceremony-mini-item">
+                <span class="c-name">🌿 Mehendi &amp; Haldi</span>
+                <span class="c-time">12 Dec • 10:00 AM</span>
+              </li>
+              <li class="ceremony-mini-item">
+                <span class="c-name">🪕 Sangeet &amp; Musical Night</span>
+                <span class="c-time">12 Dec • 07:00 PM</span>
+              </li>
+              <li class="ceremony-mini-item">
+                <span class="c-name">🐎 Royal Baraat Procession</span>
+                <span class="c-time">14 Dec • 04:30 PM</span>
+              </li>
+              <li class="ceremony-mini-item">
+                <span class="c-name">🔥 Sacred Pheras &amp; Varmala</span>
+                <span class="c-time">14 Dec • 07:30 PM</span>
+              </li>
+              <li class="ceremony-mini-item">
+                <span class="c-name">🥂 Grand Reception Dinner</span>
+                <span class="c-time">14 Dec • 09:00 PM</span>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <div style="display:flex;gap:0.5rem;justify-content:center;margin-bottom:0.6rem;flex-wrap:wrap;">
+              <a href="{% url 'marketplace' %}" class="btn-skeuo-gold" style="font-size:0.68rem;padding:0.45rem 0.9rem;">✦ Stationery</a>
+              <a href="{% url 'video_catalog' %}" class="btn-dark" style="font-size:0.68rem;padding:0.45rem 0.9rem;">🎬 Video Studio</a>
+              <a href="{% url 'bento_itinerary' %}" class="btn-skeuo-gold" style="font-size:0.68rem;padding:0.45rem 0.9rem;background:linear-gradient(180deg,#38bdf8,#0284c7);color:white !important;border-color:#0369a1;">🍱 Bento Itinerary</a>
+            </div>
+            <p style="font-size:0.65rem;color:#7a5010;text-align:center;letter-spacing:0.1em;text-transform:uppercase;">Arts By Graphic • Handcrafted Indian Stationery</p>
+          </div>
+        </div>
+
+        <!-- 3D Hardcover Flap (Turns like a real book cover) -->
+        <div class="book-cover-flap" id="bookFlap" onclick="toggleBook()">
+          <div class="flap-front">
+            <div style="font-size:0.72rem;letter-spacing:0.35em;text-transform:uppercase;color:#f0d080;">✦ Sacred Wedding Invitation ✦</div>
+            <div style="margin:1rem 0;">
+              <div class="skeuo-wax-seal" style="width:64px;height:64px;font-size:1.8rem;margin:0 auto 0.8rem;">卐</div>
+              <h3 style="font-family:'Cinzel Decorative','Cormorant Garamond',serif;font-size:1.8rem;color:#fff2b2;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,0.8);">Sumit<br><span style="font-size:1.1rem;color:#f0d080;">weds</span><br>Priya</h3>
+            </div>
+            <div>
+              <p style="font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:0.4rem;">Tap or Click to Open Folio</p>
+              <div style="font-size:1.2rem;animation:pulse 2s infinite;">📖 ➔</div>
+            </div>
+          </div>
+          <div class="flap-back">
+            <div class="book-shlok">॥ शुभ विवाह ॥</div>
+            <p style="font-size:0.78rem;color:#4a3424;text-align:center;line-height:1.5;">Two hearts intertwined in love, bonded for a lifetime of sacred joy and togetherness.</p>
+            <div style="text-align:center;margin-top:auto;">
+              <span class="skeuo-wax-seal-gold" style="width:38px;height:38px;font-size:1.1rem;margin:0 auto;">💍</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls below the book -->
+    <div class="book-toggle-bar">
+      <button type="button" class="book-toggle-btn" onclick="toggleBook()">
+        <span id="bookToggleText">📕 Re-fold Invitation Book</span>
+      </button>
+      <button type="button" class="book-toggle-btn" style="background:linear-gradient(180deg,#3d2319,#170b07);color:#fce7ba;border-color:#b38728;" onclick="toggleTilt()">
+        <span>✨ 3D Tilt View</span>
+      </button>
     </div>
   </div>
 
@@ -339,27 +655,53 @@
   </div>
   <div class="cards-grid">
     {% for card in featured_cards %}
-    <a href="{% url 'card_detail' card.slug %}" class="product-card">
-      <div class="product-thumb">
-        {% if card.image %}
-        <img src="{{ card.image.url }}" alt="{{ card.name }}"
-             style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
-        {% else %}
-        <div class="card-visual palette-{{ card.palette }}" style="height:100%;border-radius:0;">
-          <div class="card-ornament-display">{{ card.ornament }}</div>
-          <div class="card-sample-text">{{ card.name }}</div>
+    <div class="flip-card-item">
+      <div class="flip-card-inner">
+        <!-- Front side of 3D card -->
+        <div class="flip-face-front product-card" style="box-shadow:none;border-radius:0;">
+          <button type="button" class="flip-hint-btn" onclick="event.preventDefault();this.closest('.flip-card-item').classList.toggle('flipped');">Flip Card ↺</button>
+          <div class="product-thumb">
+            {% if card.image %}
+            <img src="{{ card.image.url }}" alt="{{ card.name }}"
+                 style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;">
+            {% else %}
+            <div class="card-visual palette-{{ card.palette }}" style="height:100%;border-radius:0;">
+              <div class="card-ornament-display">{{ card.ornament }}</div>
+              <div class="card-sample-text">{{ card.name }}</div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="product-info">
+            <div class="product-name" style="font-family:'Cinzel',serif;font-weight:700;">{{ card.name }}</div>
+            <div class="stars">{% for i in "12345" %}{% if forloop.counter <= card.average_rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+            <div class="product-meta">
+              <span class="product-style">{{ card.get_palette_display }}</span>
+              <span class="product-price">&#8377;{{ card.price }}</span>
+            </div>
+          </div>
         </div>
-        {% endif %}
-      </div>
-      <div class="product-info">
-        <div class="product-name">{{ card.name }}</div>
-        <div class="stars">{% for i in "12345" %}{% if forloop.counter <= card.average_rating %}★{% else %}☆{% endif %}{% endfor %}</div>
-        <div class="product-meta">
-          <span class="product-style">{{ card.get_palette_display }}</span>
-          <span class="product-price">&#8377;{{ card.price }}</span>
+
+        <!-- Back side of 3D card (Gold-foil printed interior wedding leaf) -->
+        <div class="flip-face-back">
+          <div>
+            <div style="font-family:'Noto Serif Devanagari',serif;font-size:0.85rem;color:#8c2010;font-weight:700;margin-bottom:0.2rem;">॥ शुभ विवाह ॥</div>
+            <h4 style="font-family:'Cinzel Decorative',serif;font-size:1.15rem;color:#7a5010;margin-bottom:0.4rem;">{{ card.name }}</h4>
+            <div class="skeuo-wax-seal" style="width:40px;height:40px;font-size:1rem;margin:0.3rem auto;">卐</div>
+            <p style="font-size:0.75rem;color:#4a3424;line-height:1.45;margin-top:0.4rem;font-style:italic;">
+              Handcrafted 350 GSM cotton paper with metallic gold-foil embossing and custom wax seal stamp.
+            </p>
+          </div>
+          <div style="margin-top:0.6rem;">
+            <div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:#8c5b08;margin-bottom:0.5rem;">
+              ₹{{ card.price }} • Free Digital Card Included
+            </div>
+            <a href="{% url 'card_detail' card.slug %}" class="btn-skeuo-gold" style="width:100%;padding:0.6rem 1rem;font-size:0.7rem;text-decoration:none;">
+              ✦ Customize &amp; Order
+            </a>
+          </div>
         </div>
       </div>
-    </a>
+    </div>
     {% empty %}
     <p style="grid-column:1/-1;text-align:center;opacity:0.5;">No cards yet. <a href="/admin/">Add some →</a></p>
     {% endfor %}
@@ -522,5 +864,59 @@
   // Re-layout on resize
   window.addEventListener('resize', ()=>layout(current));
 })();
+
+/* ══════════════════════════════════════
+   3D ROYAL INVITATION BOOK CONTROLS
+══════════════════════════════════════ */
+let isBookOpen = true;
+let isTiltEnabled = false;
+
+function toggleBook() {
+  const book = document.getElementById('royalBook');
+  const txt = document.getElementById('bookToggleText');
+  if (!book) return;
+  isBookOpen = !isBookOpen;
+  book.classList.toggle('open', isBookOpen);
+  if (txt) {
+    txt.textContent = isBookOpen ? '📕 Re-fold Invitation Book' : '📖 Open Invitation Folio';
+  }
+}
+
+function toggleTilt() {
+  const book = document.getElementById('royalBook');
+  if (!book) return;
+  isTiltEnabled = !isTiltEnabled;
+  if (!isTiltEnabled) {
+    book.style.transform = 'none';
+  } else {
+    book.style.transform = 'rotateX(12deg) rotateY(-8deg)';
+  }
+}
+
+// Interactive 3D mouse parallax on the book
+const bookWrap = document.getElementById('royalBookWrap');
+if (bookWrap) {
+  bookWrap.addEventListener('mousemove', (e) => {
+    if (!isTiltEnabled) return;
+    const rect = bookWrap.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    const rx = -(y / rect.height) * 16;
+    const ry = (x / rect.width) * 16;
+    const book = document.getElementById('royalBook');
+    if (book) {
+      book.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }
+  });
+
+  bookWrap.addEventListener('mouseleave', () => {
+    const book = document.getElementById('royalBook');
+    if (book && isTiltEnabled) {
+      book.style.transform = 'rotateX(12deg) rotateY(-8deg)';
+    } else if (book) {
+      book.style.transform = 'none';
+    }
+  });
+}
 </script>
 {% endblock %}

@@ -697,7 +697,7 @@ def contact(request):
     return render(request, 'cards/contact.html', {'categories': categories})
 
 
-# ── DIGITAL VIDEO INVITATION CONTROLLERS (Invito AI Blueprint) ───────────────
+# ── DIGITAL VIDEO INVITATION CONTROLLERS (Digital Video Invitation Engine) ───────────────
 
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -730,7 +730,7 @@ def video_catalog(request):
 
 def video_studio(request, video_id):
     """
-    Invito AI-style coordinate visual authoring environment.
+    Digital Video Invitation coordinate visual authoring environment.
     Normalized 1080x1920 canvas with real-time text and timeline editing.
     """
     template = get_object_or_404(VideoTemplate, video_id=video_id, is_active=True)
@@ -809,8 +809,9 @@ def api_save_video_project(request):
 @csrf_exempt
 def api_render_video_project(request, project_id):
     """
-    Triggers rendering pipeline (Phase 6 & 7: Decision Gate & Rendering).
-    Bifurcates: 'draft' (free watermarked) vs 'order' (clean HD).
+    Triggers native Digital Video Invitation rendering engine.
+    Bifurcates: 'draft' (free watermarked) vs 'order' (clean HD export).
+    Dispatches rendering asynchronously in the background.
     """
     if request.method != 'POST':
         return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
@@ -824,32 +825,47 @@ def api_render_video_project(request, project_id):
         project.is_watermarked = (order_type == 'draft')
         project.save()
 
-        # In production, this queues a Celery worker with FFmpeg.
-        # For instant demo, we map the template preview or generated sample:
-        preview_url = project.template.preview_url
-        if not preview_url and project.template.raw_json.get('clips'):
-            preview_url = project.template.raw_json['clips'][0].get('image', '')
-
-        project.rendered_video_url = preview_url
-        project.status = 'completed'
-        project.save()
+        from cards.services.video_engine import VideoInvitationEngine
+        VideoInvitationEngine.render_project_async(project.pk, order_type)
 
         return JsonResponse({
-            'status': 'success',
+            'status': 'processing',
             'project_id': project.pk,
-            'video_url': project.rendered_video_url,
+            'message': 'Rendering initiated',
         })
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 
 
 def api_video_project_status(request, project_id):
-    """Status polling endpoint queried every 5-10s (Phase 8)."""
+    """
+    Status polling endpoint queried every 5-10s.
+    Reports real percentage progress, stage ('compositing_text', 'rendering_frames', 'finalizing', 'completed'),
+    watermark flag, and rendered video URLs.
+    """
     project = get_object_or_404(VideoProject, pk=project_id)
+
+    from cards.services.video_engine import VideoInvitationEngine
+    progress_info = VideoInvitationEngine.get_project_progress(project.pk)
+
+    stage = progress_info.get('stage') or getattr(project, 'render_stage', '')
+    if not stage:
+        stage = 'completed' if project.status == 'completed' else project.status
+
+    if progress_info.get('progress') is not None:
+        progress = progress_info.get('progress')
+    else:
+        progress = getattr(project, 'render_progress', 100 if project.status == 'completed' else 0)
+
+    video_url = progress_info.get('video_url') or project.rendered_video_url
+
     return JsonResponse({
         'status': project.status,
+        'stage': stage,
+        'progress': progress,
+        'progress_percentage': progress,
         'is_watermarked': project.is_watermarked,
-        'video_url': project.rendered_video_url,
+        'video_url': video_url,
         'title': project.title,
     })
 
