@@ -4218,7 +4218,8 @@ if (quoteForm) {
   shadowMesh.position.set(0, -2.1, 0);
   masterGroup.add(shadowMesh);
 
-  // ── HIGH RESOLUTION PROCEDURAL TEXTURES FOR 3D WEDDING CARD ──
+  // ── HIGH RESOLUTION RECIPROCAL PROCEDURAL TEXTURES FOR 3D WEDDING CARD ──
+  // Reciprocal deep royal velvet crimson & 24K gold foil palette for high contrast against white theme
   // 1. FRONT COVER TEXTURE (Visible when card is closed)
   function buildFrontCoverTexture() {
     const cvs = document.createElement('canvas');
@@ -4226,65 +4227,67 @@ if (quoteForm) {
     cvs.height = 1440;
     const ctx = cvs.getContext('2d');
 
-    // Soft blush ivory base
+    // Deep Royal Velvet Crimson & Imperial Wine Base (Reciprocal contrast against white site background)
     const grad = ctx.createRadialGradient(512, 720, 50, 512, 720, 850);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.65, '#fff5f8');
-    grad.addColorStop(1, '#fce7f3');
+    grad.addColorStop(0, '#5f0823');
+    grad.addColorStop(0.55, '#420316');
+    grad.addColorStop(1, '#1e010a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-    // Rose outer border
-    ctx.strokeStyle = '#be185d';
-    ctx.lineWidth = 14;
+    // 24K Gilded Hot-Stamped Gold Outer Border
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 12;
     ctx.strokeRect(32, 32, cvs.width - 64, cvs.height - 64);
 
-    // Gold inner border
+    // Fine Ornamental Gold Pinstripe
     ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.5;
     ctx.strokeRect(54, 54, cvs.width - 108, cvs.height - 108);
 
-    // Corner filigree ornaments
-    ctx.fillStyle = '#d4af37';
+    // Corner Filigree Ornaments in Gleaming Gold
+    ctx.fillStyle = '#ffd700';
     ctx.font = '40px serif';
     ctx.fillText('❦', 72, 100);
     ctx.fillText('❦', cvs.width - 110, 100);
     ctx.fillText('❦', 72, cvs.height - 76);
     ctx.fillText('❦', cvs.width - 110, cvs.height - 76);
 
-    // Sacred Ganesh Shlok
+    // Sacred Ganesh Shlok in Embossed Gold
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#be185d';
+    ctx.fillStyle = '#ffe58f';
     ctx.font = 'bold 44px "Cinzel", "Noto Serif", serif';
     ctx.fillText('॥ श्री गणेशाय नमः ॥', 512, 210);
 
     // Royal Monogram Crest Medallion
     ctx.beginPath();
-    ctx.arc(512, 370, 85, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(236, 72, 153, 0.08)';
+    ctx.arc(512, 370, 88, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 215, 0, 0.12)';
     ctx.fill();
-    ctx.strokeStyle = '#d4af37';
+    ctx.strokeStyle = '#ffd700';
     ctx.lineWidth = 6;
     ctx.stroke();
 
-    ctx.fillStyle = '#be185d';
+    ctx.fillStyle = '#ffe082';
     ctx.font = 'bold 72px "Cinzel Decorative", serif';
     ctx.fillText('A & G', 512, 396);
 
-    // Subtitle
-    ctx.fillStyle = '#1f1318';
+    // Subtitle in Champagne Gold
+    ctx.fillStyle = '#fef08a';
     ctx.font = '600 28px "Poppins", sans-serif';
     ctx.fillText('ROYAL WEDDING INVITATION', 512, 550);
 
-    // Couple Names
-    ctx.fillStyle = '#be185d';
-    ctx.font = 'italic bold 58px "Cormorant Garamond", serif';
+    // Couple Names in Radiant White & Gold Calligraphy
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'italic bold 62px "Cormorant Garamond", serif';
     ctx.fillText('Ananya & Vikram', 512, 665);
 
-    // Date & Venue
-    ctx.fillStyle = '#6b5560';
-    ctx.font = '500 28px "Poppins", sans-serif';
+    // Date & Venue in Crisp Gold & Pearl
+    ctx.fillStyle = '#ffe58f';
+    ctx.font = '600 30px "Poppins", sans-serif';
     ctx.fillText('Sunday, 14th December 2026', 512, 765);
+    ctx.fillStyle = '#fce7f3';
+    ctx.font = '500 28px "Poppins", sans-serif';
     ctx.fillText('The Grand Jagmandir Palace, Udaipur', 512, 825);
 
     // Gold Wax Seal at Bottom
@@ -4296,22 +4299,22 @@ if (quoteForm) {
     sealGrad.addColorStop(1, '#8c5b08');
     ctx.fillStyle = sealGrad;
     ctx.fill();
-    ctx.strokeStyle = '#fff5f8';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 42px serif';
+    ctx.fillStyle = '#420316';
+    ctx.font = 'bold 44px serif';
     ctx.fillText('卐', 512, 1065);
 
-    ctx.fillStyle = '#be185d';
+    ctx.fillStyle = '#ffd700';
     ctx.font = '700 22px "Poppins", sans-serif';
     ctx.fillText('ARTS BY GRAPHIC • ATELIER', 512, 1220);
 
     // Interactive Call-to-Action Pill at bottom of card
     ctx.beginPath();
     ctx.roundRect(262, 1275, 500, 70, 35);
-    ctx.fillStyle = 'rgba(190, 24, 93, 0.9)';
+    ctx.fillStyle = '#9f1239';
     ctx.fill();
     ctx.strokeStyle = '#ffd700';
     ctx.lineWidth = 3;
@@ -4331,54 +4334,56 @@ if (quoteForm) {
     cvs.height = 1440;
     const ctx = cvs.getContext('2d');
 
-    // Warm ivory satin base
+    // Deep Royal Velvet Crimson Base (High Contrast)
     const grad = ctx.createRadialGradient(512, 720, 40, 512, 720, 850);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.7, '#fffaf2');
-    grad.addColorStop(1, '#f8ece1');
+    grad.addColorStop(0, '#54071e');
+    grad.addColorStop(0.65, '#380312');
+    grad.addColorStop(1, '#1b0108');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-    // Gold inner border
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 4;
+    // Dual Gold Foil Inner Borders
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 5;
     ctx.strokeRect(40, 40, cvs.width - 80, cvs.height - 80);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(52, 52, cvs.width - 104, cvs.height - 104);
 
     ctx.textAlign = 'center';
 
-    // Sacred Ganesha Mangal Shlok
-    ctx.fillStyle = '#be185d';
+    // Sacred Ganesha Mangal Shlok in Glowing Gold Foil
+    ctx.fillStyle = '#ffe58f';
     ctx.font = 'bold 36px "Cinzel", "Noto Serif", serif';
     ctx.fillText('॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ॥', 512, 190);
     ctx.fillText('॥ निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥', 512, 245);
 
-    // Shlok Translation / Blessing
-    ctx.fillStyle = '#854d0e';
-    ctx.font = 'italic 24px "Cormorant Garamond", serif';
+    // Shlok Translation / Blessing in Champagne
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'italic 25px "Cormorant Garamond", serif';
     ctx.fillText('May the Divine Light remove all obstacles and bestow happiness & peace.', 512, 310);
 
     // Ornate Divider
-    ctx.fillStyle = '#d4af37';
+    ctx.fillStyle = '#ffd700';
     ctx.font = '28px serif';
     ctx.fillText('❦ ───────── ✦ ───────── ❦', 512, 380);
 
-    // Love Quote
-    ctx.fillStyle = '#1f1318';
+    // Love Quote in Crisp White
+    ctx.fillStyle = '#ffffff';
     ctx.font = 'italic bold 32px "Cormorant Garamond", serif';
     ctx.fillText('"Two souls with but a single thought,', 512, 470);
     ctx.fillText('Two hearts that beat as one."', 512, 515);
 
     // Family Invitation Heading
-    ctx.fillStyle = '#6b5560';
+    ctx.fillStyle = '#fef3c7';
     ctx.font = '600 24px "Poppins", sans-serif';
     ctx.fillText('With the heavenly blessings of our Grandparents', 512, 620);
 
-    ctx.fillStyle = '#be185d';
-    ctx.font = 'bold 34px "Cinzel", serif';
+    ctx.fillStyle = '#ffe58f';
+    ctx.font = 'bold 36px "Cinzel", serif';
     ctx.fillText('Mrs. Sunita & Mr. Rajesh Sharma', 512, 690);
 
-    ctx.fillStyle = '#1f1318';
+    ctx.fillStyle = '#ffffff';
     ctx.font = '26px "Poppins", sans-serif';
     ctx.fillText('request the honour of your benign presence', 512, 750);
     ctx.fillText('at the auspicious marriage ceremony of their daughter', 512, 795);
@@ -4387,14 +4392,14 @@ if (quoteForm) {
     ctx.font = '64px serif';
     ctx.fillText('🪔 🏺 🪔', 512, 930);
 
-    // Blessings Note
-    ctx.fillStyle = '#854d0e';
+    // Blessings Note in Champagne
+    ctx.fillStyle = '#fde68a';
     ctx.font = 'italic 26px "Cormorant Garamond", serif';
     ctx.fillText('Your gracious presence and heartfelt blessings', 512, 1040);
     ctx.fillText('will make this sacred celebration truly unforgettable.', 512, 1085);
 
-    // Bottom Crest
-    ctx.fillStyle = '#be185d';
+    // Bottom Crest in Gold
+    ctx.fillStyle = '#ffd700';
     ctx.font = 'bold 22px "Poppins", sans-serif';
     ctx.fillText('ARTS BY GRAPHIC • ROYAL COLLECTION', 512, 1260);
 
@@ -4408,88 +4413,88 @@ if (quoteForm) {
     cvs.height = 1440;
     const ctx = cvs.getContext('2d');
 
-    // Soft blush ivory base
+    // Deep Royal Velvet Crimson Base (High Contrast)
     const grad = ctx.createRadialGradient(512, 720, 40, 512, 720, 850);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.7, '#fff5f8');
-    grad.addColorStop(1, '#fce7f3');
+    grad.addColorStop(0, '#590820');
+    grad.addColorStop(0.65, '#3d0314');
+    grad.addColorStop(1, '#1c0108');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-    // Dual borders
-    ctx.strokeStyle = '#be185d';
-    ctx.lineWidth = 4;
+    // Dual Gold Borders
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 5;
     ctx.strokeRect(40, 40, cvs.width - 80, cvs.height - 80);
     ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(52, 52, cvs.width - 104, cvs.height - 104);
 
     ctx.textAlign = 'center';
 
-    // Shubh Vivah Header
-    ctx.fillStyle = '#be185d';
-    ctx.font = 'bold 44px "Cinzel", "Noto Serif", serif';
+    // Shubh Vivah Header in Luminous Gold
+    ctx.fillStyle = '#ffe58f';
+    ctx.font = 'bold 46px "Cinzel", "Noto Serif", serif';
     ctx.fillText('॥ शुभ विवाह ॥', 512, 180);
 
-    // Couple Names
-    ctx.fillStyle = '#be185d';
-    ctx.font = 'italic bold 56px "Cormorant Garamond", serif';
+    // Couple Names in Radiant White & Gold
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'italic bold 58px "Cormorant Garamond", serif';
     ctx.fillText('Ananya Sharma', 512, 280);
 
-    ctx.fillStyle = '#d4af37';
-    ctx.font = 'bold 32px "Cinzel", serif';
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 34px "Cinzel", serif';
     ctx.fillText('&', 512, 340);
 
-    ctx.fillStyle = '#be185d';
-    ctx.font = 'italic bold 56px "Cormorant Garamond", serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'italic bold 58px "Cormorant Garamond", serif';
     ctx.fillText('Vikramaditya Rathore', 512, 410);
 
-    // Ceremony Itinerary Card
+    // Ceremony Itinerary Container (Deep Translucent Card with Gold Border)
     ctx.beginPath();
     ctx.roundRect(100, 480, 824, 460, 24);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fillStyle = 'rgba(28, 4, 11, 0.75)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 215, 0, 0.55)';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#be185d';
-    ctx.font = '700 24px "Poppins", sans-serif';
+    ctx.fillStyle = '#ffe58f';
+    ctx.font = '700 26px "Poppins", sans-serif';
     ctx.fillText('✦ WEDDING CEREMONIES & PROGRAM ✦', 512, 540);
 
-    ctx.fillStyle = '#1f1318';
-    ctx.font = '500 24px "Poppins", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '500 25px "Poppins", sans-serif';
     ctx.fillText('Baraat Swagat & Sehra Bandi  •  05:00 PM', 512, 620);
     ctx.fillText('Grand Jaimala Ceremony  •  06:30 PM', 512, 690);
     ctx.fillText('Sacred Vedic Pheras & Hastamelap  •  07:30 PM', 512, 760);
     ctx.fillText('Royal Banquet & Celebratory Dinner  •  08:30 PM', 512, 830);
 
-    // Date & Venue
-    ctx.fillStyle = '#be185d';
-    ctx.font = '700 30px "Cinzel", serif';
+    // Date & Venue in Gold & White
+    ctx.fillStyle = '#ffe58f';
+    ctx.font = '700 32px "Cinzel", serif';
     ctx.fillText('Sunday, 14th December 2026', 512, 1000);
 
-    ctx.fillStyle = '#4a0614';
-    ctx.font = '600 26px "Poppins", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 28px "Poppins", sans-serif';
     ctx.fillText('The Grand Jagmandir Island Palace', 512, 1060);
-    ctx.fillStyle = '#6b5560';
-    ctx.font = '22px "Poppins", sans-serif';
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '24px "Poppins", sans-serif';
     ctx.fillText('Lake Pichola, Udaipur, Rajasthan', 512, 1105);
 
     // RSVP & Fold Hint
-    ctx.fillStyle = '#854d0e';
-    ctx.font = '600 20px "Poppins", sans-serif';
+    ctx.fillStyle = '#ffd700';
+    ctx.font = '600 22px "Poppins", sans-serif';
     ctx.fillText('RSVP: The Sharma & Rathore Families  |  +91 93126 66004', 512, 1200);
 
     ctx.beginPath();
     ctx.roundRect(262, 1265, 500, 64, 32);
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.2)';
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.25)';
     ctx.fill();
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#be185d';
+    ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 22px "Poppins", sans-serif';
     ctx.fillText('✉️ CLICK CARD TO FOLD IN 3D', 512, 1306);
 
@@ -4510,11 +4515,12 @@ if (quoteForm) {
     ctx.fillRect(0, 0, 512, 720);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#d4af37';
-    ctx.font = '32px serif';
-    ctx.fillText('👑', 256, 330);
-    ctx.font = 'bold 20px "Cinzel", serif';
-    ctx.fillText('ARTS BY GRAPHIC', 256, 380);
+    ctx.fillStyle = '#ffd700';
+    ctx.font = '36px serif';
+    ctx.fillText('👑', 256, 320);
+    ctx.font = 'bold 22px "Cinzel", serif';
+    ctx.fillText('ARTS BY GRAPHIC', 256, 375);
+    ctx.fillStyle = '#fef3c7';
     ctx.font = '14px "Poppins", sans-serif';
     ctx.fillText('HAUTE COUTURE WEDDING ATELIER', 256, 415);
     return new THREE.CanvasTexture(cvs);
@@ -4541,8 +4547,8 @@ if (quoteForm) {
     goldEdgeMat, // left
     goldEdgeMat, // top
     goldEdgeMat, // bottom
-    new THREE.MeshStandardMaterial({ map: buildInsideRightTexture(), roughness: 0.28, metalness: 0.15 }), // front (+Z)
-    new THREE.MeshStandardMaterial({ map: buildBackCoverTexture(), roughness: 0.45, metalness: 0.1 })     // back (-Z)
+    new THREE.MeshStandardMaterial({ map: buildInsideRightTexture(), roughness: 0.35, metalness: 0.18 }), // front (+Z)
+    new THREE.MeshStandardMaterial({ map: buildBackCoverTexture(), roughness: 0.42, metalness: 0.12 })     // back (-Z)
   ];
   const baseGeo = new THREE.BoxGeometry(cardW, cardH, cardT);
   const baseMesh = new THREE.Mesh(baseGeo, baseMats);
@@ -4563,8 +4569,8 @@ if (quoteForm) {
     goldEdgeMat, // left
     goldEdgeMat, // top
     goldEdgeMat, // bottom
-    new THREE.MeshStandardMaterial({ map: buildFrontCoverTexture(), roughness: 0.28, metalness: 0.15 }), // front (+Z: outside cover when closed)
-    new THREE.MeshStandardMaterial({ map: buildInsideLeftTexture(), roughness: 0.28, metalness: 0.15 })   // back (-Z: inside left when opened)
+    new THREE.MeshStandardMaterial({ map: buildFrontCoverTexture(), roughness: 0.35, metalness: 0.18 }), // front (+Z: outside cover when closed)
+    new THREE.MeshStandardMaterial({ map: buildInsideLeftTexture(), roughness: 0.35, metalness: 0.18 })   // back (-Z: inside left when opened)
   ];
   const coverGeo = new THREE.BoxGeometry(cardW, cardH, cardT);
   const coverMesh = new THREE.Mesh(coverGeo, coverMats);

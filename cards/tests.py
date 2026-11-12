@@ -1304,4 +1304,26 @@ class RedRoseLoaderAndThemeButtonsTests(TestCase):
         self.assertIn("🍱 Bento Itinerary", content)
         self.assertIn("🎨 Design System", content)
 
+    def test_reciprocal_3d_card_textures(self):
+        """Homepage must render reciprocal deep royal velvet crimson and 24K gold foil 3D card textures."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # Verify reciprocal procedural texture builders
+        self.assertIn("buildFrontCoverTexture", content)
+        self.assertIn("buildInsideLeftTexture", content)
+        self.assertIn("buildInsideRightTexture", content)
+        self.assertIn("buildBackCoverTexture", content)
+
+        # Verify reciprocal color palette (deep crimson velvet base + gold foil)
+        self.assertIn("#5f0823", content)
+        self.assertIn("#ffd700", content)
+
+        # Verify card copy & interactive cues
+        self.assertIn("CLICK CARD TO OPEN IN 3D", content)
+        self.assertIn("॥ श्री गणेशाय नमः ॥", content)
+        self.assertIn("॥ शुभ विवाह ॥", content)
+
+
 
