@@ -514,6 +514,35 @@ class ViewEndpointsTests(TestCase):
         self.assertIn("buildInsideRightTexture", content)
         self.assertIn("hingeGroup", content)
 
+    def test_all_buttons_match_fresh_white_and_pink_theme(self):
+        """All buttons across navigation, hero, 3D carousel, video gallery, and forms match the fresh white & pink theme."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # Global buttons in base.html match theme
+        self.assertIn(".btn-crimson, .btn-primary", content)
+        self.assertIn("linear-gradient(135deg, #ec4899 0%, #db2777 45%, #be185d 100%)", content)
+        self.assertIn(".btn-register", content)
+        self.assertIn(".btn-outline", content)
+
+        # 3D Carousel & Section 1 buttons match theme
+        self.assertIn(".m3d-cat-pill:hover, .m3d-cat-pill.active", content)
+        self.assertIn(".m3d-open-card-btn", content)
+        self.assertIn(".m3d-dot.active", content)
+        self.assertIn("linear-gradient(135deg, #f472b6, #ec4899)", content)
+
+        # Video gallery buttons match theme
+        self.assertIn(".vcat-pill:hover, .vcat-pill.active", content)
+        self.assertIn(".btn-video-preview", content)
+        self.assertIn(".btn-video-studio", content)
+        self.assertIn(".video-play-disc", content)
+
+        # Hero & 3D Stage action buttons match theme
+        self.assertIn("hbtn-split-primary", content)
+        self.assertIn("hbtn-split-video", content)
+        self.assertIn("h3d-primary-btn", content)
+
     def test_marketplace_view_unfiltered(self):
         """Marketplace view should return HTTP 200 and list active cards."""
         response = self.client.get(reverse("marketplace"))
