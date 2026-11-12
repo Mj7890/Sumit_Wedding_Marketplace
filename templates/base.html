@@ -37,7 +37,9 @@
 <link rel="apple-touch-icon" href="{% static 'logo.png' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Jost:wght@200;300;400;500;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Three.js 3D WebGL Library for Interactive 3D Model Rendering -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <!-- Schema.org Structured Data -->
 <script type="application/ld+json">
@@ -92,79 +94,90 @@
 <style>
 :root, html[data-theme="light"] {
   /* ══════════════════════════════════════════════════
-     WHITE AURAMORPHIC LUXURY DESIGN SYSTEM (DEFAULT)
-     Combines Pure White, Warm Ivory, Pearl & Soft Gold
+     FRESH WHITE & PINK LUXURY THEME (DEFAULT)
+     Inspired by 2022 Modern Gradient Reference
+     Combines Pure Crisp White, Petal Blush, Radiant Rose Pink & Gold
      ══════════════════════════════════════════════════ */
   --theme-mode: light;
   --bg-primary: #ffffff;
-  --bg-secondary: #faf8f5;
-  --bg-tertiary: #f5ede1;
+  --bg-secondary: #fff5f8;
+  --bg-tertiary: #fce7f3;
   --bg-surface: #ffffff;
-  --bg-surface-glass: rgba(255, 255, 255, 0.90);
+  --bg-surface-glass: rgba(255, 255, 255, 0.92);
   --bg-card: #ffffff;
-  --text-main: #201a15;
-  --text-muted: #6e655c;
-  --text-heading: #1e090e;
-  --border-subtle: rgba(212, 175, 55, 0.32);
-  --border-card: rgba(0, 0, 0, 0.08);
+
+  /* Fresh Luxury Pinks */
+  --pink-primary: #ec4899;
+  --pink-light: #fbcfe8;
+  --pink-soft: #fdf2f8;
+  --pink-deep: #be185d;
+  --pink-rose: #f43f5e;
+  --pink-glow: rgba(236, 72, 153, 0.35);
+  --pink-gradient: linear-gradient(135deg, #f472b6 0%, #ec4899 50%, #db2777 100%);
+
+  --text-main: #1f1318;
+  --text-muted: #6b5560;
+  --text-heading: #1a0812;
+  --border-subtle: rgba(236, 72, 153, 0.22);
+  --border-card: rgba(236, 72, 153, 0.12);
 
   /* Auramorphic Radiant Lighting & Inner Glow */
-  --aura-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 20px 45px -10px rgba(212, 175, 55, 0.08);
-  --aura-shadow-hover: 0 18px 45px -5px rgba(185, 28, 28, 0.10), 0 0 28px rgba(212, 175, 55, 0.25);
-  --aura-glow: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(254, 215, 199, 0.12) 40%, transparent 70%);
+  --aura-shadow: 0 10px 30px -5px rgba(236, 72, 153, 0.08), 0 20px 45px -10px rgba(0, 0, 0, 0.05);
+  --aura-shadow-hover: 0 18px 45px -5px rgba(236, 72, 153, 0.20), 0 0 28px rgba(251, 207, 232, 0.5);
+  --aura-glow: radial-gradient(circle, rgba(244, 114, 182, 0.20) 0%, rgba(253, 242, 248, 0.5) 50%, transparent 75%);
 
   /* Global Navigation Bar */
-  --nav-bg: rgba(255, 255, 255, 0.92);
-  --nav-border: rgba(212, 175, 55, 0.38);
-  --nav-text: #2d0b10;
-  --nav-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.94);
+  --nav-border: rgba(236, 72, 153, 0.25);
+  --nav-text: #1f1318;
+  --nav-shadow: 0 8px 30px rgba(236, 72, 153, 0.08);
 
   /* Soft Peach, Lime Green & Crimson Luxury Stationery Palette */
-  --peach-bg: #fffaf7;
-  --peach-surface: #faf8f5;
-  --peach-border: #fcd5c3;
+  --peach-bg: #fff5f8;
+  --peach-surface: #ffffff;
+  --peach-border: #fbcfe8;
   --peach-light: #ffffff;
-  --peach-dark: #f8ad97;
-  --cream: #fffaf7;
-  --ivory: #faf8f5;
-  --blush: #fcefe9;
+  --peach-dark: #f472b6;
+  --cream: #ffffff;
+  --ivory: #fff5f8;
+  --blush: #fce7f3;
 
-  /* Royal Velvet Crimson */
-  --crimson: #b91c1c;
-  --crimson-light: #ef4444;
-  --crimson-deep: #7f1d1d;
-  --crimson-velvet: #2e050b;
-  --crimson-dark: #1b0307;
-  --rose: #b91c1c;
-  --deep: #2e050b;
-  --deep-velvet: #1b0307;
-  --text: #201a15;
-  --shadow: rgba(46, 5, 11, 0.08);
+  /* Royal Velvet Crimson / Berry Rose */
+  --crimson: #be185d;
+  --crimson-light: #ec4899;
+  --crimson-deep: #831843;
+  --crimson-velvet: #2e0516;
+  --crimson-dark: #1b030d;
+  --rose: #ec4899;
+  --deep: #2e0516;
+  --deep-velvet: #1b030d;
+  --text: #1f1318;
+  --shadow: rgba(190, 24, 93, 0.08);
 
-  /* Festive Auspicious Lime Green */
-  --lime: #84cc16;
-  --lime-light: #bef264;
-  --lime-bright: #a3e635;
-  --lime-dark: #4d7c0f;
-  --lime-glow: rgba(163, 230, 53, 0.35);
-  --sage: #65a30d;
+  /* Festive Auspicious Accent */
+  --lime: #10b981;
+  --lime-light: #34d399;
+  --lime-bright: #6ee7b7;
+  --lime-dark: #047857;
+  --lime-glow: rgba(16, 185, 129, 0.35);
+  --sage: #059669;
 
   /* Hot-Stamped Gold Foil Metallic Accents */
-  --gold: #b38728;
+  --gold: #d4af37;
   --gold-light: #ffd97d;
-  --gold-dark: #7a5310;
+  --gold-dark: #8c5b08;
   --gold-foil-grad: linear-gradient(135deg, #ffd97d 0%, #f6cb65 20%, #d4af37 45%, #b38728 70%, #fbf5b7 85%, #8c5b08 100%);
   --gold-foil-subtle: linear-gradient(180deg, #ffe8a3 0%, #d4af37 45%, #aa771c 85%, #6e4304 100%);
   --gold-bevel-border: 1px solid #d4af37;
 
   /* Tactile Physical Paper Stock */
-  --paper-grain: linear-gradient(135deg, #ffffff 0%, #faf8f5 50%, #f5ede1 100%);
+  --paper-grain: linear-gradient(135deg, #ffffff 0%, #fff7fa 50%, #fdf2f8 100%);
   --paper-shadow: 
-    0 1px 3px rgba(0, 0, 0, 0.04),
-    0 10px 24px -2px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(236, 72, 153, 0.04),
+    0 10px 24px -2px rgba(190, 24, 93, 0.08),
     0 24px 50px -6px rgba(212, 175, 55, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    inset 0 0 30px rgba(254, 215, 199, 0.15);
+    inset 0 0 30px rgba(251, 207, 232, 0.25);
 }
 
 html[data-theme="dark"] {

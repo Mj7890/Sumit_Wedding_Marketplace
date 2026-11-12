@@ -462,6 +462,51 @@ class ViewEndpointsTests(TestCase):
         self.assertIn('id="modalCustomizeLink"', content)
         self.assertIn("openVideoPreviewModal", content)
 
+    def test_fresh_white_and_pink_theme_tokens_and_poppins_font(self):
+        """Home page loads the Poppins font, Three.js 3D WebGL script, and Fresh White & Pink theme tokens."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # Poppins Font from reference Fonts.txt & Three.js 3D library
+        self.assertIn("family=Poppins", content)
+        self.assertIn("three.min.js", content)
+
+        # Fresh White & Pink Theme tokens
+        self.assertIn("--pink-primary: #ec4899;", content)
+        self.assertIn("--pink-light: #fbcfe8;", content)
+        self.assertIn("--pink-soft: #fdf2f8;", content)
+        self.assertIn("--pink-deep: #be185d;", content)
+        self.assertIn("--pink-glow:", content)
+
+    def test_landing_page_split_hero_and_3d_model_composition(self):
+        """Landing page features the 2022 gradient reference split-hero layout and interactive Three.js 3D model."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # 2022 Reference Split Grid layout
+        self.assertIn('id="heroSplitGrid"', content)
+        self.assertIn('class="hero-content-col"', content)
+        self.assertIn('class="hero-3d-col"', content)
+        self.assertIn('class="hero-eyebrow-pill"', content)
+        self.assertIn('class="pink-gradient-text"', content)
+
+        # Interactive CTAs and secondary pills
+        self.assertIn('id="heroBrowseCollectionBtn"', content)
+        self.assertIn('id="heroWatchVideoBtn"', content)
+        self.assertIn("hbtn-split-primary", content)
+        self.assertIn("hbtn-split-video", content)
+        self.assertIn("hbtn-sec-pill", content)
+
+        # Three.js 3D Model Stage, Canvas, and Interactive Overlays
+        self.assertIn('id="hero3dContainer"', content)
+        self.assertIn('id="hero3dCanvas"', content)
+        self.assertIn('id="h3dResetBtn"', content)
+        self.assertIn('id="h3dToggleBtn"', content)
+        self.assertIn('id="h3dOrbitBtn"', content)
+        self.assertIn("initHero3DWebGL", content)
+
     def test_marketplace_view_unfiltered(self):
         """Marketplace view should return HTTP 200 and list active cards."""
         response = self.client.get(reverse("marketplace"))
