@@ -502,10 +502,17 @@ class ViewEndpointsTests(TestCase):
         # Three.js 3D Model Stage, Canvas, and Interactive Overlays
         self.assertIn('id="hero3dContainer"', content)
         self.assertIn('id="hero3dCanvas"', content)
+        self.assertIn('id="h3dOpenCardBtn"', content)
         self.assertIn('id="h3dResetBtn"', content)
         self.assertIn('id="h3dToggleBtn"', content)
         self.assertIn('id="h3dOrbitBtn"', content)
+        self.assertIn('id="h3dCardHint"', content)
         self.assertIn("initHero3DWebGL", content)
+        self.assertIn("toggleCardOpen", content)
+        self.assertIn("buildFrontCoverTexture", content)
+        self.assertIn("buildInsideLeftTexture", content)
+        self.assertIn("buildInsideRightTexture", content)
+        self.assertIn("hingeGroup", content)
 
     def test_marketplace_view_unfiltered(self):
         """Marketplace view should return HTTP 200 and list active cards."""
