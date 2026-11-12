@@ -5,40 +5,127 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <title>{% block title %}Arts By Graphic — Royal Wedding Stationery &amp; Video Invitations{% endblock %}</title>
-<meta name="description" content="Handcrafted Indian wedding invitation cards, royal gold-foil embossed stationery, and 9:16 vertical digital video invitations with interactive studio.">
+<meta name="description" content="{% block meta_description %}Discover handcrafted Indian wedding invitation cards, royal gold-foil embossed stationery, and 9:16 vertical digital video invitations with interactive live preview.{% endblock %}">
+<meta name="keywords" content="wedding invitation cards, luxury wedding stationery, royal wedding cards, digital video invitation, indian wedding invitations, gold foil wedding cards">
+<meta name="author" content="Arts By Graphic">
+<link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+<!-- Open Graph & Twitter Cards -->
+<meta property="og:title" content="Arts By Graphic — Royal Wedding Stationery & Video Invitations">
+<meta property="og:description" content="Handcrafted Indian wedding cards, hot-stamped gold foil folios, and vertical digital video invitations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta property="og:image" content="{% static 'logo.png' %}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arts By Graphic — Wedding Stationery & Video Invitations">
+<meta name="twitter:description" content="Handcrafted Indian wedding cards, hot-stamped gold foil folios, and vertical digital video invitations.">
+<meta name="twitter:image" content="{% static 'logo.png' %}">
+
 <link rel="icon" type="image/png" href="{% static 'logo.png' %}">
 <link rel="apple-touch-icon" href="{% static 'logo.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- Schema.org Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://artsbygraphic.com/#localbusiness",
+      "name": "Arts By Graphic — Royal Wedding Stationery & Video Invitations",
+      "url": "https://artsbygraphic.com",
+      "logo": "{% static 'logo.png' %}",
+      "image": "{% static 'logo.png' %}",
+      "description": "Handcrafted Indian wedding invitation cards, royal gold-foil embossed stationery, and 9:16 vertical digital video invitations.",
+      "telephone": "+919312666004",
+      "email": "info@artsbygraphic.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Sonia Nagar, Gali No. 4, Near Patwa Mandir",
+        "addressLocality": "Loni, Ghaziabad",
+        "addressRegion": "Uttar Pradesh",
+        "postalCode": "201102",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 28.7516,
+        "longitude": 77.2882
+      },
+      "priceRange": "₹249 - ₹4999",
+      "sameAs": [
+        "https://instagram.com/artsbygraphic",
+        "https://facebook.com/artsbygraphic",
+        "https://youtube.com/@artsbygraphic",
+        "https://pinterest.com/artsbygraphic"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://artsbygraphic.com/#website",
+      "url": "https://artsbygraphic.com",
+      "name": "Arts By Graphic",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://artsbygraphic.com/marketplace/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+}
+</script>
 <style>
 :root {
-  /* Skeuomorphic Handcrafted Cotton Stationery Palette */
-  --cream: #faf5eb;
-  --ivory: #f4ecdc;
-  --blush: #ebd5c5;
-  --rose: #b84a39;
-  --deep: #24140e;
-  --deep-velvet: #160a06;
-  --gold: #b38728;
-  --gold-light: #f7e7a8;
-  --gold-dark: #7a5310;
-  --sage: #7d8f78;
-  --text: #342217;
-  --text-muted: #735948;
-  --shadow: rgba(45, 24, 12, 0.14);
+  /* Soft Peach, Lime Green & Crimson Luxury Stationery Palette */
+  --peach-bg: #fff6f0;
+  --peach-surface: #ffede3;
+  --peach-border: #fcd5c3;
+  --peach-light: #fffaf7;
+  --peach-dark: #f8ad97;
+  --cream: #fff6f0;
+  --ivory: #ffede3;
+  --blush: #fcd5c3;
 
-  /* Gold Foil Hot-Stamping Metallic Gradients */
+  /* Royal Velvet Crimson */
+  --crimson: #b91c1c;
+  --crimson-light: #ef4444;
+  --crimson-deep: #7f1d1d;
+  --crimson-velvet: #2e050b;
+  --crimson-dark: #1b0307;
+  --rose: #b91c1c;
+  --deep: #2e050b;
+  --deep-velvet: #1b0307;
+  --text: #2d0b10;
+  --text-muted: #6e3a42;
+  --shadow: rgba(46, 5, 11, 0.12);
+
+  /* Festive Auspicious Lime Green */
+  --lime: #84cc16;
+  --lime-light: #bef264;
+  --lime-bright: #a3e635;
+  --lime-dark: #4d7c0f;
+  --lime-glow: rgba(163, 230, 53, 0.4);
+  --sage: #65a30d;
+
+  /* Hot-Stamped Gold Foil Metallic Accents */
+  --gold: #b38728;
+  --gold-light: #ffd97d;
+  --gold-dark: #7a5310;
   --gold-foil-grad: linear-gradient(135deg, #ffd97d 0%, #f6cb65 20%, #d4af37 45%, #b38728 70%, #fbf5b7 85%, #8c5b08 100%);
   --gold-foil-subtle: linear-gradient(180deg, #ffe8a3 0%, #d4af37 45%, #aa771c 85%, #6e4304 100%);
   --gold-bevel-border: 1px solid #d4af37;
 
-  /* Tactile Physical Paper Stock */
-  --paper-grain: linear-gradient(135deg, #fdfbf7 0%, #f7f0e3 50%, #eee3ce 100%);
+  /* Tactile Physical Soft Peach Paper Stock */
+  --paper-grain: linear-gradient(135deg, #fffaf7 0%, #ffede3 50%, #fbd5c3 100%);
   --paper-shadow: 
-    0 1px 3px rgba(30,15,5,0.06),
-    0 10px 24px -2px rgba(40,20,8,0.12),
-    0 24px 50px -6px rgba(40,20,8,0.18),
+    0 1px 3px rgba(185,28,28,0.04),
+    0 10px 24px -2px rgba(69,7,14,0.10),
+    0 24px 50px -6px rgba(40,4,8,0.14),
     inset 0 1px 0 rgba(255,255,255,0.95),
-    inset 0 0 35px rgba(184,147,90,0.05);
+    inset 0 0 35px rgba(254,215,199,0.2);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html{
@@ -50,10 +137,10 @@ html{
 }
 body{
   font-family:'Jost',sans-serif;
-  background: var(--cream);
+  background: var(--peach-bg);
   background-image: 
-    radial-gradient(circle at 50% 0%, rgba(255,248,235,0.95) 0%, rgba(244,236,220,0.85) 60%, rgba(235,220,198,0.7) 100%),
-    repeating-linear-gradient(45deg, rgba(179,135,40,0.015) 0px, rgba(179,135,40,0.015) 1px, transparent 1px, transparent 6px);
+    radial-gradient(circle at 50% 0%, rgba(255,250,247,0.98) 0%, rgba(254,237,229,0.92) 55%, rgba(252,213,195,0.75) 100%),
+    repeating-linear-gradient(45deg, rgba(185,28,28,0.012) 0px, rgba(185,28,28,0.012) 1px, transparent 1px, transparent 6px);
   color:var(--text);
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
@@ -85,7 +172,7 @@ button, a, input, select, textarea {
 
 /* Ornate Double-Border with Gold Foil Sheen */
 .skeuo-ornate-frame {
-  border: 3px double #c59b27;
+  border: 3px double #d4af37;
   outline: 1px solid rgba(250, 245, 183, 0.6);
   outline-offset: -8px;
   position: relative;
@@ -94,13 +181,13 @@ button, a, input, select, textarea {
 /* 3D Wax Seal Badge (Crimson Royal Seal) */
 .skeuo-wax-seal {
   width: 52px; height: 52px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, #dc2626 0%, #991b1b 50%, #450a0a 100%);
+  background: radial-gradient(circle at 35% 32%, #ef4444 0%, #b91c1c 50%, #450a0a 100%);
   box-shadow: 
     inset 0 2px 4px rgba(255,255,255,0.45),
     inset 0 -3px 6px rgba(0,0,0,0.7),
-    0 8px 20px rgba(40,10,10,0.35);
+    0 8px 20px rgba(185,28,28,0.35);
   display: inline-flex; align-items: center; justify-content: center;
-  color: #fef08a; font-size: 1.35rem; border: 1.5px solid rgba(255,255,255,0.2);
+  color: #fef08a; font-size: 1.35rem; border: 1.5px solid rgba(255,255,255,0.3);
   text-shadow: 0 1px 2px rgba(0,0,0,0.7);
   user-select: none; flex-shrink: 0;
 }
@@ -146,33 +233,115 @@ button, a, input, select, textarea {
     0 3px 6px rgba(60,35,10,0.2);
 }
 
+/* Tactile Royal Crimson Velvet Button */
+.btn-crimson, .btn-primary {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 45%, #7f1d1d 80%, #450a0a 100%);
+  color: #fff6f0 !important;
+  font-family: 'Cinzel', 'Jost', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid #d4af37 !important;
+  border-radius: 4px;
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,0.35),
+    0 4px 0 #3b050d,
+    0 8px 18px rgba(185,28,28,0.35);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+  transition: all 0.15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+}
+.btn-crimson:hover, .btn-primary:hover {
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 45%, #991b1b 80%, #5c0d0d 100%);
+  border-color: #ffd97d !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #3b050d, 0 12px 22px rgba(185,28,28,0.45);
+}
+.btn-crimson:active, .btn-primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #3b050d, 0 3px 6px rgba(0,0,0,0.25);
+}
+
+/* Tactile Auspicious Lime Green Festive Button */
+.btn-lime {
+  background: linear-gradient(180deg, #bef264 0%, #a3e635 30%, #84cc16 70%, #4d7c0f 100%);
+  color: #142a04 !important;
+  font-family: 'Cinzel', 'Jost', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid #365314 !important;
+  border-radius: 4px;
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,0.85),
+    0 4px 0 #1f3707,
+    0 8px 18px rgba(132,204,22,0.38);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+  transition: all 0.15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+}
+.btn-lime:hover {
+  background: linear-gradient(180deg, #d9f99d 0%, #bef264 30%, #a3e635 70%, #65a30d 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #1f3707, 0 12px 24px rgba(132,204,22,0.5);
+}
+.btn-lime:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1f3707, 0 3px 6px rgba(0,0,0,0.2);
+}
+
+/* Tactile Soft Peach Cotton Stationery Button */
+.btn-peach {
+  background: linear-gradient(180deg, #ffffff 0%, #ffede3 50%, #fbd5c3 100%);
+  color: #7f1d1d !important;
+  font-family: 'Cinzel', 'Jost', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid #f87171 !important;
+  border-radius: 4px;
+  box-shadow: 
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    0 3px 0 #e2a898,
+    0 6px 14px rgba(251,213,195,0.4);
+  transition: all 0.15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+}
+.btn-peach:hover {
+  background: #ffffff;
+  color: #b91c1c !important;
+  border-color: #ef4444 !important;
+  transform: translateY(-1px);
+}
+
 /* Tactile Dark Velvet / Mahogany Button */
 .btn-dark {
-  background: linear-gradient(180deg, #3d2319 0%, #24140e 60%, #170b07 100%);
-  color: #fce7ba !important;
+  background: linear-gradient(180deg, #380810 0%, #200408 60%, #150205 100%);
+  color: #ffd97d !important;
   font-family: 'Cinzel', 'Jost', sans-serif;
   font-weight: 600;
   letter-spacing: 0.1em;
-  border: 1px solid #c59b27;
+  border: 1px solid #d4af37;
   border-radius: 4px;
   box-shadow: 
     inset 0 1px 0 rgba(255,255,255,0.18),
-    0 4px 0 #0d0604,
-    0 8px 18px rgba(0,0,0,0.35);
-  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    0 4px 0 #0d0103,
+    0 8px 18px rgba(0,0,0,0.45);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9);
   transition: all 0.15s ease;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
 }
 .btn-dark:hover {
-  background: linear-gradient(180deg, #522f21 0%, #341b12 60%, #220f09 100%);
-  border-color: #f7e7a8;
+  background: linear-gradient(180deg, #4d0b16 0%, #2e050b 60%, #1c0307 100%);
+  border-color: #ffd97d;
   color: #ffffff !important;
   transform: translateY(-1px);
-  box-shadow: 0 5px 0 #0d0604, 0 12px 22px rgba(0,0,0,0.45);
+  box-shadow: 0 5px 0 #0d0103, 0 12px 22px rgba(0,0,0,0.55);
 }
 .btn-dark:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #0d0604, 0 3px 6px rgba(0,0,0,0.25);
+  box-shadow: 0 1px 0 #0d0103, 0 3px 6px rgba(0,0,0,0.25);
 }
 
 /* ══════════════════════════════════════════
@@ -229,59 +398,61 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
   padding-top:max(0.75rem, env(safe-area-inset-top));
   padding-left:max(3rem, env(safe-area-inset-left));
   padding-right:max(3rem, env(safe-area-inset-right));
-  background:rgba(20, 10, 6, 0.94);backdrop-filter:blur(20px);
-  border-bottom:2px solid #b38728;box-shadow:0 8px 24px rgba(15, 6, 3, 0.35);}
+  background:rgba(46, 5, 11, 0.96);backdrop-filter:blur(24px);
+  border-bottom:2px solid #d4af37;box-shadow:0 8px 28px rgba(27, 3, 7, 0.55);}
 .nav-logo-img{display:flex;align-items:center;gap:0.7rem;text-decoration:none;flex-shrink:0;}
 .nav-logo-image{height:46px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));}
 .nav-links{display:flex;align-items:center;gap:1.6rem;list-style:none;}
 .nav-links a{
   font-family:'Cinzel',serif;
   font-size:0.76rem;letter-spacing:0.12em;text-transform:uppercase;
-  color:rgba(255,248,235,0.85);text-decoration:none;transition:all 0.25s;
+  color:rgba(255,246,240,0.9);text-decoration:none;transition:all 0.25s;
   text-shadow:0 1px 2px rgba(0,0,0,0.8);
 }
 .nav-links a:hover{
-  color:#fbe090;
-  text-shadow:0 0 12px rgba(251,224,144,0.6);
+  color:#bef264;
+  text-shadow:0 0 14px rgba(190,242,100,0.6);
   transform:translateY(-1px);
 }
 .nav-ds-badge {
   display:inline-flex !important; align-items:center; gap:0.35rem;
   padding:0.35rem 0.85rem !important; border-radius:20px;
-  background:linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.06)) !important;
+  background:linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.08)) !important;
   border:1px solid #d4af37 !important;
-  color:#fef08a !important; font-weight:600; letter-spacing:0.08em;
+  color:#ffd97d !important; font-weight:600; letter-spacing:0.08em;
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 8px rgba(0,0,0,0.3) !important;
   transition:all 0.25s ease !important;
 }
 .nav-ds-badge:hover {
-  background:linear-gradient(135deg, rgba(212,175,55,0.35), rgba(212,175,55,0.15)) !important;
+  background:linear-gradient(135deg, rgba(212,175,55,0.45), rgba(212,175,55,0.2)) !important;
   border-color:#fff1ba !important;
-  color:#ffffff !important; box-shadow:0 0 16px rgba(212,175,55,0.6) !important;
+  color:#ffffff !important; box-shadow:0 0 16px rgba(212,175,55,0.7) !important;
   transform:translateY(-2px);
 }
 .nav-cart{position:relative;display:inline-flex;align-items:center;gap:0.4rem;}
 .cart-badge{
-  background:radial-gradient(circle at 35% 35%, #e11d48, #881337);
+  background:radial-gradient(circle at 35% 35%, #bef264, #65a30d);
   border:1px solid rgba(255,255,255,0.6);
-  color:white;border-radius:50%;width:20px;height:20px;
+  color:#142a04;border-radius:50%;width:20px;height:20px;
   box-shadow:0 2px 6px rgba(0,0,0,0.5);
   font-size:0.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;position:absolute;top:-7px;right:-9px;
 }
 .btn{display:inline-block;padding:0.65rem 1.6rem;font-family:'Cinzel','Jost',sans-serif;
   font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;
   text-decoration:none;transition:all 0.25s;border:1px solid transparent;}
-.btn-outline{background:transparent;color:var(--deep);border:1.5px solid #b38728;}
-.btn-outline:hover{background:#b38728;color:white;box-shadow:0 4px 14px rgba(179,135,40,0.35);}
+.btn-outline{background:transparent;color:var(--crimson);border:1.5px solid #d4af37;}
+.btn-outline:hover{background:#b91c1c;color:white;box-shadow:0 4px 14px rgba(185,28,28,0.35);}
 .btn-register{
-  background:linear-gradient(180deg, #38bdf8 0%, #0284c7 60%, #0369a1 100%);
-  color:white;border:1px solid #075985;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 3px 0 #0c4a6e, 0 6px 16px rgba(14,165,233,0.4);
+  background:linear-gradient(180deg, #bef264 0%, #a3e635 30%, #84cc16 70%, #4d7c0f 100%);
+  color:#142a04 !important;border:1px solid #365314;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.7), 0 3px 0 #1f3707, 0 6px 16px rgba(132,204,22,0.4);
+  font-weight:700;
 }
 .btn-register:hover{
-  background:linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 60%, #0284c7 100%);
+  background:linear-gradient(180deg, #d9f99d 0%, #bef264 30%, #a3e635 70%, #65a30d 100%);
   transform:translateY(-1px);
-  box-shadow:0 4px 0 #0c4a6e, 0 10px 20px rgba(14,165,233,0.5);
+  box-shadow:0 4px 0 #1f3707, 0 10px 20px rgba(132,204,22,0.5);
+  color:#0b1a01 !important;
 }
 
 /* MESSAGES */
@@ -289,53 +460,54 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
 
 /* FORMS */
 .form-input,.form-select,.form-textarea{
-  width:100%;padding:0.75rem 1rem;border:1px solid rgba(59,42,42,0.18);
+  width:100%;padding:0.75rem 1rem;border:1px solid rgba(185,28,28,0.18);
   background:white;font-family:'Jost',sans-serif;font-size:0.9rem;color:var(--text);
   border-radius:2px;outline:none;transition:border-color 0.2s;margin-bottom:0.8rem;}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold);}
-.form-label{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);
-  display:block;margin-bottom:0.4rem;}
-.form-error{color:var(--rose);font-size:0.78rem;margin-top:-0.5rem;margin-bottom:0.5rem;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(185,28,28,0.1);}
+.form-label{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--crimson-deep);
+  display:block;margin-bottom:0.4rem;font-weight:600;}
+.form-error{color:var(--crimson);font-size:0.78rem;margin-top:-0.5rem;margin-bottom:0.5rem;}
 
 /* SECTION */
 .section{padding:6rem 3rem;}
-.section-alt{background:var(--ivory);}
+.section-alt{background:var(--peach-surface);}
 .section-header{text-align:center;margin-bottom:3rem;}
-.eyebrow{font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;}
+.eyebrow{font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--crimson);margin-bottom:0.8rem;font-weight:600;}
 .section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--deep);}
-.section-title em{font-style:italic;color:var(--rose);}
+.section-title em{font-style:italic;color:var(--crimson);}
 
 /* CARD VISUAL */
 .card-visual{border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   position:relative;overflow:hidden;padding:2rem 1.5rem;text-align:center;}
-.palette-floral   {background:linear-gradient(135deg,#f9e8dc,#e8c4a8,#d4a888);}
-.palette-botanical{background:linear-gradient(135deg,#d4e8d4,#8aaa82,#5a7a5a);}
-.palette-gold     {background:linear-gradient(135deg,#1a1000,#5a3a10,#c8a860);}
-.palette-minimal  {background:linear-gradient(135deg,#f5f0eb,#d8cfc8,#b0a898);}
-.palette-classic  {background:linear-gradient(135deg,#1a1a2e,#5a4080,#9a70c0);}
-.palette-rustic   {background:linear-gradient(135deg,#2a1a0a,#5a3820,#a87850);}
-.card-ornament-display{font-size:2rem;margin-bottom:0.5rem;opacity:0.7;}
-.card-sample-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;opacity:0.8;}
+.palette-floral   {background:linear-gradient(135deg,#fff2eb,#fcd5c3,#f8ad97);}
+.palette-botanical{background:linear-gradient(135deg,#ecfccb,#bef264,#65a30d);}
+.palette-gold     {background:linear-gradient(135deg,#2e050b,#5c0d0d,#d4af37);}
+.palette-minimal  {background:linear-gradient(135deg,#fffaf7,#ffede3,#fcd5c3);}
+.palette-classic  {background:linear-gradient(135deg,#30060d,#7f1d1d,#b91c1c);}
+.palette-rustic   {background:linear-gradient(135deg,#380810,#65a30d,#ffd97d);}
+.card-ornament-display{font-size:2rem;margin-bottom:0.5rem;opacity:0.85;}
+.card-sample-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;opacity:0.85;}
 
 /* PRODUCT CARDS */
 .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.8rem;}
-.product-card{background:white;border-radius:3px;overflow:hidden;box-shadow:0 2px 20px var(--shadow);
+.product-card{background:white;border-radius:4px;overflow:hidden;box-shadow:0 2px 20px var(--shadow);
+  border:1px solid rgba(252,213,195,0.6);
   transition:all 0.35s cubic-bezier(0.23,1,0.32,1);text-decoration:none;color:inherit;display:block;}
-.product-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px var(--shadow);}
+.product-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(46,5,11,0.18);border-color:#d4af37;}
 .product-thumb{height:300px;position:relative;}
 .product-thumb .card-visual{height:100%;border-radius:0;}
-.product-info{padding:1.2rem 1.5rem;}
-.product-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:0.4rem;}
+.product-info{padding:1.2rem 1.5rem;background:#ffffff;}
+.product-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:0.4rem;color:var(--text);}
 .product-meta{display:flex;justify-content:space-between;align-items:center;}
-.product-style{font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;opacity:0.5;}
-.product-price{font-size:1rem;color:var(--gold);font-weight:300;}
-.stars{color:var(--gold);font-size:0.7rem;margin:0.3rem 0;}
+.product-style{font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);}
+.product-price{font-size:1rem;color:var(--crimson);font-weight:600;}
+.stars{color:#d4af37;font-size:0.7rem;margin:0.3rem 0;}
 
 /* FOOTER */
-footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-between;
-  align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid rgba(255,255,255,0.06);}
-.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--cream);}
-.footer-logo em{font-style:italic;color:var(--blush);}
+footer{background:linear-gradient(160deg, #1b0307 0%, #2e050b 50%, #150205 100%);padding:3rem;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:1rem;border-top:2px solid #d4af37;}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--peach-light);}
+.footer-logo em{font-style:italic;color:var(--lime-light);}
 .footer-links{display:flex;gap:1.5rem;}
 .footer-links a{font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.4);text-decoration:none;transition:color 0.2s;}
 .footer-links a:hover{color:var(--gold);}
@@ -359,7 +531,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 /* ── MOBILE DRAWER ── */
 .mobile-menu{
   display:none;position:fixed;top:0;left:0;right:0;bottom:0;
-  background:rgba(10,10,20,0.98);backdrop-filter:blur(20px);
+  background:rgba(28, 4, 9, 0.98);backdrop-filter:blur(25px);
   z-index:150;flex-direction:column;align-items:center;justify-content:center;
   gap:0;overflow-y:auto;
   padding-top:max(2.5rem, env(safe-area-inset-top));
@@ -369,28 +541,30 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 }
 .mobile-menu.open{display:flex;}
 .mobile-menu-links{list-style:none;text-align:center;width:100%;padding:1.5rem 1.5rem;}
-.mobile-menu-links li{border-bottom:1px solid rgba(255,255,255,0.06);}
-.mobile-menu-links li:first-child{border-top:1px solid rgba(255,255,255,0.06);}
+.mobile-menu-links li{border-bottom:1px solid rgba(255,246,240,0.08);}
+.mobile-menu-links li:first-child{border-top:1px solid rgba(255,246,240,0.08);}
 .mobile-menu-links a{
   display:flex;align-items:center;justify-content:center;
   min-height:48px;padding:0.8rem 1.5rem;
   font-size:1rem;letter-spacing:0.15em;text-transform:uppercase;
-  color:rgba(255,255,255,0.75);text-decoration:none;
+  color:rgba(255,246,240,0.85);text-decoration:none;
   transition:all 0.2s;font-family:'Jost',sans-serif;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
-.mobile-menu-links a:hover,.mobile-menu-links a:active{color:#f0d080;background:rgba(200,150,46,0.08);}
-.mobile-menu-links .m-gold{color:#f0d080;}
-.mobile-menu-links .m-blue{color:#38bdf8;}
-.mobile-menu-links .m-purple{color:#c084fc;font-weight:500;}
+.mobile-menu-links a:hover,.mobile-menu-links a:active{color:#bef264;background:rgba(190,242,100,0.12);}
+.mobile-menu-links .m-gold{color:#ffd97d;}
+.mobile-menu-links .m-lime{color:#bef264;font-weight:600;}
+.mobile-menu-links .m-peach{color:#fcd5c3;}
+.mobile-menu-links .m-crimson{color:#f87171;}
 .mobile-menu-close{
   position:absolute;top:max(1rem, env(safe-area-inset-top));right:max(1.2rem, env(safe-area-inset-right));
-  background:none;border:none;color:rgba(255,255,255,0.7);
+  background:none;border:none;color:rgba(255,246,240,0.8);
   font-size:1.8rem;cursor:pointer;line-height:1;padding:0.5rem;
   min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
-.mobile-cart-badge{background:var(--rose);color:white;border-radius:50%;
+.mobile-cart-badge{background:var(--lime);color:#142a04;border-radius:50%;
+  font-weight:700;
   width:18px;height:18px;font-size:0.6rem;display:inline-flex;
   align-items:center;justify-content:center;margin-left:0.4rem;vertical-align:middle;}
 
@@ -400,11 +574,11 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
   width:100%;display:flex;align-items:center;justify-content:center;
   min-height:48px;padding:0.8rem 1.5rem;
   font-size:1rem;letter-spacing:0.15em;text-transform:uppercase;
-  color:rgba(239,68,68,0.8);background:none;border:none;cursor:pointer;
+  color:rgba(248,113,113,0.9);background:none;border:none;cursor:pointer;
   font-family:'Jost',sans-serif;text-align:center;transition:all 0.2s;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
-.mobile-menu-links .m-logout-btn:hover{color:#ef4444;background:rgba(239,68,68,0.08);}
+.mobile-menu-links .m-logout-btn:hover{color:#ef4444;background:rgba(239,68,68,0.12);}
 
 @media(max-width:768px){
   nav{
@@ -577,12 +751,14 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 
   <!-- Nav links -->
   <ul class="nav-links">
-    <li><a href="{% url 'marketplace' %}">Collection</a></li>
-    <li><a href="{% url 'video_catalog' %}" style="color:#f0d080;">🎬 Video Invites</a></li>
-    <li><a href="{% url 'bento_itinerary' %}" style="color:#38bdf8;">🍱 Itinerary</a></li>
-    <li><a href="{% url 'design_system' %}" class="nav-ds-badge">🎨 Design System</a></li>
-    <li><a href="{% url 'about' %}">About</a></li>
+    <li><a href="{% url 'home' %}">Home</a></li>
+    <li><a href="{% url 'marketplace' %}">Wedding Invitations</a></li>
+    <li><a href="{% url 'video_catalog' %}" style="color:#bef264;font-weight:600;text-shadow:0 0 10px rgba(190,242,100,0.4);">🎬 Digital Invites</a></li>
+    <li><a href="{% url 'printer_card_form' %}">Custom Designs</a></li>
+    <li><a href="{% url 'bento_itinerary' %}" style="color:#fcd5c3;">🍱 Itinerary</a></li>
+    <li><a href="{% url 'about' %}">About Us</a></li>
     <li><a href="{% url 'contact' %}">Contact</a></li>
+    <li><a href="https://wa.me/919312666004?text=Hello%20Arts%20By%20Graphic%2C%20I%20would%20like%20to%20get%20a%20quote%20for%20wedding%20invitations" class="btn btn-lime" target="_blank" rel="noopener noreferrer" style="padding:0.4rem 0.9rem;border-radius:20px;font-size:0.7rem;text-transform:none;letter-spacing:0.04em;">💬 Get a Quote</a></li>
     {% if user.is_authenticated %}
 
     <li class="nav-cart">
@@ -594,7 +770,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     <li style="position:relative;" id="userMenuWrap">
       <button onclick="toggleUserMenu()" style="
         background:none;border:none;cursor:pointer;
-        font-size:0.7rem;color:rgba(255,255,255,0.7);
+        font-size:0.7rem;color:rgba(255,246,240,0.85);
         display:flex;align-items:center;gap:0.4rem;padding:0.4rem 0.6rem;
         border-radius:6px;transition:background 0.2s;
       " onmouseover="this.style.background='rgba(255,255,255,0.08)'"
@@ -604,25 +780,25 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
       <!-- Dropdown -->
       <div id="userMenu" style="
         display:none;position:absolute;top:110%;right:0;
-        background:#1a1a2e;border:1px solid rgba(200,150,46,0.2);
+        background:#2a050c;border:1px solid rgba(212,175,55,0.4);
         border-radius:8px;min-width:170px;overflow:hidden;
-        box-shadow:0 12px 32px rgba(0,0,0,0.5);z-index:200;
+        box-shadow:0 12px 32px rgba(0,0,0,0.6);z-index:200;
       ">
         <a href="{% url 'dashboard' %}" style="display:flex;align-items:center;gap:0.6rem;padding:0.75rem 1rem;
-           font-size:0.78rem;color:rgba(255,255,255,0.75);text-decoration:none;transition:background 0.2s;"
+           font-size:0.78rem;color:rgba(255,246,240,0.85);text-decoration:none;transition:background 0.2s;"
            onmouseover="this.style.background='rgba(255,255,255,0.07)'"
            onmouseout="this.style.background='none'">📊 Dashboard</a>
         <a href="{% url 'orders' %}" style="display:flex;align-items:center;gap:0.6rem;padding:0.75rem 1rem;
-           font-size:0.78rem;color:rgba(255,255,255,0.75);text-decoration:none;transition:background 0.2s;"
+           font-size:0.78rem;color:rgba(255,246,240,0.85);text-decoration:none;transition:background 0.2s;"
            onmouseover="this.style.background='rgba(255,255,255,0.07)'"
            onmouseout="this.style.background='none'">📦 My Orders</a>
         <a href="{% url 'cart' %}" style="display:flex;align-items:center;gap:0.6rem;padding:0.75rem 1rem;
-           font-size:0.78rem;color:rgba(255,255,255,0.75);text-decoration:none;transition:background 0.2s;"
+           font-size:0.78rem;color:rgba(255,246,240,0.85);text-decoration:none;transition:background 0.2s;"
            onmouseover="this.style.background='rgba(255,255,255,0.07)'"
            onmouseout="this.style.background='none'">🛍 Cart</a>
         {% if user.is_staff %}
         <a href="{% url 'admin_upload_collection' %}" style="display:flex;align-items:center;gap:0.6rem;padding:0.75rem 1rem;
-           font-size:0.78rem;color:#f0d080;text-decoration:none;transition:background 0.2s;"
+           font-size:0.78rem;color:#bef264;text-decoration:none;transition:background 0.2s;"
            onmouseover="this.style.background='rgba(255,255,255,0.07)'"
            onmouseout="this.style.background='none'">⬆ Upload Cards</a>
         {% endif %}
@@ -634,9 +810,9 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
             width:100%;display:flex;align-items:center;gap:0.6rem;
             padding:0.75rem 1rem;font-size:0.78rem;
             background:none;border:none;cursor:pointer;
-            color:rgba(239,68,68,0.8);text-align:left;transition:background 0.2s;
+            color:rgba(248,113,113,0.9);text-align:left;transition:background 0.2s;
             font-family:'Jost',sans-serif;
-          " onmouseover="this.style.background='rgba(239,68,68,0.1)'"
+          " onmouseover="this.style.background='rgba(239,68,68,0.15)'"
              onmouseout="this.style.background='none'">
             🚪 Logout
           </button>
@@ -645,7 +821,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     </li>
     {% else %}
     <li><a href="{% url 'login' %}">Login</a></li>
-    <li><a href="{% url 'register' %}" class="btn btn-register" style="padding:0.5rem 1.2rem">Register</a></li>
+    <li><a href="{% url 'register' %}" class="btn btn-register" style="padding:0.45rem 1.2rem;border-radius:20px;">Register</a></li>
     {% endif %}
   </ul>
   <!-- Hamburger button (mobile only) -->
@@ -663,23 +839,24 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
         style="width:100%;padding:0 1.5rem 1rem;margin-bottom:0.5rem;">
     <div style="position:relative;">
       <input type="text" name="q" placeholder="🔍 Search cards..."
-             style="width:100%;padding:0.75rem 1rem;border-radius:8px;border:1px solid rgba(200,150,46,0.3);
-                    background:rgba(255,255,255,0.07);color:white;font-family:'Jost',sans-serif;
+             style="width:100%;padding:0.75rem 1rem;border-radius:8px;border:1px solid rgba(212,175,55,0.4);
+                    background:rgba(255,255,255,0.08);color:white;font-family:'Jost',sans-serif;
                     font-size:0.88rem;outline:none;">
       <button type="submit"
               style="position:absolute;right:0.6rem;top:50%;transform:translateY(-50%);
-                     background:none;border:none;color:rgba(200,150,46,0.8);cursor:pointer;font-size:1rem;">→</button>
+                     background:none;border:none;color:#ffd97d;cursor:pointer;font-size:1rem;">→</button>
     </div>
   </form>
 
   <ul class="mobile-menu-links">
     <li><a href="{% url 'home' %}" onclick="toggleMenu()">🏠 Home</a></li>
-    <li><a href="{% url 'marketplace' %}" onclick="toggleMenu()">🃏 Collection</a></li>
-    <li><a href="{% url 'video_catalog' %}" onclick="toggleMenu()" class="m-gold">🎬 Video Invites</a></li>
-    <li><a href="{% url 'bento_itinerary' %}" onclick="toggleMenu()" class="m-blue">🍱 Bento Itinerary</a></li>
-    <li><a href="{% url 'design_system' %}" onclick="toggleMenu()" class="m-purple">🎨 Design System</a></li>
+    <li><a href="{% url 'marketplace' %}" onclick="toggleMenu()">🃏 Wedding Invitations</a></li>
+    <li><a href="{% url 'video_catalog' %}" onclick="toggleMenu()" class="m-lime">🎬 Digital Invitations</a></li>
+    <li><a href="{% url 'printer_card_form' %}" onclick="toggleMenu()">✍ Custom Designs</a></li>
+    <li><a href="{% url 'bento_itinerary' %}" onclick="toggleMenu()" class="m-peach">🍱 Bento Itinerary</a></li>
     <li><a href="{% url 'about' %}" onclick="toggleMenu()">ℹ About Us</a></li>
     <li><a href="{% url 'contact' %}" onclick="toggleMenu()">📞 Contact</a></li>
+    <li><a href="https://wa.me/919312666004?text=Hello%20Arts%20By%20Graphic%2C%20I%20would%20like%20to%20get%20a%20quote%20for%20wedding%20invitations" target="_blank" rel="noopener noreferrer" class="m-lime" style="font-weight:700;">💬 Get a Quote (WhatsApp)</a></li>
     {% if user.is_authenticated %}
     <li><a href="{% url 'dashboard' %}" onclick="toggleMenu()">📊 Dashboard</a></li>
     <li><a href="{% url 'cart' %}" onclick="toggleMenu()">
@@ -687,7 +864,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     </a></li>
     <li><a href="{% url 'orders' %}" onclick="toggleMenu()">📦 My Orders</a></li>
     {% if user.is_staff %}
-    <li><a href="{% url 'admin_upload_collection' %}" onclick="toggleMenu()" class="m-gold">⬆ Upload Cards</a></li>
+    <li><a href="{% url 'admin_upload_collection' %}" onclick="toggleMenu()" class="m-lime">⬆ Upload Cards</a></li>
     {% endif %}
     <li>
       <form method="post" action="{% url 'logout' %}" class="m-logout-form">
@@ -697,7 +874,7 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     </li>
     {% else %}
     <li><a href="{% url 'login' %}" onclick="toggleMenu()">🔑 Login</a></li>
-    <li><a href="{% url 'register' %}" onclick="toggleMenu()" class="m-blue">✨ Register</a></li>
+    <li><a href="{% url 'register' %}" onclick="toggleMenu()" class="m-lime">✨ Register</a></li>
     {% endif %}
   </ul>
 </div>
@@ -764,31 +941,31 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
 <footer>
   <style>
   footer {
-    background: linear-gradient(160deg,#0d0d1a,#1a0a28);
-    padding: 0; border-top: 1px solid rgba(200,150,46,0.15);
+    background: linear-gradient(160deg, #1b0307 0%, #2e050b 50%, #150205 100%);
+    padding: 0; border-top: 2px solid #d4af37;
   }
   .footer-inner {
     max-width: 1200px; margin: 0 auto;
     display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
     gap: 3rem; padding: 3.5rem 3rem 2.5rem;
   }
-  .footer-brand img { height: 50px; width: auto; margin-bottom: 1rem; }
-  .footer-brand p { font-size: 0.8rem; color: rgba(255,255,255,0.35); line-height: 1.7; max-width: 240px; }
-  .footer-col-title { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: #c8962e; margin-bottom: 1rem; }
-  .footer-col a { display: block; font-size: 0.78rem; color: rgba(255,255,255,0.45); text-decoration: none; margin-bottom: 0.55rem; transition: color 0.2s; }
-  .footer-col a:hover { color: #f0d080; }
+  .footer-brand img { height: 50px; width: auto; margin-bottom: 1rem; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
+  .footer-brand p { font-size: 0.8rem; color: rgba(255,246,240,0.65); line-height: 1.7; max-width: 240px; }
+  .footer-col-title { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: #bef264; margin-bottom: 1rem; font-weight: 600; }
+  .footer-col a { display: block; font-size: 0.78rem; color: rgba(255,246,240,0.7); text-decoration: none; margin-bottom: 0.55rem; transition: color 0.2s; }
+  .footer-col a:hover { color: #ffd97d; }
   /* Social icons */
   .social-row { display: flex; gap: 0.7rem; margin-top: 1.2rem; }
   .social-btn {
     width: 36px; height: 36px; border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
     font-size: 1rem; text-decoration: none;
-    transition: all 0.25s; border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.05);
+    transition: all 0.25s; border: 1px solid rgba(255,246,240,0.15);
+    background: rgba(255,246,240,0.06);
   }
-  .social-btn:hover { transform: translateY(-2px); border-color: rgba(200,150,46,0.4); background: rgba(200,150,46,0.12); }
+  .social-btn:hover { transform: translateY(-2px); border-color: #bef264; background: rgba(190,242,100,0.2); }
   .footer-bottom {
-    border-top: 1px solid rgba(255,255,255,0.06);
+    border-top: 1px solid rgba(255,246,240,0.08);
     padding: 1.2rem 3rem;
     padding-bottom: max(2rem, env(safe-area-inset-bottom));
     padding-left: max(3rem, env(safe-area-inset-left));
@@ -796,10 +973,10 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
     display: flex; justify-content: space-between; align-items: center;
     flex-wrap: wrap; gap: 0.8rem; max-width: 100%;
   }
-  .footer-copy  { font-size: 0.65rem; color: rgba(255,255,255,0.2); }
+  .footer-copy  { font-size: 0.65rem; color: rgba(255,246,240,0.4); }
   .footer-legal { display: flex; gap: 1.5rem; }
-  .footer-legal a { font-size: 0.65rem; color: rgba(255,255,255,0.25); text-decoration: none; transition: color 0.2s; }
-  .footer-legal a:hover { color: #c8962e; }
+  .footer-legal a { font-size: 0.65rem; color: rgba(255,246,240,0.45); text-decoration: none; transition: color 0.2s; }
+  .footer-legal a:hover { color: #ffd97d; }
   @media(max-width:768px){
     .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; padding: 2.5rem 1.5rem; padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); }
     .footer-bottom { padding: 1rem 1.5rem; padding-bottom: max(2rem, env(safe-area-inset-bottom)); padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); }
@@ -813,11 +990,11 @@ footer{background:var(--deep);padding:3rem;display:flex;justify-content:space-be
       <img src="{% static 'logo.png' %}" alt="Arts By Graphic">
       <p>Handcrafted Indian wedding invitation cards — designed with love, customized for your special day.</p>
       <div class="social-row">
-        <a href="#" class="social-btn" title="Instagram">📷</a>
-        <a href="#" class="social-btn" title="Facebook">📘</a>
-        <a href="#" class="social-btn" title="WhatsApp">💬</a>
-        <a href="#" class="social-btn" title="YouTube">▶️</a>
-        <a href="#" class="social-btn" title="Pinterest">📌</a>
+        <a href="https://instagram.com/artsbygraphic" class="social-btn" title="Instagram" target="_blank" rel="noopener noreferrer">📷</a>
+        <a href="https://facebook.com/artsbygraphic" class="social-btn" title="Facebook" target="_blank" rel="noopener noreferrer">📘</a>
+        <a href="https://wa.me/919312666004?text=Hello%20Arts%20By%20Graphic" class="social-btn" title="WhatsApp" target="_blank" rel="noopener noreferrer">💬</a>
+        <a href="https://youtube.com/@artsbygraphic" class="social-btn" title="YouTube" target="_blank" rel="noopener noreferrer">▶️</a>
+        <a href="https://pinterest.com/artsbygraphic" class="social-btn" title="Pinterest" target="_blank" rel="noopener noreferrer">📌</a>
       </div>
     </div>
 

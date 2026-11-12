@@ -4,7 +4,8 @@
 {% block extra_css %}
 <style>
 .marketplace-hero{padding:5rem 3rem 3rem;text-align:center;
-  background:radial-gradient(ellipse 80% 60% at 50% 40%,#f0e4d4,var(--cream));}
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,var(--peach-surface),var(--peach-bg));
+  border-bottom: 1px solid rgba(212,175,55,0.25);}
 
 /* Category pills with icons */
 .cat-filter-bar {
@@ -14,29 +15,29 @@
 .cat-pill {
   display:inline-flex; align-items:center; gap:0.4rem;
   padding:0.5rem 1.1rem; border-radius:30px;
-  border:1.5px solid rgba(59,42,42,0.12);
+  border:1.5px solid rgba(185,28,28,0.15);
   background:white; cursor:pointer; text-decoration:none; color:var(--text);
   font-size:0.75rem; font-weight:500; letter-spacing:0.04em;
   transition:all 0.25s; box-shadow:0 1px 6px var(--shadow);
   touch-action: manipulation;
 }
-.cat-pill:hover  { border-color:var(--gold); color:var(--gold); transform:translateY(-1px); box-shadow:0 4px 14px var(--shadow); }
-.cat-pill.active { background:var(--deep); color:white; border-color:var(--deep); box-shadow:0 4px 14px rgba(59,42,42,0.25); }
+.cat-pill:hover  { border-color:var(--crimson); color:var(--crimson); transform:translateY(-1px); box-shadow:0 4px 14px rgba(185,28,28,0.18); }
+.cat-pill.active { background:linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color:white; border-color:#ffd97d; box-shadow:0 4px 14px rgba(185,28,28,0.35); font-weight:700; }
 .cat-pill-icon   { font-size:1rem; }
 
 /* Sort/search bar */
 .search-row{display:flex;gap:0.8rem;max-width:560px;margin:0 auto 2rem;flex-wrap:wrap;}
-.search-input{flex:1;min-width:200px;padding:0.75rem 1rem;border:1px solid rgba(59,42,42,0.15);
+.search-input{flex:1;min-width:200px;padding:0.75rem 1rem;border:1px solid rgba(185,28,28,0.2);
   border-radius:4px;background:white;font-family:'Jost',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
-.search-input:focus{border-color:var(--gold);}
-.sort-select{padding:0.75rem 1rem;border:1px solid rgba(59,42,42,0.15);border-radius:4px;
+.search-input:focus{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(185,28,28,0.1);}
+.sort-select{padding:0.75rem 1rem;border:1px solid rgba(185,28,28,0.2);border-radius:4px;
   font-family:'Jost',sans-serif;font-size:0.85rem;background:white;cursor:pointer;outline:none;}
 
 /* Empty state */
 .empty-state{text-align:center;padding:5rem 2rem;opacity:0.5;grid-column:1/-1;}
-.empty-state p{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-style:italic;margin-bottom:1rem;}
+.empty-state p{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-style:italic;margin-bottom:1rem;color:var(--crimson);}
 
-.results-count{font-size:0.78rem;opacity:0.5;text-align:center;margin-bottom:1.5rem;}
+.results-count{font-size:0.78rem;opacity:0.7;text-align:center;margin-bottom:1.5rem;color:var(--text-muted);}
 
 /* 3D Flip Card System for Marketplace */
 .cards-grid {
@@ -52,14 +53,14 @@
 }
 .flip-hint-btn {
   position: absolute; top: 0.7rem; left: 0.7rem; z-index: 5;
-  background: rgba(20,10,5,0.75); backdrop-filter: blur(8px);
-  color: #f7e7a8; border: 1px solid rgba(212,175,55,0.5);
+  background: rgba(46,5,11,0.85); backdrop-filter: blur(8px);
+  color: #bef264; border: 1px solid #d4af37;
   font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
   padding: 0.35rem 0.85rem; border-radius: 20px; cursor: pointer;
   min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-  transition: all 0.2s; touch-action: manipulation;
+  transition: all 0.2s; touch-action: manipulation; font-weight: 600;
 }
-.flip-hint-btn:hover { background: #d4af37; color: #201005; }
+.flip-hint-btn:hover { background: #bef264; color: #142a04; border-color: #365314; }
 
 @media (max-width: 768px) {
   .cat-filter-bar {

@@ -26,10 +26,14 @@ def home(request):
     # Grid: up to 12 cards
     grid_cards = all_cards[:12]
 
+    # Digital video templates for hybrid invitation showcase
+    video_templates = list(VideoTemplate.objects.filter(is_active=True).order_by('-is_featured', '-id')[:4])
+
     categories = Category.objects.all()
     return render(request, 'cards/home.html', {
         'featured_cards': grid_cards,
         'carousel_cards': carousel_cards,
+        'video_templates': video_templates,
         'categories': categories,
         'total_cards': len(all_cards),
     })
@@ -632,68 +636,69 @@ def custom_logout(request):
 from django.core.mail import send_mail
 from django.conf import settings as django_settings
 
-def about_us(request):
+def about(request):
     return render(request, 'cards/about.html')
 
 
-def contact(request):
-    sent = False
-    error = None
-
-    if request.method == 'POST':
-        name    = request.POST.get('name', '').strip()
-        email   = request.POST.get('email', '').strip()
-        phone   = request.POST.get('phone', '').strip()
-        subject = request.POST.get('subject', '').strip()
-        message = request.POST.get('message', '').strip()
-
-        if not name or not email or not message:
-            error = 'Please fill in all required fields.'
-        else:
-            try:
-                full_msg = (
-                    f"New contact form submission from Arts By Graphic website\n\n"
-                    f"Name:    {name}\n"
-                    f"Email:   {email}\n"
-                    f"Phone:   {phone or 'Not provided'}\n"
-                    f"Subject: {subject or 'General Enquiry'}\n\n"
-                    f"Message:\n{message}\n"
-                )
-                send_mail(
-                    subject=f"Contact Form: {subject or 'Enquiry'} from {name}",
-                    message=full_msg,
-                    from_email=django_settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[django_settings.DEFAULT_FROM_EMAIL],
-                    fail_silently=False,
-                )
-                sent = True
-                messages.success(request, f"Thank you {name}! We'll get back to you shortly.")
-            except Exception:
-                error = 'Message could not be sent. Please call us directly.'
-
-    return render(request, 'cards/contact.html', {'sent': sent, 'error': error})
-
-
-# ── ABOUT & CONTACT PAGES ──────────────────────────────────────────────────
-
-def about(request):
+def about_us(request):
     return render(request, 'cards/about.html')
 
 
 def contact(request):
     categories = Category.objects.all()
     if request.method == 'POST':
-        # Save to DB or email — for now just show success via JS
-        name    = request.POST.get('name', '')
-        phone   = request.POST.get('phone', '')
-        message = request.POST.get('message', '')
-        if name and phone and message:
-            # Print to console (can wire to email later)
-            print(f"[CONTACT] {name} | {phone} | {message}")
-            messages.success(request, f'Thanks {name}! We\'ll contact you on {phone} soon.')
-        else:
-            messages.error(request, 'Please fill all required fields.')
+        name            = request.POST.get('name', '').strip()
+        phone           = request.POST.get('phone', '').strip()
+        email           = request.POST.get('email', '').strip()
+        wedding_date    = request.POST.get('wedding_date', '').strip()
+        invitation_type = request.POST.get('invitation_type', '').strip()
+        quantity        = request.POST.get('quantity', '').strip()
+        message         = request.POST.get('message', '').strip()
+        next_url        = request.POST.get('next', '').strip()
+        is_ajax         = (request.headers.get('x-requested-with') == 'XMLHttpRequest' or 
+                           request.POST.get('ajax') == '1')
+
+        if not name or not phone or not message:
+            error_msg = 'Please fill in your name, phone number, and wedding enquiry message.'
+            if is_ajax:
+                return JsonResponse({'success': False, 'error': error_msg}, status=400)
+            messages.error(request, error_msg)
+            return redirect(next_url or 'contact')
+
+        enquiry_summary = (
+            f"=== NEW WEDDING INVITATION ENQUIRY ===\n"
+            f"Name:            {name}\n"
+            f"Phone:           {phone}\n"
+            f"Email:           {email or 'Not provided'}\n"
+            f"Wedding Date:    {wedding_date or 'Not specified'}\n"
+            f"Invitation Type: {invitation_type or 'General Enquiry'}\n"
+            f"Est. Quantity:   {quantity or 'Not specified'}\n"
+            f"Message:\n{message}\n"
+            f"======================================="
+        )
+        print(enquiry_summary)
+
+        try:
+            if getattr(django_settings, 'DEFAULT_FROM_EMAIL', None):
+                send_mail(
+                    subject=f"Wedding Card Enquiry from {name} ({invitation_type or 'Wedding Card'})",
+                    message=enquiry_summary,
+                    from_email=django_settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[django_settings.DEFAULT_FROM_EMAIL],
+                    fail_silently=True,
+                )
+        except Exception as e:
+            print(f"[MAIL LOG] Could not send mail: {e}")
+
+        success_msg = f"Thank you {name}! Your enquiry for {invitation_type or 'wedding invitations'} has been received. Our master designers will call or WhatsApp you at {phone} within 24 hours."
+        if is_ajax:
+            return JsonResponse({'success': True, 'message': success_msg})
+
+        messages.success(request, success_msg)
+        if next_url:
+            return redirect(next_url)
         return redirect('contact')
+
     return render(request, 'cards/contact.html', {'categories': categories})
 
 
