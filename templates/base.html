@@ -4,6 +4,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<!-- Anti-FOUT Instant Theme Initializer (Default: White Auramorphic) -->
+<script>
+(function() {
+  try {
+    var savedTheme = localStorage.getItem('abg_theme');
+    var theme = (savedTheme === 'dark' || savedTheme === 'light') ? savedTheme : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
 <title>{% block title %}Arts By Graphic — Royal Wedding Stationery &amp; Video Invitations{% endblock %}</title>
 <meta name="description" content="{% block meta_description %}Discover handcrafted Indian wedding invitation cards, royal gold-foil embossed stationery, and 9:16 vertical digital video invitations with interactive live preview.{% endblock %}">
 <meta name="keywords" content="wedding invitation cards, luxury wedding stationery, royal wedding cards, digital video invitation, indian wedding invitations, gold foil wedding cards">
@@ -78,16 +90,44 @@
 }
 </script>
 <style>
-:root {
+:root, html[data-theme="light"] {
+  /* ══════════════════════════════════════════════════
+     WHITE AURAMORPHIC LUXURY DESIGN SYSTEM (DEFAULT)
+     Combines Pure White, Warm Ivory, Pearl & Soft Gold
+     ══════════════════════════════════════════════════ */
+  --theme-mode: light;
+  --bg-primary: #ffffff;
+  --bg-secondary: #faf8f5;
+  --bg-tertiary: #f5ede1;
+  --bg-surface: #ffffff;
+  --bg-surface-glass: rgba(255, 255, 255, 0.90);
+  --bg-card: #ffffff;
+  --text-main: #201a15;
+  --text-muted: #6e655c;
+  --text-heading: #1e090e;
+  --border-subtle: rgba(212, 175, 55, 0.32);
+  --border-card: rgba(0, 0, 0, 0.08);
+
+  /* Auramorphic Radiant Lighting & Inner Glow */
+  --aura-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 20px 45px -10px rgba(212, 175, 55, 0.08);
+  --aura-shadow-hover: 0 18px 45px -5px rgba(185, 28, 28, 0.10), 0 0 28px rgba(212, 175, 55, 0.25);
+  --aura-glow: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(254, 215, 199, 0.12) 40%, transparent 70%);
+
+  /* Global Navigation Bar */
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --nav-border: rgba(212, 175, 55, 0.38);
+  --nav-text: #2d0b10;
+  --nav-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+
   /* Soft Peach, Lime Green & Crimson Luxury Stationery Palette */
-  --peach-bg: #fff6f0;
-  --peach-surface: #ffede3;
+  --peach-bg: #fffaf7;
+  --peach-surface: #faf8f5;
   --peach-border: #fcd5c3;
-  --peach-light: #fffaf7;
+  --peach-light: #ffffff;
   --peach-dark: #f8ad97;
-  --cream: #fff6f0;
-  --ivory: #ffede3;
-  --blush: #fcd5c3;
+  --cream: #fffaf7;
+  --ivory: #faf8f5;
+  --blush: #fcefe9;
 
   /* Royal Velvet Crimson */
   --crimson: #b91c1c;
@@ -98,16 +138,15 @@
   --rose: #b91c1c;
   --deep: #2e050b;
   --deep-velvet: #1b0307;
-  --text: #2d0b10;
-  --text-muted: #6e3a42;
-  --shadow: rgba(46, 5, 11, 0.12);
+  --text: #201a15;
+  --shadow: rgba(46, 5, 11, 0.08);
 
   /* Festive Auspicious Lime Green */
   --lime: #84cc16;
   --lime-light: #bef264;
   --lime-bright: #a3e635;
   --lime-dark: #4d7c0f;
-  --lime-glow: rgba(163, 230, 53, 0.4);
+  --lime-glow: rgba(163, 230, 53, 0.35);
   --sage: #65a30d;
 
   /* Hot-Stamped Gold Foil Metallic Accents */
@@ -118,14 +157,83 @@
   --gold-foil-subtle: linear-gradient(180deg, #ffe8a3 0%, #d4af37 45%, #aa771c 85%, #6e4304 100%);
   --gold-bevel-border: 1px solid #d4af37;
 
-  /* Tactile Physical Soft Peach Paper Stock */
-  --paper-grain: linear-gradient(135deg, #fffaf7 0%, #ffede3 50%, #fbd5c3 100%);
+  /* Tactile Physical Paper Stock */
+  --paper-grain: linear-gradient(135deg, #ffffff 0%, #faf8f5 50%, #f5ede1 100%);
   --paper-shadow: 
-    0 1px 3px rgba(185,28,28,0.04),
-    0 10px 24px -2px rgba(69,7,14,0.10),
-    0 24px 50px -6px rgba(40,4,8,0.14),
-    inset 0 1px 0 rgba(255,255,255,0.95),
-    inset 0 0 35px rgba(254,215,199,0.2);
+    0 1px 3px rgba(0, 0, 0, 0.04),
+    0 10px 24px -2px rgba(0, 0, 0, 0.08),
+    0 24px 50px -6px rgba(212, 175, 55, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 30px rgba(254, 215, 199, 0.15);
+}
+
+html[data-theme="dark"] {
+  /* ══════════════════════════════════════════════════
+     DARK LUXURY PALETTE (CHARCOAL, GRAPHITE & GOLD)
+     ══════════════════════════════════════════════════ */
+  --theme-mode: dark;
+  --bg-primary: #0f0c11;
+  --bg-secondary: #161219;
+  --bg-tertiary: #1f1924;
+  --bg-surface: #1a1520;
+  --bg-surface-glass: rgba(24, 19, 30, 0.92);
+  --bg-card: #1c1724;
+  --text-main: #fcf9f5;
+  --text-muted: #b8aea2;
+  --text-heading: #ffffff;
+  --border-subtle: rgba(212, 175, 55, 0.38);
+  --border-card: rgba(255, 255, 255, 0.10);
+
+  --aura-shadow: 0 15px 40px rgba(0, 0, 0, 0.70), 0 0 25px rgba(212, 175, 55, 0.15);
+  --aura-shadow-hover: 0 25px 60px rgba(0, 0, 0, 0.90), 0 0 35px rgba(212, 175, 55, 0.35);
+  --aura-glow: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(185, 28, 28, 0.25) 50%, transparent 75%);
+
+  /* Global Navigation Bar */
+  --nav-bg: rgba(18, 14, 23, 0.94);
+  --nav-border: rgba(212, 175, 55, 0.45);
+  --nav-text: #fff6f0;
+  --nav-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+
+  --peach-bg: #0f0c11;
+  --peach-surface: #161219;
+  --peach-border: rgba(212, 175, 55, 0.25);
+  --peach-light: #1f1924;
+  --peach-dark: #8c4a3b;
+  --cream: #1a1520;
+  --ivory: #161219;
+  --blush: #261d2d;
+
+  --crimson: #ef4444;
+  --crimson-light: #f87171;
+  --crimson-deep: #ffd97d;
+  --crimson-velvet: #161219;
+  --crimson-dark: #0f0c11;
+  --rose: #f87171;
+  --deep: #fcf9f5;
+  --deep-velvet: #0a080d;
+  --text: #fcf9f5;
+  --shadow: rgba(0, 0, 0, 0.55);
+
+  --lime: #a3e635;
+  --lime-light: #bef264;
+  --lime-bright: #d9f99d;
+  --lime-dark: #4d7c0f;
+  --lime-glow: rgba(190, 242, 100, 0.40);
+  --sage: #84cc16;
+
+  --gold: #ffd97d;
+  --gold-light: #fef08a;
+  --gold-dark: #b38728;
+  --gold-foil-grad: linear-gradient(135deg, #fff0b8 0%, #ffd97d 25%, #d4af37 60%, #fff5ba 85%, #aa771c 100%);
+  --gold-foil-subtle: linear-gradient(180deg, #fff3c4 0%, #ffd97d 50%, #b38728 100%);
+
+  --paper-grain: linear-gradient(135deg, #221b2b 0%, #1a1522 50%, #130f1a 100%);
+  --paper-shadow: 
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    0 12px 30px rgba(0, 0, 0, 0.7),
+    0 28px 60px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 0 35px rgba(0, 0, 0, 0.7);
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html{
@@ -137,17 +245,18 @@ html{
 }
 body{
   font-family:'Jost',sans-serif;
-  background: var(--peach-bg);
+  background: var(--bg-primary);
   background-image: 
-    radial-gradient(circle at 50% 0%, rgba(255,250,247,0.98) 0%, rgba(254,237,229,0.92) 55%, rgba(252,213,195,0.75) 100%),
-    repeating-linear-gradient(45deg, rgba(185,28,28,0.012) 0px, rgba(185,28,28,0.012) 1px, transparent 1px, transparent 6px);
-  color:var(--text);
+    radial-gradient(circle at 50% 0%, var(--bg-primary) 0%, var(--bg-secondary) 55%, var(--bg-tertiary) 100%),
+    repeating-linear-gradient(45deg, rgba(212,175,55,0.012) 0px, rgba(212,175,55,0.012) 1px, transparent 1px, transparent 12px);
+  color:var(--text-main);
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
   overflow-x:hidden;
   max-width:100vw;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 button, a, input, select, textarea {
   touch-action:manipulation;
@@ -398,21 +507,65 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
   padding-top:max(0.75rem, env(safe-area-inset-top));
   padding-left:max(3rem, env(safe-area-inset-left));
   padding-right:max(3rem, env(safe-area-inset-right));
-  background:rgba(46, 5, 11, 0.96);backdrop-filter:blur(24px);
-  border-bottom:2px solid #d4af37;box-shadow:0 8px 28px rgba(27, 3, 7, 0.55);}
+  background:var(--nav-bg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:2px solid var(--nav-border);box-shadow:var(--nav-shadow);
+  transition:background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;}
 .nav-logo-img{display:flex;align-items:center;gap:0.7rem;text-decoration:none;flex-shrink:0;}
-.nav-logo-image{height:46px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));}
-.nav-links{display:flex;align-items:center;gap:1.6rem;list-style:none;}
+.nav-logo-image{height:46px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.25));}
+.nav-links{display:flex;align-items:center;gap:1.4rem;list-style:none;}
 .nav-links a{
   font-family:'Cinzel',serif;
   font-size:0.76rem;letter-spacing:0.12em;text-transform:uppercase;
-  color:rgba(255,246,240,0.9);text-decoration:none;transition:all 0.25s;
-  text-shadow:0 1px 2px rgba(0,0,0,0.8);
+  color:var(--nav-text);text-decoration:none;transition:all 0.25s;
+  font-weight:600;
 }
 .nav-links a:hover{
+  color:var(--crimson);
+  text-shadow:0 0 12px rgba(212,175,55,0.45);
+  transform:translateY(-1px);
+}
+html[data-theme="dark"] .nav-links a:hover{
   color:#bef264;
   text-shadow:0 0 14px rgba(190,242,100,0.6);
+}
+
+/* Auramorphic Theme Toggle Button */
+.theme-toggle-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:0.45rem;
+  padding:0.38rem 0.85rem;
+  border-radius:24px;
+  background:rgba(212, 175, 55, 0.12);
+  border:1.5px solid rgba(212, 175, 55, 0.45);
+  color:var(--nav-text);
+  font-family:'Cinzel',serif;
+  font-size:0.7rem;
+  font-weight:700;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  transition:all 0.25s cubic-bezier(0.2,0,0,1);
+  min-height:36px;
+  user-select:none;
+}
+.theme-toggle-btn:hover {
+  background:rgba(212, 175, 55, 0.25);
+  border-color:#ffd97d;
   transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(212, 175, 55, 0.28);
+}
+.theme-toggle-btn:active {
+  transform:translateY(1px);
+}
+.theme-icon {
+  font-size:0.95rem;
+  line-height:1;
+}
+.theme-mode-text {
+  font-weight:700;
+  font-size:0.7rem;
 }
 .nav-ds-badge {
   display:inline-flex !important; align-items:center; gap:0.35rem;
@@ -792,6 +945,13 @@ footer{background:linear-gradient(160deg, #1b0307 0%, #2e050b 50%, #150205 100%)
     <li><a href="{% url 'about' %}">About Us</a></li>
     <li><a href="{% url 'contact' %}">Contact</a></li>
     <li><a href="https://wa.me/919312666004?text=Hello%20Arts%20By%20Graphic%2C%20I%20would%20like%20to%20get%20a%20quote%20for%20wedding%20invitations" class="btn btn-lime" target="_blank" rel="noopener noreferrer" style="padding:0.4rem 0.9rem;border-radius:20px;font-size:0.7rem;text-transform:none;letter-spacing:0.04em;">💬 Get a Quote</a></li>
+    <!-- White Auramorphic / Dark Luxury Theme Toggle -->
+    <li>
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleGlobalTheme()" aria-label="Toggle Theme" title="Toggle Light / Dark Mode">
+        <span class="theme-icon" id="themeIcon">☀️</span>
+        <span class="theme-mode-text" id="themeModeText">LIGHT</span>
+      </button>
+    </li>
     {% if user.is_authenticated %}
 
     <li class="nav-cart">
@@ -890,6 +1050,12 @@ footer{background:linear-gradient(160deg, #1b0307 0%, #2e050b 50%, #150205 100%)
     <li><a href="{% url 'about' %}" onclick="toggleMenu()">ℹ About Us</a></li>
     <li><a href="{% url 'contact' %}" onclick="toggleMenu()">📞 Contact</a></li>
     <li><a href="https://wa.me/919312666004?text=Hello%20Arts%20By%20Graphic%2C%20I%20would%20like%20to%20get%20a%20quote%20for%20wedding%20invitations" target="_blank" rel="noopener noreferrer" class="m-lime" style="font-weight:700;">💬 Get a Quote (WhatsApp)</a></li>
+    <li style="padding:0.75rem 1rem;display:flex;justify-content:center;border-bottom:1px solid rgba(255,246,240,0.12);">
+      <button type="button" class="theme-toggle-btn" id="mobileThemeToggleBtn" onclick="toggleGlobalTheme()" style="padding:0.5rem 1.4rem;font-size:0.85rem;" aria-label="Toggle Theme">
+        <span class="theme-icon" id="mobileThemeIcon">☀️</span>
+        <span class="theme-mode-text" id="mobileThemeModeText">LIGHT MODE</span>
+      </button>
+    </li>
     {% if user.is_authenticated %}
     <li><a href="{% url 'dashboard' %}" onclick="toggleMenu()">📊 Dashboard</a></li>
     <li><a href="{% url 'cart' %}" onclick="toggleMenu()">
@@ -1280,6 +1446,43 @@ function toggleMenu() {
 window.addEventListener('popstate', () => {
   const menu = document.getElementById('mobileMenu');
   if (menu && menu.classList.contains('open')) toggleMenu();
+});
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   GLOBAL THEME CONTROLLER (White Auramorphic <-> Dark Luxury)
+   ══════════════════════════════════════════════════════════ */
+function toggleGlobalTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme') || 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  try {
+    localStorage.setItem('abg_theme', next);
+  } catch(e) {}
+  syncThemeUI(next);
+}
+
+function syncThemeUI(theme) {
+  const isDark = theme === 'dark';
+  const icon = isDark ? '🌙' : '☀️';
+  const label = isDark ? 'DARK' : 'LIGHT';
+
+  const desktopIcon = document.getElementById('themeIcon');
+  const desktopText = document.getElementById('themeModeText');
+  if (desktopIcon) desktopIcon.textContent = icon;
+  if (desktopText) desktopText.textContent = label;
+
+  const mobileIcon = document.getElementById('mobileThemeIcon');
+  const mobileText = document.getElementById('mobileThemeModeText');
+  if (mobileIcon) mobileIcon.textContent = icon;
+  if (mobileText) mobileText.textContent = label + ' MODE';
+}
+
+// Sync on load
+document.addEventListener('DOMContentLoaded', () => {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  syncThemeUI(current);
 });
 </script>
 </body>

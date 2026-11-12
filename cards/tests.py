@@ -404,6 +404,64 @@ class ViewEndpointsTests(TestCase):
         self.assertIn('id="m3dPrev"', content)
         self.assertIn('id="m3dNext"', content)
 
+    def test_white_auramorphic_and_theme_toggle_elements(self):
+        """Base and Home views contain White Auramorphic default theme, Anti-FOUT script, and theme toggles."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # Anti-FOUT script and theme attributes
+        self.assertIn("abg_theme", content)
+        self.assertIn('data-theme="light"', content)
+        self.assertIn('data-theme="dark"', content)
+
+        # Theme toggles in desktop nav and mobile drawer
+        self.assertIn('id="themeToggleBtn"', content)
+        self.assertIn('id="mobileThemeToggleBtn"', content)
+        self.assertIn("toggleGlobalTheme()", content)
+
+    def test_home_section1_3d_carousel_open_card_and_categories(self):
+        """Home Section 1 features 3D Category filters, physical envelope flap, and open-card 3D folio modal."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # Category Filter Pills above 3D Carousel
+        self.assertIn('id="m3dCatFilterBar"', content)
+        self.assertIn('data-filter="all"', content)
+        self.assertIn('data-filter="Royal Luxury"', content)
+
+        # 3D Physical envelope flap and Open Invitation triggers
+        self.assertIn('class="m3d-env-flap"', content)
+        self.assertIn('m3d-open-card-btn', content)
+        self.assertIn('id="m3dOpenActiveBtn"', content)
+
+        # 3D Physical Unfolding Folio Stage / Modal
+        self.assertIn('id="m3dFolioModal"', content)
+        self.assertIn('m3d-unfolding-book', content)
+        self.assertIn('m3d-folio-left-wing', content)
+        self.assertIn('m3d-folio-right-wing', content)
+        self.assertIn('id="folioCoupleNames"', content)
+        self.assertIn('id="folioCustomizeBtn"', content)
+
+    def test_home_section2_video_invitation_templates_gallery(self):
+        """Home Section 2 features the 9:16 Video Invitation Templates Gallery and Preview Modal."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("video_templates", response.context)
+        content = response.content.decode("utf-8")
+
+        # Section 2 container and category pills
+        self.assertIn('id="videoGallery"', content)
+        self.assertIn('id="videoCatFilters"', content)
+        self.assertIn('id="videoCardsGrid"', content)
+
+        # Video Preview Modal Dialog and Player
+        self.assertIn('id="videoPreviewModal"', content)
+        self.assertIn('id="modalVideoPlayer"', content)
+        self.assertIn('id="modalCustomizeLink"', content)
+        self.assertIn("openVideoPreviewModal", content)
+
     def test_marketplace_view_unfiltered(self):
         """Marketplace view should return HTTP 200 and list active cards."""
         response = self.client.get(reverse("marketplace"))

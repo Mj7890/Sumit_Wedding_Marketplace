@@ -26,8 +26,8 @@ def home(request):
     # Grid: up to 12 cards
     grid_cards = all_cards[:12]
 
-    # Digital video templates for hybrid invitation showcase
-    video_templates = list(VideoTemplate.objects.filter(is_active=True).order_by('-is_featured', '-id')[:4])
+    # Digital video templates for video invitation gallery
+    video_templates = list(VideoTemplate.objects.filter(is_active=True).order_by('-is_featured', '-id')[:8])
 
     categories = Category.objects.all()
     return render(request, 'cards/home.html', {
