@@ -387,6 +387,23 @@ class ViewEndpointsTests(TestCase):
         self.assertIn("total_cards", response.context)
         self.assertEqual(response.context["total_cards"], 2)  # only active cards
 
+    def test_home_modern_3d_carousel_rendering(self):
+        """Home view renders the Modern 3D Luxury Invitation Carousel container and interactive elements."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("carousel_cards", response.context)
+        self.assertEqual(len(response.context["carousel_cards"]), 2)
+
+        # Check Modern 3D Carousel container and stage in rendered HTML
+        content = response.content.decode("utf-8")
+        self.assertIn('id="modern3dStage"', content)
+        self.assertIn('id="m3dTrack"', content)
+        self.assertIn('class="m3d-card is-active"', content)
+        self.assertIn('data-title="Imperial Gold Leaf"', content)
+        self.assertIn('data-price="₹40.00"', content)
+        self.assertIn('id="m3dPrev"', content)
+        self.assertIn('id="m3dNext"', content)
+
     def test_marketplace_view_unfiltered(self):
         """Marketplace view should return HTTP 200 and list active cards."""
         response = self.client.get(reverse("marketplace"))

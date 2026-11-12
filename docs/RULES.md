@@ -24,3 +24,4 @@ This document formalizes and tracks compliance with the 20 quality, UI/UX, and m
 | **18** | **Make the phone number clickable** | ✅ Compliant | Phone numbers use formatted `tel:` protocol: `<a href="tel:+919312666004">` and `<a href="tel:+919315705376">`. |
 | **19** | **Make the email clickable** | ✅ Compliant | Email address uses formatted `mailto:` protocol: `<a href="mailto:info@artsbygraphic.com">`. |
 | **20** | **Make every page mobile optimized** | ✅ Compliant | Dedicated `mobile-optimizer` audit, minimum 44px touch targets, `touch-action: manipulation`, mobile gesture carousels, and iOS/Android WebView readiness. |
+
