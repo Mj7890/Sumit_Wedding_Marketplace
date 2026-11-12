@@ -171,7 +171,7 @@ html[data-theme="dark"] .hero-split-sub {
   gap: 0.55rem;
   padding: 0.88rem 2.1rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #1f1318 0%, #2e0513 100%);
+  background: linear-gradient(135deg, #ec4899 0%, #db2777 45%, #be185d 100%);
   color: #ffffff !important;
   font-family: 'Poppins', sans-serif;
   font-size: 0.85rem;
@@ -179,16 +179,18 @@ html[data-theme="dark"] .hero-split-sub {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  border: 1.5px solid rgba(244, 114, 182, 0.5);
-  box-shadow: 0 10px 25px rgba(31, 19, 24, 0.2), 0 0 20px rgba(236, 72, 153, 0.25);
+  border: 1.5px solid rgba(254, 205, 211, 0.6);
+  box-shadow: 0 10px 25px rgba(219, 39, 119, 0.35), 0 0 20px rgba(236, 72, 153, 0.25);
   transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
   cursor: pointer;
   min-height: 48px;
 }
 .hbtn-split-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(236, 72, 153, 0.45);
-  border-color: #ec4899;
+  background: linear-gradient(135deg, #f472b6 0%, #e11d48 50%, #be123c 100%);
+  box-shadow: 0 14px 34px rgba(225, 29, 72, 0.45);
+  border-color: #fbcfe8;
+  color: #ffffff !important;
 }
 
 .hbtn-split-video {
@@ -198,26 +200,26 @@ html[data-theme="dark"] .hero-split-sub {
   padding: 0.82rem 1.8rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.95);
-  color: var(--text-main) !important;
+  color: #be185d !important;
   font-family: 'Poppins', sans-serif;
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  border: 1.5px solid rgba(244, 114, 182, 0.4);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  border: 1.5px solid rgba(244, 114, 182, 0.5);
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.12);
   transition: all 0.25s ease;
   cursor: pointer;
   min-height: 48px;
   backdrop-filter: blur(8px);
 }
 .hbtn-split-video:hover {
-  background: #fff5f8;
+  background: #fff1f2;
   border-color: #ec4899;
-  color: #db2777 !important;
+  color: #9f1239 !important;
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(236, 72, 153, 0.25);
+  box-shadow: 0 12px 28px rgba(236, 72, 153, 0.28);
 }
 .hbtn-video-play-icon {
   display: inline-flex;
@@ -234,8 +236,12 @@ html[data-theme="dark"] .hero-split-sub {
 }
 html[data-theme="dark"] .hbtn-split-video {
   background: rgba(255, 255, 255, 0.08);
+  color: #fbcfe8 !important;
+  border-color: rgba(244, 114, 182, 0.4);
+}
+html[data-theme="dark"] .hbtn-split-video:hover {
+  background: rgba(236, 72, 153, 0.2);
   color: #ffffff !important;
-  border-color: rgba(244, 114, 182, 0.3);
 }
 
 /* Secondary Feature Pills */
@@ -253,28 +259,58 @@ html[data-theme="dark"] .hbtn-split-video {
   }
 }
 .hbtn-sec-pill {
-  padding: 0.45rem 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.2rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid rgba(244, 114, 182, 0.45);
   font-family: 'Poppins', sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: #be185d;
   text-decoration: none;
-  transition: all 0.2s;
-  backdrop-filter: blur(6px);
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.08);
 }
 .hbtn-sec-pill:hover {
-  background: #fff0f5;
+  background: #fdf2f8;
   border-color: #ec4899;
-  color: #be185d;
-  transform: translateY(-1px);
+  color: #9f1239;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.24);
+}
+.hbtn-sec-pill-cta {
+  background: linear-gradient(135deg, rgba(253, 242, 248, 0.95), rgba(254, 242, 242, 0.95));
+  border: 1.5px solid rgba(225, 29, 72, 0.55);
+  color: #be123c;
+  font-weight: 700;
+}
+.hbtn-sec-pill-cta:hover {
+  background: linear-gradient(135deg, #ec4899 0%, #db2777 50%, #be185d 100%);
+  color: #ffffff !important;
+  border-color: #ec4899;
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.35);
 }
 html[data-theme="dark"] .hbtn-sec-pill {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(212, 175, 55, 0.3);
-  color: rgba(255, 246, 240, 0.8);
+  border-color: rgba(244, 114, 182, 0.35);
+  color: #fbcfe8;
+}
+html[data-theme="dark"] .hbtn-sec-pill:hover {
+  background: rgba(236, 72, 153, 0.2);
+  color: #ffffff;
+}
+html[data-theme="dark"] .hbtn-sec-pill-cta {
+  background: rgba(225, 29, 72, 0.2);
+  border-color: rgba(244, 114, 182, 0.5);
+  color: #fce7f3;
+}
+html[data-theme="dark"] .hbtn-sec-pill-cta:hover {
+  background: linear-gradient(135deg, #ec4899, #be185d);
+  color: #ffffff !important;
 }
 
 /* Trust Indicators */
@@ -2250,7 +2286,7 @@ html[data-theme="dark"] .m3d-itinerary-item strong { color: #ffd97d; }
         </a>
         <a href="#videoGallery" class="hbtn-split-video" id="heroWatchVideoBtn">
           <span class="hbtn-video-play-icon">▶</span>
-          <span>WATCH VIDEO INVITES</span>
+          <span>🎬 WATCH VIDEO INVITES</span>
         </a>
       </div>
       
@@ -2259,9 +2295,9 @@ html[data-theme="dark"] .m3d-itinerary-item strong { color: #ffd97d; }
         <a href="{% url 'bento_itinerary' %}" class="hbtn-sec-pill">🍱 Bento Itinerary</a>
         <a href="{% url 'design_system' %}" class="hbtn-sec-pill">🎨 Design System</a>
         {% if user.is_authenticated %}
-        <a href="{% url 'dashboard' %}" class="hbtn-sec-pill">My Dashboard &rarr;</a>
+        <a href="{% url 'dashboard' %}" class="hbtn-sec-pill hbtn-sec-pill-cta">My Dashboard &rarr;</a>
         {% else %}
-        <a href="{% url 'register' %}" class="hbtn-sec-pill">Create Account &rarr;</a>
+        <a href="{% url 'register' %}" class="hbtn-sec-pill hbtn-sec-pill-cta">Create Account &rarr;</a>
         {% endif %}
       </div>
       
@@ -2647,7 +2683,7 @@ html[data-theme="dark"] .m3d-itinerary-item strong { color: #ffd97d; }
           {% endif %}
           <span class="video-duration-pill">⏱️ {{ vt.total_duration|default:45 }}s</span>
           {% if vt.has_caricature %}
-          <span class="video-tag-pill" style="background:#8b5cf6;">🎭 Caricature</span>
+          <span class="video-tag-pill" style="background:linear-gradient(135deg, #ec4899, #be185d);">🎭 Caricature</span>
           {% else %}
           <span class="video-tag-pill">9:16 HD</span>
           {% endif %}

@@ -921,10 +921,397 @@ footer{background:linear-gradient(160deg, #1b0307 0%, #2e050b 50%, #150205 100%)
 @media(max-width:640px){
   .nav-search-form { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   ROYAL BLOOMING RED ROSE PRELOADER & GLOBAL LOADING UTILITY
+═══════════════════════════════════════════════════════════════ */
+.rose-loader-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(255, 241, 242, 0.97) 0%, rgba(255, 228, 230, 0.95) 45%, rgba(254, 205, 211, 0.94) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s ease;
+  pointer-events: all;
+  overflow: hidden;
+}
+html[data-theme="dark"] .rose-loader-overlay {
+  background: radial-gradient(circle at center, rgba(28, 5, 14, 0.98) 0%, rgba(18, 2, 9, 0.99) 50%, rgba(10, 1, 5, 1) 100%);
+}
+.rose-loader-overlay.rose-loader-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Floating Velvet Rose Petals Atmosphere */
+.rose-floating-petals-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.rose-float-petal {
+  position: absolute;
+  width: 18px;
+  height: 24px;
+  background: radial-gradient(ellipse at 40% 40%, #f43f5e, #be123c 65%, #881337 100%);
+  border-radius: 50% 50% 50% 10% / 60% 60% 40% 40%;
+  opacity: 0.75;
+  filter: drop-shadow(0 2px 6px rgba(190, 18, 60, 0.35));
+  animation: floatRosePetal 8s infinite linear;
+}
+.rose-float-petal.p1 { left: 14%; top: -10%; animation-duration: 7s; animation-delay: 0s; transform: rotate(15deg) scale(0.9); }
+.rose-float-petal.p2 { left: 32%; top: -10%; animation-duration: 9s; animation-delay: 1.5s; transform: rotate(-25deg) scale(1.1); }
+.rose-float-petal.p3 { left: 62%; top: -10%; animation-duration: 8.5s; animation-delay: 0.8s; transform: rotate(35deg) scale(0.85); }
+.rose-float-petal.p4 { left: 82%; top: -10%; animation-duration: 10s; animation-delay: 2.2s; transform: rotate(-15deg) scale(1.2); }
+.rose-float-petal.p5 { left: 24%; top: -10%; animation-duration: 7.5s; animation-delay: 3.5s; transform: rotate(45deg) scale(0.95); }
+.rose-float-petal.p6 { left: 74%; top: -10%; animation-duration: 9.5s; animation-delay: 4s; transform: rotate(-40deg) scale(0.8); }
+
+@keyframes floatRosePetal {
+  0% {
+    top: -10%;
+    transform: translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    top: 110%;
+    transform: translateX(60px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Glassmorphic Rose Card */
+.rose-loader-card {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.2rem 2.8rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid rgba(244, 114, 182, 0.45);
+  border-radius: 28px;
+  box-shadow: 0 20px 50px rgba(190, 18, 60, 0.16), 0 0 30px rgba(236, 72, 153, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  max-width: 380px;
+  width: 90%;
+  animation: roseCardPop 0.6s cubic-bezier(0.2, 0, 0, 1) both;
+}
+html[data-theme="dark"] .rose-loader-card {
+  background: rgba(26, 6, 16, 0.88);
+  border-color: rgba(244, 114, 182, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 35px rgba(225, 29, 72, 0.25);
+}
+@keyframes roseCardPop {
+  0% { transform: scale(0.9) translateY(12px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* Blooming Red Rose SVG Animation */
+.rose-blossom-wrap {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.1rem;
+}
+.rose-blossom-svg {
+  animation: roseBloomPulse 3.2s ease-in-out infinite;
+  transform-origin: center center;
+  filter: drop-shadow(0 4px 18px rgba(225, 29, 72, 0.42));
+}
+@keyframes roseBloomPulse {
+  0% {
+    transform: scale(0.94) rotate(-2deg);
+    filter: drop-shadow(0 4px 14px rgba(225, 29, 72, 0.35));
+  }
+  50% {
+    transform: scale(1.06) rotate(3deg);
+    filter: drop-shadow(0 8px 26px rgba(225, 29, 72, 0.65));
+  }
+  100% {
+    transform: scale(0.94) rotate(-2deg);
+    filter: drop-shadow(0 4px 14px rgba(225, 29, 72, 0.35));
+  }
+}
+
+.rose-outer-petals .p-out-1 { animation: petalSway1 3.2s ease-in-out infinite; transform-origin: 100px 100px; }
+.rose-outer-petals .p-out-2 { animation: petalSway2 3.2s ease-in-out infinite; transform-origin: 100px 100px; }
+.rose-outer-petals .p-out-3 { animation: petalSway3 3.2s ease-in-out infinite; transform-origin: 100px 100px; }
+.rose-mid-petals { animation: roseMidRotate 6s ease-in-out infinite alternate; transform-origin: 100px 100px; }
+
+@keyframes petalSway1 {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04) translateY(2px); }
+}
+@keyframes petalSway2 {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.05) rotate(-3deg); }
+}
+@keyframes petalSway3 {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.05) rotate(3deg); }
+}
+@keyframes roseMidRotate {
+  0% { transform: rotate(-5deg) scale(0.97); }
+  100% { transform: rotate(5deg) scale(1.03); }
+}
+
+.rose-aura-glow {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.3) 0%, rgba(212, 175, 55, 0.15) 50%, transparent 70%);
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: -1;
+  animation: roseAuraBreath 3.2s ease-in-out infinite;
+}
+@keyframes roseAuraBreath {
+  0%, 100% { opacity: 0.5; transform: scale(0.92); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+
+/* Typography & Progress */
+.rose-loader-meta {
+  width: 100%;
+}
+.rose-loader-atelier {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #be185d;
+  margin-bottom: 0.35rem;
+}
+html[data-theme="dark"] .rose-loader-atelier {
+  color: #f472b6;
+}
+.rose-loader-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #881337;
+  margin-bottom: 0.35rem;
+  background: linear-gradient(135deg, #be123c 0%, #db2777 50%, #d4af37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+html[data-theme="dark"] .rose-loader-title {
+  background: linear-gradient(135deg, #fda4af 0%, #f472b6 50%, #fef08a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.rose-loader-msg {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #64748b;
+  margin-bottom: 1.1rem;
+}
+html[data-theme="dark"] .rose-loader-msg {
+  color: #cbd5e1;
+}
+
+.rose-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(244, 114, 182, 0.22);
+  overflow: hidden;
+  position: relative;
+}
+.rose-progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 45%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #be123c, #ec4899, #d4af37);
+  animation: roseProgressAnim 1.4s ease-in-out infinite;
+}
+@keyframes roseProgressAnim {
+  0% { left: -45%; width: 35%; }
+  50% { width: 60%; }
+  100% { left: 105%; width: 35%; }
+}
 </style>
 {% block extra_css %}{% endblock %}
 </head>
 <body>
+
+<!-- Royal Blooming Red Rose Preloader -->
+<div id="pageRoseLoader" class="rose-loader-overlay" role="status" aria-live="polite" aria-label="Loading Royal Wedding Stationery">
+  <!-- Falling Rose Petals Atmosphere -->
+  <div class="rose-floating-petals-bg" aria-hidden="true">
+    <span class="rose-float-petal p1"></span>
+    <span class="rose-float-petal p2"></span>
+    <span class="rose-float-petal p3"></span>
+    <span class="rose-float-petal p4"></span>
+    <span class="rose-float-petal p5"></span>
+    <span class="rose-float-petal p6"></span>
+  </div>
+
+  <div class="rose-loader-card">
+    <!-- Blooming Royal Red Rose SVG -->
+    <div class="rose-blossom-wrap">
+      <svg class="rose-blossom-svg" viewBox="0 0 200 200" width="130" height="130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="roseVelvetGrad1" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#f43f5e" />
+            <stop offset="45%" stop-color="#e11d48" />
+            <stop offset="80%" stop-color="#be123c" />
+            <stop offset="100%" stop-color="#881337" />
+          </radialGradient>
+          <radialGradient id="roseVelvetGrad2" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fda4af" />
+            <stop offset="35%" stop-color="#f43f5e" />
+            <stop offset="70%" stop-color="#be123c" />
+            <stop offset="100%" stop-color="#4c0519" />
+          </radialGradient>
+          <radialGradient id="roseCenterGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="30%" stop-color="#d4af37" />
+            <stop offset="75%" stop-color="#991b1b" />
+            <stop offset="100%" stop-color="#450a0a" />
+          </radialGradient>
+          <linearGradient id="roseLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#84cc16" />
+            <stop offset="60%" stop-color="#4d7c0f" />
+            <stop offset="100%" stop-color="#14532d" />
+          </linearGradient>
+          <filter id="roseGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+        </defs>
+
+        <!-- Rose Leaves -->
+        <g class="rose-leaves-group">
+          <!-- Left Leaf -->
+          <path d="M 55 145 C 30 155 15 135 25 115 C 35 95 65 115 65 130 Z" fill="url(#roseLeafGrad)" opacity="0.9" />
+          <path d="M 25 115 Q 45 130 65 130" stroke="#f7fee7" stroke-width="1.2" opacity="0.6" fill="none" />
+          <!-- Right Leaf -->
+          <path d="M 145 145 C 170 155 185 135 175 115 C 165 95 135 115 135 130 Z" fill="url(#roseLeafGrad)" opacity="0.9" />
+          <path d="M 175 115 Q 155 130 135 130" stroke="#f7fee7" stroke-width="1.2" opacity="0.6" fill="none" />
+        </g>
+
+        <!-- Outer Blossoming Petals -->
+        <g class="rose-outer-petals" filter="url(#roseGlowFilter)">
+          <!-- Bottom Outer Petal -->
+          <path class="petal-layer p-out-1" d="M 100 170 C 60 170 45 130 60 100 C 75 75 125 75 140 100 C 155 130 140 170 100 170 Z" fill="url(#roseVelvetGrad1)" opacity="0.95" />
+          <!-- Left Outer Petal -->
+          <path class="petal-layer p-out-2" d="M 45 115 C 35 80 65 50 100 60 C 120 68 110 110 85 125 C 65 135 50 130 45 115 Z" fill="url(#roseVelvetGrad2)" opacity="0.92" />
+          <!-- Right Outer Petal -->
+          <path class="petal-layer p-out-3" d="M 155 115 C 165 80 135 50 100 60 C 80 68 90 110 115 125 C 135 135 150 130 155 115 Z" fill="url(#roseVelvetGrad2)" opacity="0.92" />
+          <!-- Top Petal -->
+          <path class="petal-layer p-out-4" d="M 100 45 C 70 45 60 75 80 95 C 95 110 105 110 120 95 C 140 75 130 45 100 45 Z" fill="url(#roseVelvetGrad1)" opacity="0.95" />
+        </g>
+
+        <!-- Mid Layer Petals (Rotating Bloom) -->
+        <g class="rose-mid-petals">
+          <path class="petal-layer p-mid-1" d="M 100 145 C 75 145 65 115 80 95 C 95 80 105 80 120 95 C 135 115 125 145 100 145 Z" fill="url(#roseVelvetGrad2)" />
+          <path class="petal-layer p-mid-2" d="M 68 100 C 68 78 90 70 105 85 C 115 95 110 120 95 125 C 80 130 68 120 68 100 Z" fill="url(#roseVelvetGrad1)" />
+          <path class="petal-layer p-mid-3" d="M 132 100 C 132 78 110 70 95 85 C 85 95 90 120 105 125 C 120 130 132 120 132 100 Z" fill="url(#roseVelvetGrad1)" />
+        </g>
+
+        <!-- Inner Velvet Spiral Core -->
+        <g class="rose-inner-core">
+          <ellipse cx="100" cy="100" rx="22" ry="20" fill="url(#roseVelvetGrad1)" />
+          <path class="petal-spiral" d="M 94 92 C 94 85 106 85 106 92 C 106 100 90 102 92 110 C 94 116 108 114 108 106" stroke="url(#roseCenterGrad)" stroke-width="3" stroke-linecap="round" fill="none" />
+          <!-- Sparkling Gold Dewdrop -->
+          <circle cx="105" cy="94" r="2.5" fill="#fef08a" opacity="0.9">
+            <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="92" cy="106" r="1.8" fill="#ffffff" opacity="0.8">
+            <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2.4s" repeatCount="indefinite" />
+          </circle>
+        </g>
+      </svg>
+      <div class="rose-aura-glow"></div>
+    </div>
+
+    <!-- Atelier Royal Branding -->
+    <div class="rose-loader-meta">
+      <p class="rose-loader-atelier">Arts By Graphic &bull; Atelier</p>
+      <h3 class="rose-loader-title" id="roseLoaderTitle">&#2405; शुभ विवाह &#2405;</h3>
+      <p class="rose-loader-msg" id="roseLoaderStatus">Preparing Royal Wedding Experience...</p>
+      
+      <!-- Luxury Shimmer Bar -->
+      <div class="rose-progress-track">
+        <div class="rose-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Royal Blooming Red Rose Loader Utility
+(function() {
+  var overlay = document.getElementById('pageRoseLoader');
+  var msgEl = document.getElementById('roseLoaderStatus');
+  var dismissed = false;
+
+  function dismissRoseLoader() {
+    if (dismissed || !overlay) return;
+    dismissed = true;
+    overlay.classList.add('rose-loader-hidden');
+    setTimeout(function() {
+      overlay.style.display = 'none';
+    }, 450);
+  }
+
+  // Dismiss automatically on load or fallback after max 700ms so user/tests never get blocked
+  if (document.readyState === 'complete') {
+    setTimeout(dismissRoseLoader, 200);
+  } else {
+    window.addEventListener('load', function() {
+      setTimeout(dismissRoseLoader, 150);
+    });
+    setTimeout(dismissRoseLoader, 700);
+  }
+
+  // Global helper APIs for async actions (video generator, order checkout, quote submission)
+  window.showRoseLoader = function(message) {
+    if (!overlay) return;
+    dismissed = false;
+    overlay.style.display = 'flex';
+    if (message && msgEl) {
+      msgEl.textContent = message;
+    }
+    // force reflow
+    void overlay.offsetWidth;
+    overlay.classList.remove('rose-loader-hidden');
+  };
+
+  window.hideRoseLoader = function() {
+    dismissRoseLoader();
+  };
+})();
+</script>
 
 <nav>
   <!-- Logo -->

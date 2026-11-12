@@ -1263,3 +1263,45 @@ class BentoItineraryAndRSVPEndpointsTests(TestCase):
         response = self.client.get(reverse("api_submit_rsvp"))
         self.assertEqual(response.status_code, 405)
 
+
+class RedRoseLoaderAndThemeButtonsTests(TestCase):
+    """Test suite ensuring Red Rose preloader and theme-matched buttons render properly."""
+
+    def test_rose_loader_elements_present_in_base_and_home(self):
+        """Homepage must include the blooming Red Rose preloader and global loader utility."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # Verify Red Rose loader container and SVG
+        self.assertIn('id="pageRoseLoader"', content)
+        self.assertIn('class="rose-loader-overlay"', content)
+        self.assertIn('class="rose-blossom-svg"', content)
+        self.assertIn('roseVelvetGrad1', content)
+        self.assertIn('rose-floating-petals-bg', content)
+
+        # Verify global JavaScript loader API
+        self.assertIn("window.showRoseLoader", content)
+        self.assertIn("window.hideRoseLoader", content)
+
+    def test_hero_buttons_and_theme_classes(self):
+        """Homepage hero section must render unified fresh white & pink theme buttons."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        # Verify hero primary action buttons
+        self.assertIn("hero-primary-btns", content)
+        self.assertIn("hbtn-split-primary", content)
+        self.assertIn("hbtn-split-video", content)
+        self.assertIn("✦ BROWSE COLLECTION", content)
+        self.assertIn("WATCH VIDEO INVITES", content)
+
+        # Verify secondary theme pills
+        self.assertIn("hero-secondary-pills", content)
+        self.assertIn("hbtn-sec-pill", content)
+        self.assertIn("hbtn-sec-pill-cta", content)
+        self.assertIn("🍱 Bento Itinerary", content)
+        self.assertIn("🎨 Design System", content)
+
+
