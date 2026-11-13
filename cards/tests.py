@@ -1326,4 +1326,44 @@ class RedRoseLoaderAndThemeButtonsTests(TestCase):
         self.assertIn("॥ शुभ विवाह ॥", content)
 
 
+class CardScraperAndExtractionTests(TestCase):
+    """Test suite verifying multi-technique card scraping, image extraction, and carousel rendering."""
+
+    def test_scraper_service_initialization(self):
+        """Scraper service initializes with correct media directory and user agent."""
+        from cards.services.card_scraper import WeddingCardScraper
+        scraper = WeddingCardScraper()
+        self.assertTrue(os.path.exists(scraper.media_dir))
+        self.assertIn('User-Agent', scraper.HEADERS)
+
+    def test_home_carousel_renders_with_real_card_images(self):
+        """Featured cards on homepage must render with actual <img> tags rather than empty placeholders."""
+        from cards.models import Category, WeddingCard
+        cat = Category.objects.create(name="Royal Luxury", slug="royal-luxury-test")
+        card = WeddingCard.objects.create(
+            name="Imperial Jaipur Royal Card",
+            slug="imperial-jaipur-royal-card-test",
+            category=cat,
+            price=Decimal("199.00"),
+            image="card_images/template1.jpg",
+            is_featured=True,
+            is_active=True,
+        )
+
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn("Imperial Jaipur Royal Card", content)
+        self.assertIn("template1.jpg", content)
+        self.assertIn("m3d-card-media", content)
+
+    def test_extract_cards_command_execution(self):
+        """extract_cards command can run with dry-run or specific technique without error."""
+        from django.core.management import call_command
+        # Run command with limit 1
+        call_command('extract_cards', technique='api', limit=1, update_db=False)
+
+
+
 

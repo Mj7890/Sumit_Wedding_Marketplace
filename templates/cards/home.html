@@ -2344,10 +2344,10 @@ html[data-theme="dark"] .m3d-itinerary-item strong { color: #ffd97d; }
     <div class="m3d-category-filter-bar" id="m3dCatFilterBar">
       <button type="button" class="m3d-cat-pill active" data-filter="all">✦ All Collections</button>
       <button type="button" class="m3d-cat-pill" data-filter="Royal Luxury">👑 Royal Luxury</button>
-      <button type="button" class="m3d-cat-pill" data-filter="Pastel Garden">🌸 Floral Garden</button>
-      <button type="button" class="m3d-cat-pill" data-filter="Heritage Velvet">🏰 Traditional Indian</button>
+      <button type="button" class="m3d-cat-pill" data-filter="Floral Garden">🌸 Floral Garden</button>
+      <button type="button" class="m3d-cat-pill" data-filter="Traditional Indian">🏰 Traditional Indian</button>
       <button type="button" class="m3d-cat-pill" data-filter="Minimalist">✨ Minimalist</button>
-      <button type="button" class="m3d-cat-pill" data-filter="Rajasthani">🦚 Royal Palace</button>
+      <button type="button" class="m3d-cat-pill" data-filter="Royal Palace">🦚 Royal Palace</button>
     </div>
 
     <div class="m3d-stage-glow"></div>
@@ -3734,7 +3734,11 @@ html[data-theme="dark"] .m3d-itinerary-item strong { color: #ffd97d; }
         const matchIdx = cards.findIndex(c => {
           const cCat = (c.dataset.category || '').toLowerCase();
           const cTitle = (c.dataset.title || '').toLowerCase();
-          return cCat.includes(filter) || cTitle.includes(filter);
+          const combined = cCat + ' ' + cTitle;
+          if (combined.includes(filter)) return true;
+          // Sub-word matching for compound categories
+          const words = filter.split(/\s+/);
+          return words.some(w => w.length > 3 && combined.includes(w));
         });
         if (matchIdx !== -1) {
           goTo(matchIdx);
