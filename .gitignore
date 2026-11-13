@@ -7,3 +7,4 @@ media/card_images/cache/
 *.zip
 .DS_Store
 *.log
+hello.py
