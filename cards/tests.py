@@ -1302,7 +1302,7 @@ class RedRoseLoaderAndThemeButtonsTests(TestCase):
         self.assertIn("hbtn-sec-pill", content)
         self.assertIn("hbtn-sec-pill-cta", content)
         self.assertIn("🍱 Bento Itinerary", content)
-        self.assertIn("🎨 Design System", content)
+        self.assertNotIn("🎨 Design System", content)
 
     def test_reciprocal_3d_card_textures(self):
         """Homepage must render reciprocal deep royal velvet crimson and 24K gold foil 3D card textures."""
