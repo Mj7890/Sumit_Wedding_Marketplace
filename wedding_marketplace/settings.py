@@ -7,7 +7,12 @@ SECRET_KEY = 'django-insecure-change-this-in-production-abc123xyz'
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '192.168.1.42',
+    '192.168.1.40'
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
