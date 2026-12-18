@@ -8,9 +8,14 @@ admin.site.login_url = '/login/'
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include('core.urls')),
+    path('', include('accounts.urls')),
     path('', include('cards.urls')),
+    path('', include('orders.urls')),
+    path('', include('payments.urls')),
+    path('', include('digital_videos.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
-handler403 = 'cards.views.custom_403'
-handler404 = 'cards.views.custom_404'
+handler403 = 'core.views.custom_403'
+handler404 = 'core.views.custom_404'

@@ -23,7 +23,7 @@ Arts By Graphic is positioned as a **unified hybrid wedding invitation ecosystem
 │  (Dhananjay Printers) │                       │   E-Commerce Market   │                       │   Invitation Studio   │
 ├───────────────────────┤                       ├───────────────────────┤                       ├───────────────────────┤
 │ • Hindi Devanagari    │                       │ • Cultural Stationery │                       │ • 9:16 Vertical Story │
-│ • Rituals (Sagaai,    │                       │ • Real-time Customizer│                       │ • Invito AI Importer  │
+│ • Rituals (Sagaai,    │                       │ • Real-time Customizer│                       │ • Owned Video Studio  │
 │   Ghudchadi, Barat)   │                       │ • Batch Order (≥100)  │                       │ • Face Cutout Avatars │
 │ • Print-Ready Proof   │                       │ • Multi-Item Cart     │                       │ • WhatsApp MP4 Share  │
 └───────────────────────┘                       └───────────────────────┘                       └───────────────────────┘
@@ -130,11 +130,11 @@ flowchart TD
 | **Batch Sizing Engine** | 🟢 Live | Server-side validation (`qty >= 100`) | Enforces commercial viability for physical printing batches. |
 | **3-Step Email OTP Auth** | 🟢 Live | `EmailOTP` model, Mailbuster REST API | Spam-free, friction-free customer onboarding. |
 | **Merchant Upload Suite** | 🟢 Live | `admin_upload_collection`, auto-slugs | Allows print shop owners to list new designs in seconds. |
-| **Invito Template Importer** | 🟡 Live on Branch | `import_invito_templates` CLI, 35 templates | Imports animated 9:16 vertical video templates automatically. |
+| **Video Template Seeder** | 🟢 Live | `seed_video_templates` CLI, 35 templates | Seeds owned luxury 9:16 vertical video templates with face swap. |
 | **9:16 Video Authoring Studio** | 🟡 Live on Branch | $1080 \times 1920$ normalized viewport canvas | Allows couples to personalize animated video invitations. |
 | **Couple Face Cutout Engine** | 🟡 Live on Branch | `Cropper.js`, circular RGBA cutout generator | Seamlessly anchors couple portraits to caricature bodies. |
 | **1-Click WhatsApp Sharing** | 🟡 Live on Branch | Prefilled deep-link WhatsApp distribution | Viral distribution loop through WhatsApp family groups. |
-| **10-Style Design System Suite** | 🔵 Next Sprint | CSS utility tokens from `UI/UX_Design.md` | Provides Skeuomorphic, Neumorphic, and Bento options. |
+| **10-Style Design System Suite** | 🔵 Next Sprint | CSS utility tokens from `docs/UX_Design.md` | Provides Skeuomorphic, Neumorphic, and Bento options. |
 | **Bento Grid Wedding Itinerary** | 🔵 Next Sprint | Asymmetric CSS Grid component | Modular storytelling for wedding schedules and venue maps. |
 | **Automated FFmpeg Worker** | 🔵 Future Sprint | Celery + Redis + `ffmpeg-python` worker | Server-side rendering of 1080p master MP4 video files. |
 | **Razorpay Payment Integration** | 🔵 Future Sprint | Webhook signature verification | Monetizes HD unwatermarked video downloads (₹399). |
@@ -159,13 +159,13 @@ Sprint Timeline:
 
 ### Sprint 2: Digital Video Studio & Template Importer (Shipped on Branch ✅)
 - Built `VideoTemplate` and `VideoProject` schema.
-- Integrated Invito AI live template importer (35 templates active).
+- Built owned luxury video templates engine with couple face swap (35 templates active).
 - Developed 9:16 vertical studio with responsive $1080 \times 1920$ normalization.
 - Integrated Cropper.js couple face cutouts with high-res Bride & Groom sample pack.
 - Built video delivery page with 1-click WhatsApp share links.
 
 ### Sprint 3: 10-Style UI/UX Design System & Bento Itineraries (Current Sprint 🟡)
-- **Feature 3.1**: Implement CSS design system tokens from `UI/UX_Design.md` (Skeuomorphic gold foil, Neumorphic tactile buttons, Glassmorphism panels).
+- **Feature 3.1**: Implement CSS design system tokens from `docs/UX_Design.md` (Skeuomorphic gold foil, Neumorphic tactile buttons, Glassmorphism panels).
 - **Feature 3.2**: Interactive UI/UX Design Showcase page (`/design-system/`) allowing clients to preview cards in each design aesthetic.
 - **Feature 3.3**: Interactive Bento Grid wedding itinerary module (Couple story, venue map, timeline, countdown timer).
 

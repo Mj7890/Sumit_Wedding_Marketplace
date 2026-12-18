@@ -1,0 +1,1445 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Video Studio — {{ template.title }}{% endblock %}
+
+{% block extra_css %}
+<!-- Cropper.js for circular face cutouts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<style>
+/* ── STUDIO LAYOUT ── */
+.studio-root {
+  display: flex; flex-direction: column; height: calc(100vh - 65px);
+  background: #0d0d16; color: #eee; overflow: hidden; position: relative;
+}
+
+/* Studio Header */
+.studio-header {
+  height: 56px; background: rgba(18, 18, 28, 0.95);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem; flex-shrink: 0; z-index: 20;
+}
+.studio-title-box { display: flex; align-items: center; gap: 0.8rem; }
+.studio-title { font-size: 0.95rem; font-weight: 500; color: #fff; }
+.studio-badge {
+  font-size: 0.65rem; background: rgba(200, 150, 46, 0.2);
+  color: #f0d080; border: 1px solid rgba(200, 150, 46, 0.4);
+  padding: 0.15rem 0.6rem; border-radius: 20px; text-transform: uppercase;
+}
+.studio-actions { display: flex; align-items: center; gap: 0.8rem; }
+.s-btn {
+  padding: 0.5rem 1.2rem; border-radius: 4px; font-family: 'Jost', sans-serif;
+  font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+  font-weight: 500; cursor: pointer; transition: all 0.25s; border: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 44px; touch-action: manipulation;
+}
+.s-btn-ghost {
+  background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.s-btn-ghost:hover { background: rgba(255,255,255,0.12); color: white; }
+.s-btn-gold {
+  background: linear-gradient(135deg, #c8962e, #8b5a0a); color: white;
+  box-shadow: 0 2px 10px rgba(200,150,46,0.3);
+}
+.s-btn-gold:hover {
+  background: linear-gradient(135deg, #e0aa3e, #a87010);
+  box-shadow: 0 4px 18px rgba(200,150,46,0.5);
+}
+
+/* Main Studio Workspace (Split View) */
+.studio-workspace {
+  flex: 1; display: grid; grid-template-columns: 1fr 380px;
+  overflow: hidden; position: relative;
+}
+
+/* ── CENTER: 9:16 PREVIEW STAGE ── */
+.canvas-stage-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #171728 0%, #0a0a12 100%);
+  position: relative; overflow: hidden; padding: 1.5rem;
+}
+
+/* The scaled 1080x1920 master box */
+.master-viewport-container {
+  width: 1080px; height: 1920px;
+  transform-origin: center center;
+  position: relative; box-shadow: 0 20px 80px rgba(0,0,0,0.8);
+  border-radius: 16px; overflow: hidden; background: radial-gradient(circle at center, #2e050b 0%, #150205 100%);
+  user-select: none;
+}
+.master-bg-image {
+  width: 100%; height: 100%; object-fit: cover;
+  position: absolute; inset: 0; pointer-events: none;
+}
+
+/* Text nodes rendered on 1080x1920 master coordinates */
+.canvas-text-node {
+  position: absolute; cursor: pointer; white-space: pre-wrap;
+  transition: outline 0.15s; padding: 6px 12px; border-radius: 4px;
+  transform: translate(-50%, 0); line-height: 1.25;
+}
+.canvas-text-node:hover { outline: 3px dashed rgba(200,150,46,0.8); }
+.canvas-text-node.active-node {
+  outline: 4px solid #f0d080 !important;
+  background: rgba(0,0,0,0.4);
+}
+
+/* Couple face cutout container */
+.caricature-face-slot {
+  position: absolute; border-radius: 50%;
+  border: 3px solid rgba(240, 208, 128, 0.9); cursor: grab;
+  background: rgba(200,150,46,0.15);
+  display: flex; align-items: center; justify-content: center;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  box-shadow: 0 0 25px rgba(0,0,0,0.65), 0 8px 24px rgba(0,0,0,0.6);
+  user-select: none; touch-action: none;
+}
+.caricature-face-slot:active { cursor: grabbing; border-color: #22c55e !important; box-shadow: 0 0 35px rgba(34,197,94,0.7); }
+.caricature-face-slot img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+}
+.caricature-face-slot.ghost-slot {
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(2px);
+}
+.caricature-face-slot.ghost-slot:hover {
+  background: rgba(200,150,46,0.15);
+  transform: scale(1.05);
+}
+.face-slot-badge {
+  position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+  background: rgba(14, 14, 22, 0.95); border: 1.5px solid #f0d080;
+  color: #f0d080; font-size: 13px; font-weight: 700;
+  padding: 2px 10px; border-radius: 12px; white-space: nowrap;
+  pointer-events: none; z-index: 5;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+.face-card-box {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px; padding: 0.75rem;
+}
+.face-card-box:hover {
+  border-color: rgba(200,150,46,0.3);
+}
+
+/* ── BOTTOM TIMELINE RAIL ── */
+.studio-timeline-rail {
+  position: absolute; bottom: 0; left: 0; right: 380px;
+  height: 96px; background: rgba(14, 14, 22, 0.95);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0 1.5rem; overflow-x: auto; z-index: 10;
+}
+.timeline-template-tag {
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 150px; max-width: 210px; padding-right: 0.9rem;
+  border-right: 1px solid rgba(255,255,255,0.12); flex-shrink: 0;
+  gap: 0.2rem;
+}
+.timeline-template-name {
+  font-size: 0.72rem; font-weight: 700; color: #f0d080;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.timeline-template-meta {
+  font-size: 0.62rem; color: rgba(255,255,255,0.62); letter-spacing: 0.04em;
+}
+.timeline-clip-card {
+  height: 72px; width: 122px; border-radius: 6px;
+  background: #222; overflow: hidden; cursor: pointer;
+  position: relative; flex-shrink: 0; border: 2px solid transparent;
+  transition: all 0.2s;
+}
+.timeline-clip-card:hover { transform: translateY(-2px); }
+.timeline-clip-card.active-clip {
+  border-color: #f0d080;
+  box-shadow: 0 0 12px rgba(240, 208, 128, 0.5);
+}
+.timeline-clip-thumb { width: 100%; height: 100%; object-fit: cover; }
+.timeline-clip-label {
+  position: absolute; bottom: 2px; left: 4px; right: 4px; font-size: 0.55rem;
+  background: rgba(0,0,0,0.78); padding: 0.1rem 0.35rem; border-radius: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.timeline-clip-dur {
+  position: absolute; top: 2px; right: 4px; font-size: 0.55rem;
+  background: rgba(0,0,0,0.7); padding: 0.1rem 0.35rem; border-radius: 2px; color: #f0d080;
+}
+
+/* ── RIGHT: INSPECTOR PANEL ── */
+.studio-inspector {
+  background: #141420; border-left: 1px solid rgba(255,255,255,0.08);
+  display: flex; flex-direction: column; overflow-y: auto;
+  padding: 1.5rem; z-index: 15;
+}
+.inspector-section { margin-bottom: 1.8rem; }
+.ins-label {
+  font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: #c8962e; display: block; margin-bottom: 0.4rem;
+}
+.ins-input {
+  width: 100%; padding: 0.75rem 0.9rem; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 6px; background: rgba(255,255,255,0.05); color: white;
+  font-family: 'Jost', sans-serif; font-size: 0.88rem; outline: none;
+  transition: border-color 0.2s;
+}
+.ins-input:focus { border-color: #f0d080; background: rgba(255,255,255,0.08); }
+input[type="date"].ins-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+  opacity: 0.85;
+}
+input[type="date"].ins-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+.ins-textarea { resize: vertical; min-height: 70px; }
+
+/* Font controls */
+.ins-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.6rem; }
+.color-picker-wrap { display: flex; align-items: center; gap: 0.5rem; }
+.color-swatch-input {
+  width: 40px; height: 38px; border: none; border-radius: 4px;
+  cursor: pointer; background: transparent; padding: 0;
+}
+
+/* Face Upload Box */
+.face-upload-box {
+  border: 2px dashed rgba(200,150,46,0.35); border-radius: 8px;
+  padding: 1.2rem; text-align: center; cursor: pointer;
+  background: rgba(200,150,46,0.04); transition: all 0.25s;
+}
+.face-upload-box:hover {
+  border-color: #f0d080; background: rgba(200,150,46,0.08);
+}
+.face-preview-circle {
+  width: 70px; height: 70px; border-radius: 50%;
+  margin: 0 auto 0.6rem; object-fit: cover; border: 2px solid #f0d080;
+  display: none;
+}
+
+/* ── MODALS ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(10px); z-index: 100; display: none;
+  align-items: center; justify-content: center; padding: 1.5rem;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+  background: #181826; border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px; width: 100%; max-width: 500px; padding: 2rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7); position: relative;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-card h3 {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.8rem;
+  color: #f0d080; margin-bottom: 0.5rem; font-weight: 300;
+}
+.cropper-container-box {
+  width: 100%; height: 300px; max-height: 50vh; background: #000; margin: 1rem 0;
+  touch-action: none; /* Required for Cropper touch/pinch gestures */
+}
+
+/* ── MOBILE / HYBRID APP RESPONSIVENESS ── */
+@media (max-width: 850px) {
+  .studio-root {
+    height: auto; min-height: calc(100vh - 65px);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .studio-header {
+    padding: 0 1rem;
+    height: auto; min-height: 56px;
+    flex-wrap: wrap; gap: 0.5rem; padding-top: 0.5rem; padding-bottom: 0.5rem;
+  }
+  .studio-workspace {
+    grid-template-columns: 1fr;
+    display: flex; flex-direction: column;
+    overflow: visible;
+  }
+  .canvas-stage-wrap {
+    min-height: 440px; height: 58vh;
+    padding: 0.8rem; overflow: hidden;
+  }
+  .studio-timeline-rail {
+    position: relative; right: 0; bottom: auto; left: auto;
+    width: 100%; height: 86px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    padding: 0 1rem;
+  }
+  .studio-timeline-rail::-webkit-scrollbar { display: none; }
+  .timeline-clip-card { touch-action: manipulation; }
+  .studio-inspector {
+    border-left: none;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    width: 100%; padding: 1.25rem 1rem;
+    overflow-y: visible;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="studio-root" id="studioRoot">
+  <!-- STUDIO HEADER -->
+  <header class="studio-header">
+    <div class="studio-title-box">
+      <a href="{% url 'video_catalog' %}" style="color:rgba(255,255,255,0.6);text-decoration:none;font-size:1.1rem;" title="Back to catalog">←</a>
+      <span class="studio-title">{{ template.title }}</span>
+      <span class="studio-badge">{{ template.category }}</span>
+      <span style="font-size:0.75rem;color:rgba(255,255,255,0.4);">9:16 Vertical HD</span>
+    </div>
+
+    <div class="studio-actions">
+      {% if user.username == 'skcards123' %}<span style="display:none;" id="skcards123Badge">FREE (skcards123)</span>{% endif %}
+      <button class="s-btn s-btn-ghost" onclick="saveDraft()">💾 Save Draft</button>
+      <button class="s-btn s-btn-gold" onclick="createPersonalizedVideo()">🎬 Create Video →</button>
+    </div>
+  </header>
+
+  <!-- STUDIO WORKSPACE -->
+  <div class="studio-workspace">
+    <!-- CENTER PREVIEW STAGE -->
+    <div class="canvas-stage-wrap" id="stageWrap">
+      <div class="master-viewport-container" id="masterCanvas">
+        <!-- Active Scene Background Image -->
+        <img src="" id="sceneBg" class="master-bg-image" alt="Scene Background">
+        <!-- Synchronized Character Group (Body + Cutouts sway together in Live Preview) -->
+        <div id="characterStageGroup" style="position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;z-index:3;">
+          <!-- Transparent Couple Body in Royal Vedic Wedding Attire -->
+          <img src="/media/characters/couple_royal_vedic.png" id="coupleBodyImg" style="position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;pointer-events:none;display:none;" alt="Couple Royal Vedic Body">
+          <!-- Caricature Face Slots (Draggable & Clickable) -->
+          <div id="caricatureSlotsContainer" style="position:absolute;inset:0;pointer-events:auto;"></div>
+        </div>
+        <!-- Live Particle & Camera Layer for Real-Time Studio Preview -->
+        <canvas id="liveParticleCanvas" width="1080" height="1920" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;"></canvas>
+        <!-- Rendered Text Nodes (Injected by JS) -->
+        <div id="textNodesContainer" style="position:absolute;inset:0;z-index:5;"></div>
+      </div>
+
+      <!-- LIVE PREVIEW TOOLBAR -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:0.9rem;margin-top:0.75rem;z-index:10;flex-wrap:wrap;">
+        <button type="button" id="btnLivePreview" class="btn btn-primary" onclick="toggleLivePreview()" style="background:linear-gradient(135deg,#c8962e,#e6b54a);color:#100305;font-weight:700;font-size:0.78rem;padding:0.45rem 1.4rem;border-radius:30px;border:none;box-shadow:0 4px 15px rgba(200,150,46,0.4);display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;">
+          <span id="playIcon">▶</span> <span id="playLabel">Live Studio Preview (60 FPS)</span>
+        </button>
+        <button type="button" id="btnInstantPreview" class="s-btn s-btn-ghost" onclick="showInstantPreviewModal()" style="border-radius:30px;font-size:0.74rem;padding:0.4rem 1rem;color:#f0d080;border-color:rgba(240,208,128,0.4);display:inline-flex;align-items:center;gap:0.35rem;" title="Generate instant lightweight single-frame composite (<250ms)">
+          <span>⚡ Instant Preview (&lt;250ms)</span>
+        </button>
+        <span style="font-size:0.72rem;color:rgba(255,255,255,0.7);display:inline-flex;align-items:center;gap:0.3rem;">
+          ✋ <em>Drag faces on canvas to adjust exact position</em>
+        </span>
+      </div>
+
+      <!-- BOTTOM TIMELINE SCENE RAIL -->
+      <div class="studio-timeline-rail" id="timelineRail"></div>
+    </div>
+
+    <!-- RIGHT: INSPECTOR PANEL -->
+    <aside class="studio-inspector">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#f0d080;font-weight:300;margin-bottom:1.2rem;">Scene Customizer</h3>
+
+      <!-- COUPLE QUICK NAMES -->
+      <div class="inspector-section">
+        <label class="ins-label">Bride's Name</label>
+        <input type="text" id="inputBride" class="ins-input" placeholder="Bride's Name" oninput="quickUpdateCouple()">
+      </div>
+      <div class="inspector-section">
+        <label class="ins-label">Groom's Name</label>
+        <input type="text" id="inputGroom" class="ins-input" placeholder="Groom's Name" oninput="quickUpdateCouple()">
+      </div>
+      <div class="inspector-section">
+        <label class="ins-label" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Wedding Date &amp; Time</span>
+          <span style="font-size:0.68rem;color:#f472b6;font-weight:600;letter-spacing:0.04em;">📅 Pick from Calendar</span>
+        </label>
+        <div style="display:flex;gap:0.4rem;align-items:center;margin-bottom:0.4rem;">
+          <input type="date" id="inputDateCalendar" class="ins-input" style="flex:1;cursor:pointer;" onchange="onCalendarDatePicked(this.value)" title="Choose date from calendar">
+          <button type="button" class="btn btn-outline" style="padding:0.7rem 0.85rem;font-size:0.75rem;border-radius:6px;border-color:rgba(244,114,182,0.4);color:#fbcfe8;white-space:nowrap;display:flex;align-items:center;gap:0.35rem;" onclick="openCalendarPicker()" title="Open calendar date picker">
+            📅 Calendar
+          </button>
+        </div>
+        <input type="text" id="inputDate" class="ins-input" placeholder="e.g. Sunday, 14th December 2026" oninput="quickUpdateCouple()">
+        <span style="font-size:0.68rem;color:rgba(255,255,255,0.45);margin-top:0.25rem;display:block;">
+          Select date above to auto-format, or customize time &amp; text directly.
+        </span>
+      </div>
+      <div class="inspector-section">
+        <label class="ins-label">Venue &amp; City</label>
+        <input type="text" id="inputVenue" class="ins-input" placeholder="e.g. The Taj Palace, New Delhi" oninput="quickUpdateCouple()">
+      </div>
+
+      <!-- ACTIVE TEXT NODE INSPECTOR -->
+      <div class="inspector-section" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1.2rem;">
+        <label class="ins-label">Selected Text Layer</label>
+        <textarea id="activeTextContent" class="ins-input ins-textarea" oninput="onActiveTextChange()"></textarea>
+
+        <div class="ins-row">
+          <div>
+            <label class="ins-label">Font Size</label>
+            <input type="number" id="activeFontSize" class="ins-input" min="12" max="140" oninput="onActiveStyleChange()">
+          </div>
+          <div>
+            <label class="ins-label">Text Color</label>
+            <div class="color-picker-wrap">
+              <input type="color" id="activeColor" class="color-swatch-input" onchange="onActiveStyleChange()">
+              <input type="text" id="activeColorHex" class="ins-input" style="font-family:monospace;font-size:0.75rem;" oninput="onActiveHexChange()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COUPLE FACE CUTOUT (BRIDE & GROOM TWO-CHARACTER MAPPING) -->
+      <div class="inspector-section" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1.2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+          <label class="ins-label" style="margin-bottom:0;">Template Couple Characters</label>
+          <span style="font-size:0.65rem;color:#f0d080;background:rgba(240,208,128,0.15);padding:0.15rem 0.5rem;border-radius:10px;font-weight:600;">2 Characters (Bride &amp; Groom)</span>
+        </div>
+        <p style="font-size:0.73rem;color:rgba(255,255,255,0.65);line-height:1.4;margin-bottom:0.75rem;">
+          Choose or upload face photos for Bride and Groom. Each face is automatically anchored onto its corresponding character on the template.
+        </p>
+
+        <!-- Character Placement Orientation -->
+        <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:0.55rem 0.85rem;margin-bottom:1rem;font-size:0.75rem;">
+          <span style="color:#f472b6;font-weight:600;">👰 Left Character: Bride</span>
+          <span style="color:rgba(255,255,255,0.3);">✦</span>
+          <span style="color:#60a5fa;font-weight:600;">🤵 Right Character: Groom</span>
+        </div>
+
+        <!-- 2-COL GRID FOR BRIDE & GROOM UPLOAD CARDS -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.5rem;">
+          
+          <!-- BRIDE CARD -->
+          <div class="face-card-box" id="brideCardBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+              <span style="font-size:0.72rem;font-weight:700;color:#f472b6;letter-spacing:0.05em;">👰 BRIDE'S FACE</span>
+              <span id="brideStatusBadge" style="font-size:0.6rem;color:rgba(255,255,255,0.4);">Not set</span>
+            </div>
+            
+            <div class="face-upload-box" onclick="triggerFaceUpload('bride')" style="padding:0.8rem 0.5rem;">
+              <img id="brideFacePreviewImg" class="face-preview-circle" alt="Bride Cutout" style="width:64px;height:64px;margin-bottom:0.4rem;border-color:#f472b6;">
+              <div id="brideUploadPlaceholder">
+                <div style="font-size:1.4rem;margin-bottom:0.2rem;">👰</div>
+                <div style="font-size:0.7rem;color:rgba(255,255,255,0.8);font-weight:600;">Upload Photo</div>
+                <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);">Crop &amp; Fit Face</div>
+              </div>
+            </div>
+
+            <!-- Sample Brides -->
+            <div style="margin-top:0.5rem;">
+              <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem;text-transform:uppercase;">Or Pick Sample Bride:</div>
+              <div style="display:flex;gap:0.35rem;overflow-x:auto;padding-bottom:0.2rem;">
+                <img src="/media/face_cutouts/bride_1_cutout.png" onclick="selectPresetFace('bride', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(244,114,182,0.4);background:#222;flex-shrink:0;" title="Bride 1">
+                <img src="/media/face_cutouts/bride_2_cutout.png" onclick="selectPresetFace('bride', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(244,114,182,0.4);background:#222;flex-shrink:0;" title="Bride 2">
+                <img src="/media/face_cutouts/bride_3_cutout.png" onclick="selectPresetFace('bride', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(244,114,182,0.4);background:#222;flex-shrink:0;" title="Bride 3">
+                <img src="/media/face_cutouts/bride_4_cutout.png" onclick="selectPresetFace('bride', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(244,114,182,0.4);background:#222;flex-shrink:0;" title="Bride 4">
+                <img src="/media/face_cutouts/bride_5_cutout.png" onclick="selectPresetFace('bride', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(244,114,182,0.7);background:#222;flex-shrink:0;" title="Bride 5">
+              </div>
+            </div>
+          </div>
+
+          <!-- GROOM CARD -->
+          <div class="face-card-box" id="groomCardBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+              <span style="font-size:0.72rem;font-weight:700;color:#60a5fa;letter-spacing:0.05em;">🤵 GROOM'S FACE</span>
+              <span id="groomStatusBadge" style="font-size:0.6rem;color:rgba(255,255,255,0.4);">Not set</span>
+            </div>
+            
+            <div class="face-upload-box" onclick="triggerFaceUpload('groom')" style="padding:0.8rem 0.5rem;">
+              <img id="groomFacePreviewImg" class="face-preview-circle" alt="Groom Cutout" style="width:64px;height:64px;margin-bottom:0.4rem;border-color:#60a5fa;">
+              <div id="groomUploadPlaceholder">
+                <div style="font-size:1.4rem;margin-bottom:0.2rem;">🤵</div>
+                <div style="font-size:0.7rem;color:rgba(255,255,255,0.8);font-weight:600;">Upload Photo</div>
+                <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);">Crop &amp; Fit Face</div>
+              </div>
+            </div>
+
+            <!-- Sample Grooms -->
+            <div style="margin-top:0.5rem;">
+              <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);margin-bottom:0.25rem;text-transform:uppercase;">Or Pick Sample Groom:</div>
+              <div style="display:flex;gap:0.35rem;overflow-x:auto;padding-bottom:0.2rem;">
+                <img src="/media/face_cutouts/groom_1_cutout.png" onclick="selectPresetFace('groom', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(96,165,250,0.4);background:#222;flex-shrink:0;" title="Groom 1">
+                <img src="/media/face_cutouts/groom_2_cutout.png" onclick="selectPresetFace('groom', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(96,165,250,0.4);background:#222;flex-shrink:0;" title="Groom 2">
+                <img src="/media/face_cutouts/groom_3_cutout.png" onclick="selectPresetFace('groom', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(96,165,250,0.4);background:#222;flex-shrink:0;" title="Groom 3">
+                <img src="/media/face_cutouts/groom_4_cutout.png" onclick="selectPresetFace('groom', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(96,165,250,0.4);background:#222;flex-shrink:0;" title="Groom 4">
+                <img src="/media/face_cutouts/groom_5_cutout.png" onclick="selectPresetFace('groom', this.src)" style="width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(96,165,250,0.7);background:#222;flex-shrink:0;" title="Groom 5">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <input type="file" id="brideFileInput" accept="image/*" style="display:none;" onchange="onFaceSelected('bride', event)">
+        <input type="file" id="groomFileInput" accept="image/*" style="display:none;" onchange="onFaceSelected('groom', event)">
+      </div>
+
+      <!-- ANIMATION & FESTIVE CELEBRATION EFFECTS -->
+      <div class="inspector-section" style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1.2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+          <label class="ins-label" style="margin-bottom:0;">🎭 Animation &amp; Festive Effects</label>
+          <span style="font-size:0.65rem;color:#34d399;background:rgba(52,211,153,0.15);padding:0.15rem 0.5rem;border-radius:10px;font-weight:600;">Event AI Enabled</span>
+        </div>
+        <p style="font-size:0.73rem;color:rgba(255,255,255,0.65);line-height:1.4;margin-bottom:0.75rem;">
+          Characters animate dynamically according to ceremony (Sangeet dance bounce, Varmala lean, Haldi sway) with celebration particle showers.
+        </p>
+
+        <div style="margin-bottom:0.75rem;">
+          <label style="font-size:0.7rem;color:rgba(255,255,255,0.7);display:block;margin-bottom:0.25rem;">Character Body Motion</label>
+          <select id="selectMotionPreset" class="ins-input" onchange="onEffectChange()">
+            <option value="auto">✨ Auto (AI Match by Event Name)</option>
+            <option value="gentle_sway">👰 Gentle Royal Sway &amp; Breathing</option>
+            <option value="sangeet_bounce">💃 Sangeet Dance Rhythm Bounce</option>
+            <option value="varmala_lean">💐 Varmala Garland Inward Lean</option>
+            <option value="seated_haldi">🟡 Haldi Seated Sway</option>
+            <option value="royal_namaste">🙏 Royal Namaste Greeting</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:0.7rem;color:rgba(255,255,255,0.7);display:block;margin-bottom:0.25rem;">Celebration Particle Shower</label>
+          <select id="selectParticlePreset" class="ins-input" onchange="onEffectChange()">
+            <option value="auto">✨ Auto (AI Match by Event Name)</option>
+            <option value="rose_petals">🌹 Fresh Red Rose Petal Shower</option>
+            <option value="marigold_shower">🌼 Haldi Marigold Blossom Drops</option>
+            <option value="gold_confetti">🎉 Shimmering Gold Confetti &amp; Sparkles</option>
+            <option value="fairy_sparkles">✨ Ambient Golden Fairy Sparkles</option>
+            <option value="none">Off (No Particles)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- FACE CROP MODAL (Cropper.js) -->
+<div class="modal-overlay" id="cropModal">
+  <div class="modal-card">
+    <h3 id="cropModalTitle">Crop Face Cutout</h3>
+    <p style="font-size:0.8rem;color:rgba(255,255,255,0.6);">Zoom and position the face inside the circular crop boundary.</p>
+    <div class="cropper-container-box">
+      <img id="cropImageTarget" style="max-width:100%;display:block;">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.2rem;">
+      <button class="s-btn s-btn-ghost" onclick="closeCropModal()">Cancel</button>
+      <button class="s-btn s-btn-gold" onclick="applyFaceCrop()">Apply Cutout ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO CREATION PROGRESS MODAL -->
+<div class="modal-overlay" id="videoCreationModal" style="backdrop-filter:blur(10px);">
+  <div class="modal-card" style="text-align:center;max-width:440px;padding:2.5rem 1.8rem;background:#181224;border:1px solid rgba(255,215,0,0.3);box-shadow:0 20px 60px rgba(0,0,0,0.8);">
+    <div style="font-size:3.5rem;margin-bottom:1rem;animation:bounce 1.5s infinite;">🎬</div>
+    <h3 style="color:#ffd97d;font-family:'Cinzel',serif;font-size:1.4rem;margin-bottom:0.5rem;">Creating Video Invitation</h3>
+    <p style="font-size:0.85rem;color:rgba(255,255,255,0.7);line-height:1.5;margin-bottom:1.5rem;" id="creationModalStatus">
+      Saving personalized Bride &amp; Groom character faces and initializing high-definition 1080×1920 MP4 video render...
+    </p>
+    <div style="width:100%;height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;position:relative;">
+      <div style="width:100%;height:100%;background:linear-gradient(90deg,#ec4899,#f59e0b,#bef264);border-radius:999px;animation:pulse 1.5s infinite ease-in-out;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTANT PREVIEW MODAL (<250ms Composite) -->
+<div class="modal-overlay" id="instantPreviewModal">
+  <div class="modal-card" style="max-width:540px;text-align:center;padding:1.5rem;background:#141420;border:1px solid rgba(240,208,128,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#f0d080;margin:0;">⚡ Instant Scene Preview</h3>
+      <button type="button" class="s-btn s-btn-ghost" onclick="closeInstantPreviewModal()" style="min-height:30px;padding:0.2rem 0.6rem;font-size:0.9rem;">✕</button>
+    </div>
+    <p style="font-size:0.75rem;color:rgba(255,255,255,0.7);margin-bottom:1rem;">
+      High-speed composite generated in &lt; 250ms with personalized Bride &amp; Groom cutouts and scene text.
+    </p>
+    <div style="width:260px;height:462px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.8);background:#000;position:relative;">
+      <img id="instantPreviewModalImg" src="" style="width:100%;height:100%;object-fit:cover;" alt="Instant Preview Frame">
+      <div id="instantPreviewModalSpinner" style="position:absolute;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;color:#f0d080;font-size:0.85rem;">
+        ⚡ Generating Preview...
+      </div>
+    </div>
+    <div style="margin-top:1.2rem;display:flex;justify-content:center;gap:0.8rem;">
+      <button type="button" class="s-btn s-btn-ghost" onclick="closeInstantPreviewModal()">Close</button>
+      <button type="button" class="s-btn s-btn-gold" onclick="closeInstantPreviewModal(); createPersonalizedVideo();">🎬 Render Full 1080p Video →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+{{ clips_data|json_script:"templateClipsData" }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script>
+function getStudioCsrf() {
+  const dock = document.getElementById('krishnaAssistantDock');
+  if (dock && dock.dataset.csrf) return dock.dataset.csrf;
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+/* ── HYDRATE TEMPLATE DATA ── */
+const templateClipsEl = document.getElementById('templateClipsData');
+const templateClips = templateClipsEl ? JSON.parse(templateClipsEl.textContent || '[]') : [];
+const templateVideoId = {{ template.video_id }};
+const templateHasCaricature = {{ template.has_caricature|yesno:"true,false" }};
+let currentClipIndex = 0;
+let activeTextIndex = 0;
+let cropperInstance = null;
+let savedProjectId = {% if project %}{{ project.pk }}{% else %}null{% endif %};
+let brideFaceUrl = "{{ bride_face_url|default:''|escapejs }}";
+let groomFaceUrl = "{{ groom_face_url|default:''|escapejs }}";
+let activeCropTarget = 'bride';
+
+/* ── RESPONSIVE COORDINATE NORMALIZATION (Phase 3) ── */
+function applyResponsiveScale() {
+  const stage = document.getElementById('stageWrap');
+  const canvas = document.getElementById('masterCanvas');
+  if (!stage || !canvas) return;
+
+  const isMobile = window.innerWidth <= 850;
+  // On desktop, timeline sits at bottom inside stageWrap (96px). On mobile, timeline is stacked.
+  const timelineSpace = isMobile ? 12 : 110;
+  const availableH = Math.max(180, stage.clientHeight - timelineSpace);
+  const availableW = Math.max(180, stage.clientWidth - 20);
+
+  // 9:16 master resolution is 1080w x 1920h
+  const scaleH = (availableH * 0.94) / 1920;
+  const scaleW = availableW / 1080;
+  const scale = Math.min(scaleH, scaleW);
+
+  canvas.style.transform = `scale(${Math.max(0.15, scale)})`;
+}
+
+window.addEventListener('resize', applyResponsiveScale);
+
+/* ── HYDRATE TIMELINE RAIL ── */
+function isClipCharacterScene(clip) {
+  if (!clip) return false;
+  if (clip.has_characters === false) return false;
+  if (clip.has_characters === true || clip.inject_characters === true || clip.inject_body === true) return true;
+  if ((clip.characterList && clip.characterList.length > 0) || (clip.characters && clip.characters.length > 0)) return true;
+  return Boolean(templateHasCaricature);
+}
+
+function renderTimeline() {
+  const rail = document.getElementById('timelineRail');
+  const activeClipNum = currentClipIndex + 1;
+  const tplTitleEl = document.querySelector('.studio-title');
+  const tplTitle = tplTitleEl ? tplTitleEl.textContent.trim() : 'Selected Template';
+  const headerTag = `
+    <div class="timeline-template-tag" title="${tplTitle}">
+      <span class="timeline-template-name">${tplTitle}</span>
+      <span class="timeline-template-meta">Editing Scene ${activeClipNum} of ${templateClips.length}</span>
+    </div>
+  `;
+  const clipCards = templateClips.map((c, i) => {
+    const shortLabel = String(c.name || `Scene ${i+1}`).replace(/^Scene\s*\d+\s*[-–:]\s*/i, '');
+    return `
+      <div class="timeline-clip-card ${i === currentClipIndex ? 'active-clip' : ''}" onclick="switchClip(${i})" title="${c.name || `Scene ${i+1}`}">
+        <img src="${c.image}" class="timeline-clip-thumb" alt="Scene ${i+1}: ${shortLabel}" onerror="this.onerror=null; this.src='/media/video_templates/scene1_royal_arch.jpg';">
+        <span class="timeline-clip-label">${i+1}. ${shortLabel}</span>
+        <span class="timeline-clip-dur">${c.clipDuration || 4}s</span>
+      </div>
+    `;
+  }).join('');
+  rail.innerHTML = headerTag + clipCards;
+}
+
+function switchClip(index) {
+  currentClipIndex = index;
+  renderTimeline();
+  loadCurrentClip();
+}
+
+/* ── LOAD ACTIVE CLIP & RENDER NODES ── */
+function loadCurrentClip() {
+  const clip = templateClips[currentClipIndex];
+  if (!clip) return;
+
+  // Active Scene Background
+  const bg = document.getElementById('sceneBg');
+  bg.onerror = function() {
+    bg.onerror = null;
+    {% if template.preview_url and 'youtube.com/embed/' in template.preview_url %}
+    bg.src = 'https://img.youtube.com/vi/{{ template.preview_url|cut:"https://www.youtube.com/embed/" }}/hqdefault.jpg';
+    {% else %}
+    bg.src = '/media/video_templates/scene1_royal_arch.jpg';
+    {% endif %}
+  };
+  bg.src = clip.image || '/media/video_templates/scene1_royal_arch.jpg';
+
+  // Toggle transparent couple body layer strictly when scene allows characters
+  const isCaricatureScene = isClipCharacterScene(clip);
+  const coupleBody = document.getElementById('coupleBodyImg');
+  if (coupleBody) {
+    coupleBody.style.display = isCaricatureScene ? 'block' : 'none';
+  }
+
+  // Render text nodes on 1080x1920 master coordinates
+  const container = document.getElementById('textNodesContainer');
+  container.innerHTML = '';
+
+  const texts = clip.text || [];
+  texts.forEach((t, idx) => {
+    const el = document.createElement('div');
+    el.className = `canvas-text-node ${idx === activeTextIndex ? 'active-node' : ''}`;
+    el.innerText = t.text || '';
+    el.style.top = `${t.top || 400}px`;
+    el.style.left = `${t.left || 540}px`;
+    el.style.fontSize = `${t.fontSize || 48}px`;
+    el.style.color = t.color || '#ffffff';
+    el.style.fontFamily = t.fontFamily ? `'${t.fontFamily}', serif` : 'serif';
+    el.style.textAlign = t.textAlign || 'center';
+
+    el.onclick = (e) => {
+      e.stopPropagation();
+      selectTextNode(idx);
+    };
+
+    container.appendChild(el);
+  });
+
+  // Hydrate inspector with active node
+  if (texts.length > 0) {
+    if (activeTextIndex >= texts.length) activeTextIndex = 0;
+    populateInspector(texts[activeTextIndex]);
+  }
+
+  // Hydrate Animation & Particle selectors for active clip
+  const motionSel = document.getElementById('selectMotionPreset');
+  const particleSel = document.getElementById('selectParticlePreset');
+  if (motionSel) motionSel.value = clip.motionPreset || 'auto';
+  if (particleSel) particleSel.value = clip.particlePreset || 'auto';
+
+  // Render couple caricature face cutouts on the canvas
+  renderCaricatureSlots();
+}
+
+function onEffectChange() {
+  const clip = templateClips[currentClipIndex];
+  if (!clip) return;
+  const motionSel = document.getElementById('selectMotionPreset');
+  const particleSel = document.getElementById('selectParticlePreset');
+  if (motionSel) clip.motionPreset = motionSel.value;
+  if (particleSel) clip.particlePreset = particleSel.value;
+}
+
+function selectTextNode(idx) {
+  activeTextIndex = idx;
+  const nodes = document.querySelectorAll('.canvas-text-node');
+  nodes.forEach((n, i) => n.classList.toggle('active-node', i === idx));
+
+  const clip = templateClips[currentClipIndex];
+  if (clip && clip.text && clip.text[idx]) {
+    populateInspector(clip.text[idx]);
+  }
+}
+
+function populateInspector(t) {
+  document.getElementById('activeTextContent').value = t.text || '';
+  document.getElementById('activeFontSize').value = Math.round(t.fontSize || 48);
+  document.getElementById('activeColor').value = t.color || '#ffffff';
+  document.getElementById('activeColorHex').value = t.color || '#ffffff';
+}
+
+/* ── LIVE TEXT UPDATES ── */
+function onActiveTextChange() {
+  const val = document.getElementById('activeTextContent').value;
+  const clip = templateClips[currentClipIndex];
+  if (!clip || !clip.text || !clip.text[activeTextIndex]) return;
+
+  clip.text[activeTextIndex].text = val;
+  const node = document.querySelectorAll('.canvas-text-node')[activeTextIndex];
+  if (node) node.innerText = val;
+}
+
+function onActiveStyleChange() {
+  const sz = document.getElementById('activeFontSize').value;
+  const col = document.getElementById('activeColor').value;
+  document.getElementById('activeColorHex').value = col;
+
+  const clip = templateClips[currentClipIndex];
+  if (!clip || !clip.text || !clip.text[activeTextIndex]) return;
+
+  clip.text[activeTextIndex].fontSize = parseFloat(sz);
+  clip.text[activeTextIndex].color = col;
+
+  const node = document.querySelectorAll('.canvas-text-node')[activeTextIndex];
+  if (node) {
+    node.style.fontSize = `${sz}px`;
+    node.style.color = col;
+  }
+}
+
+function onActiveHexChange() {
+  const hex = document.getElementById('activeColorHex').value;
+  document.getElementById('activeColor').value = hex;
+  onActiveStyleChange();
+}
+
+function openCalendarPicker() {
+  const cal = document.getElementById('inputDateCalendar');
+  if (!cal) return;
+  if (cal.showPicker) {
+    try { cal.showPicker(); } catch(e) { cal.focus(); }
+  } else {
+    cal.focus();
+  }
+}
+
+function onCalendarDatePicked(val) {
+  if (!val) return;
+  const parts = val.split('-');
+  if (parts.length === 3) {
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    const d = new Date(year, month, day);
+
+    const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const getOrdinal = (n) => {
+      const s = ['th', 'st', 'nd', 'rd'];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
+
+    const formatted = `${weekdays[d.getDay()]}, ${getOrdinal(day)} ${months[d.getMonth()]} ${year}`;
+    const txtInput = document.getElementById('inputDate');
+    if (txtInput) {
+      const existing = txtInput.value;
+      const timeMatch = existing.match(/\b\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)?\b/);
+      txtInput.value = timeMatch ? `${formatted} • ${timeMatch[0]}` : formatted;
+    }
+    quickUpdateCouple();
+  }
+}
+
+function quickUpdateCouple() {
+  const bride = document.getElementById('inputBride').value;
+  const groom = document.getElementById('inputGroom').value;
+  const date = document.getElementById('inputDate').value;
+  const venue = document.getElementById('inputVenue').value;
+
+  // Dynamically update corresponding text nodes across clips
+  templateClips.forEach(c => {
+    (c.text || []).forEach(t => {
+      const nm = (t.name || '').toLowerCase();
+      if (bride && groom && (nm.includes('title') || nm.includes('weds') || t.text.includes('weds') || t.text.includes('&'))) {
+        t.text = `${bride} weds ${groom}`;
+      } else if (date && (nm.includes('date') || /\d{4}/.test(t.text))) {
+        t.text = date;
+      } else if (venue && (nm.includes('venue') || nm.includes('sthal') || t.text.toLowerCase().includes('palace') || t.text.toLowerCase().includes('hotel'))) {
+        t.text = venue;
+      }
+    });
+  });
+
+  loadCurrentClip();
+}
+
+/* ── SYNC CLIP CHARACTERS ── */
+function syncClipsFaceCharacters() {
+  const chars = [];
+  if (brideFaceUrl) {
+    chars.push({ role: 'bride', left: 334, top: 648, width: 175, height: 185, rotate: 0, face_url: brideFaceUrl });
+  }
+  if (groomFaceUrl) {
+    chars.push({ role: 'groom', left: 641, top: 616, width: 185, height: 185, rotate: 0, face_url: groomFaceUrl });
+  }
+
+  templateClips.forEach(c => {
+    if (isClipCharacterScene(c)) {
+      c.characterList = chars;
+      c.characters = chars;
+    }
+  });
+}
+
+/* ── SAVE DRAFT ── */
+function saveDraft() {
+  syncClipsFaceCharacters();
+  const payload = {
+    video_id: templateVideoId,
+    project_id: savedProjectId,
+    clips: templateClips,
+    bride_name: document.getElementById('inputBride') ? document.getElementById('inputBride').value : '',
+    groom_name: document.getElementById('inputGroom') ? document.getElementById('inputGroom').value : '',
+    wedding_date: document.getElementById('inputDate') ? document.getElementById('inputDate').value : '',
+    venue: document.getElementById('inputVenue') ? document.getElementById('inputVenue').value : '',
+    bride_face_url: brideFaceUrl,
+    groom_face_url: groomFaceUrl,
+  };
+
+  fetch('/api/video/save-project/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getStudioCsrf() },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'success') {
+      savedProjectId = data.project_id;
+      alert('✅ Project Draft Saved Successfully with Bride & Groom cutouts!');
+    } else {
+      alert('Error saving draft: ' + data.message);
+    }
+  })
+  .catch(err => alert('Network error saving draft: ' + err));
+}
+
+/* ── DIRECT PERSONALIZED VIDEO CREATION (Zero Amount Modal) ── */
+function createPersonalizedVideo() {
+  const modal = document.getElementById('videoCreationModal');
+  if (modal) modal.classList.add('open');
+  const statusEl = document.getElementById('creationModalStatus');
+
+  syncClipsFaceCharacters();
+  const payload = {
+    video_id: templateVideoId,
+    project_id: savedProjectId,
+    clips: templateClips,
+    bride_name: document.getElementById('inputBride') ? document.getElementById('inputBride').value : '',
+    groom_name: document.getElementById('inputGroom') ? document.getElementById('inputGroom').value : '',
+    wedding_date: document.getElementById('inputDate') ? document.getElementById('inputDate').value : '',
+    venue: document.getElementById('inputVenue') ? document.getElementById('inputVenue').value : '',
+    bride_face_url: brideFaceUrl,
+    groom_face_url: groomFaceUrl,
+  };
+
+  fetch('/api/video/save-project/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getStudioCsrf() },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status !== 'success') {
+      throw new Error(data.message || 'Error saving project');
+    }
+    const projId = data.project_id;
+    savedProjectId = projId;
+    if (statusEl) statusEl.textContent = 'Personalized faces saved! Rendering full HD video invitation...';
+
+    return fetch(`/api/video/render/${projId}/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getStudioCsrf() },
+      body: JSON.stringify({ type: 'order' })
+    });
+  })
+  .then(r => r.json())
+  .then(res => {
+    const projId = res.project_id || savedProjectId;
+    if (statusEl) statusEl.textContent = 'Rendering initiated! Redirecting to your video player...';
+    window.location.href = `/video-projects/${projId}/`;
+  })
+  .catch(err => {
+    if (modal) modal.classList.remove('open');
+    alert('Video creation error: ' + err.message);
+  });
+}
+
+/* ── CROPPER.JS BRIDE & GROOM FACE CUTOUT ── */
+function triggerFaceUpload(role) {
+  activeCropTarget = role;
+  const inputId = role === 'bride' ? 'brideFileInput' : 'groomFileInput';
+  const fileInput = document.getElementById(inputId);
+  if (fileInput) {
+    fileInput.value = '';
+    fileInput.click();
+  }
+}
+
+function onFaceSelected(role, e) {
+  activeCropTarget = role;
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const target = document.getElementById('cropImageTarget');
+    target.src = evt.target.result;
+    const titleEl = document.getElementById('cropModalTitle');
+    if (titleEl) {
+      titleEl.textContent = role === 'bride' ? "Crop Bride's Face Cutout 👰" : "Crop Groom's Face Cutout 🤵";
+    }
+    document.getElementById('cropModal').classList.add('open');
+
+    if (cropperInstance) cropperInstance.destroy();
+    cropperInstance = new Cropper(target, {
+      aspectRatio: 1,
+      viewMode: 1,
+      dragMode: 'move',
+      cropBoxMovable: true,
+      cropBoxResizable: true,
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function closeCropModal() {
+  document.getElementById('cropModal').classList.remove('open');
+  if (cropperInstance) cropperInstance.destroy();
+}
+
+function applyFaceCrop() {
+  if (!cropperInstance) return;
+  const canvas = cropperInstance.getCroppedCanvas({ width: 300, height: 300 });
+  const base64Img = canvas.toDataURL('image/png');
+
+  // Upload to API with specific role
+  fetch('/api/video/upload-face/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getStudioCsrf() },
+    body: JSON.stringify({ image: base64Img, role: activeCropTarget })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'success') {
+      if (activeCropTarget === 'bride') {
+        brideFaceUrl = data.url;
+        updateBridePreview(data.url);
+      } else {
+        groomFaceUrl = data.url;
+        updateGroomPreview(data.url);
+      }
+      closeCropModal();
+      renderCaricatureSlots();
+      alert(`✔ ${activeCropTarget === 'bride' ? "Bride's" : "Groom's"} face cutout uploaded and placed on caricature template!`);
+    } else {
+      alert('Upload failed: ' + (data.message || 'Unknown error'));
+    }
+  })
+  .catch(err => alert('Upload network error: ' + err));
+}
+
+function selectPresetFace(role, url) {
+  if (role === 'bride') {
+    brideFaceUrl = url;
+    updateBridePreview(url);
+  } else {
+    groomFaceUrl = url;
+    updateGroomPreview(url);
+  }
+  renderCaricatureSlots();
+}
+
+function updateBridePreview(url) {
+  const img = document.getElementById('brideFacePreviewImg');
+  const placeholder = document.getElementById('brideUploadPlaceholder');
+  const badge = document.getElementById('brideStatusBadge');
+  if (img && placeholder) {
+    if (url) {
+      img.src = url;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      if (badge) { badge.textContent = 'Uploaded ✓'; badge.style.color = '#34d399'; }
+    } else {
+      img.src = '';
+      img.style.display = 'none';
+      placeholder.style.display = 'block';
+      if (badge) { badge.textContent = 'Not set'; badge.style.color = 'rgba(255,255,255,0.4)'; }
+    }
+  }
+}
+
+function updateGroomPreview(url) {
+  const img = document.getElementById('groomFacePreviewImg');
+  const placeholder = document.getElementById('groomUploadPlaceholder');
+  const badge = document.getElementById('groomStatusBadge');
+  if (img && placeholder) {
+    if (url) {
+      img.src = url;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      if (badge) { badge.textContent = 'Uploaded ✓'; badge.style.color = '#34d399'; }
+    } else {
+      img.src = '';
+      img.style.display = 'none';
+      placeholder.style.display = 'block';
+      if (badge) { badge.textContent = 'Not set'; badge.style.color = 'rgba(255,255,255,0.4)'; }
+    }
+  }
+}
+
+function renderCaricatureSlots() {
+  const container = document.getElementById('caricatureSlotsContainer');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const clip = templateClips[currentClipIndex] || {};
+  if (!isClipCharacterScene(clip)) {
+    return;
+  }
+  let bTop = 648, bLeft = 334, bW = 175, bH = 185;
+  let gTop = 616, gLeft = 641, gW = 185, gH = 185;
+
+  if (clip.characterList && Array.isArray(clip.characterList)) {
+    clip.characterList.forEach(c => {
+      const role = String(c.role || '').toLowerCase();
+      let topVal = parseFloat(c.top);
+      if (topVal === 720 || topVal === 310 || topVal === 275 || topVal === 635) topVal = role.includes('bride') ? 648 : 616;
+      let leftVal = parseFloat(c.left);
+      if ((leftVal === 560 || leftVal === 615 || leftVal === 595) && role.includes('groom')) leftVal = 641;
+      if ((leftVal === 340 || leftVal === 345) && role.includes('bride')) leftVal = 334;
+
+      if (role.includes('bride')) {
+        bTop = topVal || bTop;
+        bLeft = leftVal || bLeft;
+        bW = parseFloat(c.width) || bW;
+        bH = parseFloat(c.height) || bH;
+      } else if (role.includes('groom')) {
+        gTop = topVal || gTop;
+        gLeft = leftVal || gLeft;
+        gW = parseFloat(c.width) || gW;
+        gH = parseFloat(c.height) || gH;
+      }
+    });
+  }
+
+  // Update in clip object so saving persists accurate positions
+  if (!clip.characterList) clip.characterList = [];
+  let brideChar = clip.characterList.find(c => String(c.role || '').toLowerCase().includes('bride'));
+  if (!brideChar) {
+    brideChar = { role: 'bride', left: bLeft, top: bTop, width: bW, height: bH, rotate: 0, face_url: brideFaceUrl };
+    clip.characterList.push(brideChar);
+  } else {
+    brideChar.top = bTop; brideChar.left = bLeft; brideChar.width = bW; brideChar.height = bH;
+    if (brideFaceUrl && !brideChar.face_url) brideChar.face_url = brideFaceUrl;
+  }
+  let groomChar = clip.characterList.find(c => String(c.role || '').toLowerCase().includes('groom'));
+  if (!groomChar) {
+    groomChar = { role: 'groom', left: gLeft, top: gTop, width: gW, height: gH, rotate: 0, face_url: groomFaceUrl };
+    clip.characterList.push(groomChar);
+  } else {
+    groomChar.top = gTop; groomChar.left = gLeft; groomChar.width = gW; groomChar.height = gH;
+    if (groomFaceUrl && !groomChar.face_url) groomChar.face_url = groomFaceUrl;
+  }
+  clip.characters = clip.characterList;
+
+  const brideHtml = brideFaceUrl
+    ? `<div id="slotBride" class="caricature-face-slot draggable-slot" data-role="bride" style="top:${bTop}px;left:${bLeft}px;width:${bW}px;height:${bH}px;border-color:#f472b6;" title="Bride: Drag to move, click to change face" onclick="onSlotClick(event, 'bride')">
+        <img src="${brideFaceUrl}" alt="Bride Face">
+        <span class="face-slot-badge" style="border-color:#f472b6;color:#fbcfe8;">👰 Bride</span>
+      </div>`
+    : `<div id="slotBride" class="caricature-face-slot ghost-slot draggable-slot" data-role="bride" style="top:${bTop}px;left:${bLeft}px;width:${bW}px;height:${bH}px;border-style:dashed;border-color:rgba(244,114,182,0.7);" onclick="onSlotClick(event, 'bride')" title="Bride: Drag to move, click to upload face">
+        <div style="text-align:center;color:#f472b6;">
+          <div style="font-size:32px;">👰</div>
+          <div style="font-size:13px;font-weight:600;background:rgba(0,0,0,0.7);padding:3px 8px;border-radius:4px;margin-top:4px;">Bride</div>
+        </div>
+      </div>`;
+
+  const groomHtml = groomFaceUrl
+    ? `<div id="slotGroom" class="caricature-face-slot draggable-slot" data-role="groom" style="top:${gTop}px;left:${gLeft}px;width:${gW}px;height:${gH}px;border-color:#60a5fa;" title="Groom: Drag to move, click to change face" onclick="onSlotClick(event, 'groom')">
+        <img src="${groomFaceUrl}" alt="Groom Face">
+        <span class="face-slot-badge" style="border-color:#60a5fa;color:#bfdbfe;">🤵 Groom</span>
+      </div>`
+    : `<div id="slotGroom" class="caricature-face-slot ghost-slot draggable-slot" data-role="groom" style="top:${gTop}px;left:${gLeft}px;width:${gW}px;height:${gH}px;border-style:dashed;border-color:rgba(96,165,250,0.7);" onclick="onSlotClick(event, 'groom')" title="Groom: Drag to move, click to upload face">
+        <div style="text-align:center;color:#60a5fa;">
+          <div style="font-size:32px;">🤵</div>
+          <div style="font-size:13px;font-weight:600;background:rgba(0,0,0,0.7);padding:3px 8px;border-radius:4px;margin-top:4px;">Groom</div>
+        </div>
+      </div>`;
+
+  container.innerHTML = brideHtml + groomHtml;
+  initSlotDragging();
+}
+
+/* ── INTERACTIVE CANVAS DRAGGING FOR FACE SLOTS ── */
+let isDraggingSlot = false;
+let dragRole = null;
+let dragStartX = 0, dragStartY = 0;
+let initialSlotLeft = 0, initialSlotTop = 0;
+let hasDragged = false;
+
+function onSlotClick(event, role) {
+  if (hasDragged) {
+    hasDragged = false;
+    return;
+  }
+  triggerFaceUpload(role);
+}
+
+function initSlotDragging() {
+  document.querySelectorAll('.draggable-slot').forEach(slot => {
+    slot.addEventListener('mousedown', startSlotDrag);
+    slot.addEventListener('touchstart', startSlotDrag, { passive: false });
+  });
+}
+
+function startSlotDrag(e) {
+  e.stopPropagation();
+  const slot = e.currentTarget;
+  dragRole = slot.dataset.role;
+  isDraggingSlot = true;
+  hasDragged = false;
+
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+  dragStartX = clientX;
+  dragStartY = clientY;
+
+  initialSlotLeft = parseFloat(slot.style.left) || 0;
+  initialSlotTop = parseFloat(slot.style.top) || 0;
+
+  document.addEventListener('mousemove', onSlotDrag);
+  document.addEventListener('mouseup', endSlotDrag);
+  document.addEventListener('touchmove', onSlotDrag, { passive: false });
+  document.addEventListener('touchend', endSlotDrag);
+}
+
+function onSlotDrag(e) {
+  if (!isDraggingSlot) return;
+  if (e.cancelable) e.preventDefault();
+
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+  const dx = clientX - dragStartX;
+  const dy = clientY - dragStartY;
+
+  if (Math.hypot(dx, dy) > 5) {
+    hasDragged = true;
+  }
+
+  const canvas = document.getElementById('masterCanvas');
+  const stage = document.getElementById('stageWrap');
+  const scale = stage && canvas ? (canvas.getBoundingClientRect().width / 1080.0) : 1.0;
+
+  const newLeft = Math.round(initialSlotLeft + (dx / scale));
+  const newTop = Math.round(initialSlotTop + (dy / scale));
+
+  const slot = document.getElementById(dragRole === 'bride' ? 'slotBride' : 'slotGroom');
+  if (slot) {
+    slot.style.left = `${newLeft}px`;
+    slot.style.top = `${newTop}px`;
+  }
+
+  const clip = templateClips[currentClipIndex] || {};
+  if (clip.characterList) {
+    const char = clip.characterList.find(c => String(c.role || '').toLowerCase().includes(dragRole));
+    if (char) {
+      char.left = newLeft;
+      char.top = newTop;
+    }
+  }
+}
+
+function endSlotDrag() {
+  isDraggingSlot = false;
+  document.removeEventListener('mousemove', onSlotDrag);
+  document.removeEventListener('mouseup', endSlotDrag);
+  document.removeEventListener('touchmove', onSlotDrag);
+  document.removeEventListener('touchend', endSlotDrag);
+}
+
+/* ── 60 FPS LIVE CLIENT-SIDE STUDIO PREVIEW ── */
+let isPreviewPlaying = false;
+let previewAnimId = null;
+let previewStartTime = 0;
+const previewParticles = [];
+
+function toggleLivePreview() {
+  if (isPreviewPlaying) {
+    stopLivePreview();
+  } else {
+    startLivePreview();
+  }
+}
+
+function startLivePreview() {
+  isPreviewPlaying = true;
+  const btn = document.getElementById('btnLivePreview');
+  const icon = document.getElementById('playIcon');
+  const label = document.getElementById('playLabel');
+  if (icon) icon.textContent = '⏸';
+  if (label) label.textContent = 'Pause Studio Preview';
+  if (btn) btn.style.background = 'linear-gradient(135deg, #22c55e, #16a34a)';
+
+  previewStartTime = performance.now();
+  initPreviewParticles();
+  runPreviewLoop();
+}
+
+function stopLivePreview() {
+  isPreviewPlaying = false;
+  if (previewAnimId) cancelAnimationFrame(previewAnimId);
+  const icon = document.getElementById('playIcon');
+  const label = document.getElementById('playLabel');
+  const btn = document.getElementById('btnLivePreview');
+  if (icon) icon.textContent = '▶';
+  if (label) label.textContent = 'Live Studio Preview (60 FPS)';
+  if (btn) btn.style.background = 'linear-gradient(135deg,#c8962e,#e6b54a)';
+
+  const pCanvas = document.getElementById('liveParticleCanvas');
+  if (pCanvas) {
+    const ctx = pCanvas.getContext('2d');
+    ctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  }
+  const bg = document.getElementById('sceneBg');
+  if (bg) bg.style.transform = 'none';
+  const charGroup = document.getElementById('characterStageGroup') || document.getElementById('caricatureSlotsContainer');
+  if (charGroup) charGroup.style.transform = 'none';
+}
+
+function initPreviewParticles() {
+  previewParticles.length = 0;
+  for (let i = 0; i < 40; i++) {
+    previewParticles.push({
+      x: Math.random() * 1080,
+      y: Math.random() * 1920,
+      vx: (Math.random() - 0.5) * 1.8,
+      vy: 2.2 + Math.random() * 4.0,
+      size: 10 + Math.random() * 18,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.05,
+      isAlt: Math.random() > 0.5
+    });
+  }
+}
+
+function runPreviewLoop() {
+  if (!isPreviewPlaying) return;
+  const now = performance.now();
+  const elapsed = (now - previewStartTime) / 1000.0;
+  const clip = templateClips[currentClipIndex] || {};
+  const motion = (clip.motionPreset || 'gentle_sway').toLowerCase();
+  const particlePreset = (clip.particlePreset || 'rose_petals').toLowerCase();
+
+  // 1. Gentle 2.5D background camera orbit (zoom + pan)
+  const bg = document.getElementById('sceneBg');
+  if (bg) {
+    const zoom = 1.0 + 0.035 * Math.sin(elapsed * 0.75);
+    const panX = Math.sin(elapsed * 0.55) * 14;
+    const panY = Math.cos(elapsed * 0.42) * 8;
+    bg.style.transform = `scale(${zoom}) translate(${panX}px, ${panY}px)`;
+  }
+
+  // 2. Synchronized character body + face cutouts breathing sway
+  const charGroup = document.getElementById('characterStageGroup') || document.getElementById('caricatureSlotsContainer');
+  if (charGroup) {
+    let swayY = 0, swayTilt = 0;
+    if (motion.includes('sangeet') || motion.includes('bounce')) {
+      swayY = Math.sin(elapsed * 5.2) * 12.0;
+      swayTilt = Math.sin(elapsed * 3.6) * 3.0;
+    } else if (motion.includes('haldi') || motion.includes('seated')) {
+      swayY = 10.0 + Math.sin(elapsed * 2.8) * 4.0;
+      swayTilt = Math.sin(elapsed * 2.0) * 1.8;
+    } else if (motion.includes('varmala') || motion.includes('lean')) {
+      swayY = Math.sin(elapsed * 1.8) * 4.0;
+      swayTilt = Math.sin(elapsed * 1.2) * 2.4;
+    } else {
+      // gentle_sway / royal_namaste / breathing
+      swayY = Math.sin(elapsed * 2.2) * 5.0;
+      swayTilt = Math.sin(elapsed * 1.4) * 1.6;
+    }
+    charGroup.style.transform = `translateY(${swayY}px) rotate(${swayTilt}deg)`;
+  }
+
+  // 3. Render 60fps particles onto particle canvas
+  const pCanvas = document.getElementById('liveParticleCanvas');
+  if (pCanvas) {
+    const ctx = pCanvas.getContext('2d');
+    ctx.clearRect(0, 0, 1080, 1920);
+
+    previewParticles.forEach(p => {
+      p.x += p.vx + Math.sin(elapsed * 1.6 + p.y * 0.008) * 1.2;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if (p.y > 1920) {
+        p.y = -30;
+        p.x = Math.random() * 1080;
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+
+      if (particlePreset.includes('marigold') || particlePreset.includes('haldi')) {
+        // Haldi Marigold Blossom drops
+        ctx.fillStyle = p.isAlt ? '#f59e0b' : '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (particlePreset.includes('confetti') || particlePreset.includes('sparkle')) {
+        // Shimmering Gold Confetti & Fairy Sparkles
+        ctx.fillStyle = p.isAlt ? '#ffd700' : '#fef08a';
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+      } else {
+        // Fresh red rose petal shower
+        ctx.fillStyle = p.isAlt ? 'rgba(239, 68, 68, 0.85)' : 'rgba(244, 114, 182, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
+  previewAnimId = requestAnimationFrame(runPreviewLoop);
+}
+
+/* ── INSTANT PREVIEW MODAL LOGIC (<250ms) ── */
+function showInstantPreviewModal() {
+  const modal = document.getElementById('instantPreviewModal');
+  const img = document.getElementById('instantPreviewModalImg');
+  const spinner = document.getElementById('instantPreviewModalSpinner');
+  if (!modal || !img) return;
+
+  modal.classList.add('open');
+  if (spinner) {
+    spinner.textContent = '⚡ Generating Preview (<250ms)...';
+    spinner.style.display = 'flex';
+  }
+
+  syncClipsFaceCharacters();
+  const payload = {
+    video_id: templateVideoId,
+    project_id: savedProjectId,
+    clips: templateClips,
+    bride_name: document.getElementById('inputBride') ? document.getElementById('inputBride').value : '',
+    groom_name: document.getElementById('inputGroom') ? document.getElementById('inputGroom').value : '',
+    wedding_date: document.getElementById('inputDate') ? document.getElementById('inputDate').value : '',
+    venue: document.getElementById('inputVenue') ? document.getElementById('inputVenue').value : '',
+    bride_face_url: brideFaceUrl,
+    groom_face_url: groomFaceUrl,
+  };
+
+  fetch('/api/video/save-project/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getStudioCsrf() },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'success' && data.project_id) {
+      savedProjectId = data.project_id;
+      img.onload = () => { if (spinner) spinner.style.display = 'none'; };
+      img.onerror = () => { if (spinner) spinner.textContent = 'Failed to load preview frame'; };
+      img.src = `/api/video/project/${savedProjectId}/preview-frame/?scene=${currentClipIndex}&t=${Date.now()}`;
+    } else {
+      if (spinner) spinner.textContent = data.message || 'Please log in to preview';
+    }
+  })
+  .catch(err => {
+    if (spinner) spinner.textContent = 'Network error: ' + err;
+  });
+}
+
+function closeInstantPreviewModal() {
+  const modal = document.getElementById('instantPreviewModal');
+  if (modal) modal.classList.remove('open');
+}
+
+/* Initialize Studio */
+document.addEventListener('DOMContentLoaded', () => {
+  applyResponsiveScale();
+  renderTimeline();
+  loadCurrentClip();
+  if (brideFaceUrl) updateBridePreview(brideFaceUrl);
+  if (groomFaceUrl) updateGroomPreview(groomFaceUrl);
+  renderCaricatureSlots();
+});
+</script>
+{% endblock %}
+

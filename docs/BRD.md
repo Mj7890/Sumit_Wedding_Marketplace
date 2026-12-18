@@ -1,4 +1,4 @@
-# Business Requirements Document (BRD)
+   # Business Requirements Document (BRD)
 ## Arts By Graphic — Royal Wedding Stationery, 3D Folios & Video Invitations
 
 **Document Version:** 2.0.0  
@@ -74,10 +74,10 @@ mindmap
 * **Modern 3D Card Showcase Carousel:** Multi-category carousel supporting Royal Luxury, Floral Garden, Traditional Indian, Minimalist, and Royal Palace collections.
 * **Digital Video Invitation Studio:** 9:16 vertical video catalog, real-time video preview modal, multi-scene text customization, background music preview, and order workflow.
 * **AI Face-Swap & Caricature Personalization:** Upload couple photos, face detection, transparent cutout generation, and coordinate placement on video invitation slides.
-* **Interactive Bento Grid Itinerary & Live RSVP:** Micro-site for wedding guests with countdown timer, dress code chips, live Google Maps venue directions, and real-time RSVP submission.
 * **Dhananjay Printer Traditional Order Form:** Comprehensive bilingual form capturing Groom/Bride details, Gotra, Nanihal, Pre-wedding events, reception venue, and unit quantity calculation.
 * **Resilient Authentication & Email OTP:** 3-step secure registration with 6-digit OTP verification, auto-expiration, and password recovery.
 * **Multi-Technique Web Scraper Engine:** BeautifulSoup DOM scraping, Wikimedia Commons Action REST API, and search engine integration for continuous catalog updates.
+* **Instant Quote & Bespoke Atelier Consultation:** Multi-channel quote engine supporting asynchronous web form requests (name, phone, email, wedding date, invitation type, quantity tier, custom requirements) and direct 1-click WhatsApp studio consultation.
 * **White Auramorphic & Dark Luxury Design System:** Dual theme engine with blooming Red Rose luxury preloader and responsive mobile drawer.
 
 ### 4.2 Out-of-Scope (Future Iterations)
@@ -92,8 +92,9 @@ mindmap
 ### 5.1 Revenue Streams
 1. **Physical Card Orders (Bulk):** Tiered unit pricing (₹120 – ₹249 per card) based on paper GSM (300/350 GSM), hot foil stamping, and velvet jacket type.
 2. **Digital Video Invitations:** Fixed template licensing (₹349 – ₹499) with 24-hour delivery and watermark removal.
-3. **Hybrid Bundles:** Physical print package + matching WhatsApp 9:16 video invite + live Bento RSVP micro-site (₹4,999 – ₹29,999).
+3. **Hybrid Bundles:** Physical print package + matching WhatsApp 9:16 video invite (₹4,999 – ₹24,999).
 4. **Commercial Print Processing Fees:** Platform commission on Dhananjay Printers customized print orders.
+5. **Bespoke High-Ticket Commission Quotes:** Custom royal suites and destination wedding commissions (₹50,000 – ₹2,50,000+) generated via the Instant Quote lead pipeline.
 
 ### 5.2 End-to-End Business Flow
 
@@ -115,10 +116,10 @@ flowchart TD
     K --> L[Fill Gotra, Events, Devanagari Lineage]
     L --> M[Submit Print Order to Shop Queue]
     M --> N[Printer Proof Approval & Offset Printing]
-    
-    B -->|Guest RSVP| O[Access Bento Itinerary]
-    O --> P[View Schedule & Venue on Map]
-    P --> Q[Submit RSVP & Guest Count]
+
+    B -->|Instant Quote & Consultation| R[Submit Quote Form / WhatsApp Button]
+    R --> S[Atelier Lead Review & Pricing Calculation]
+    S --> T[Custom Invoice & Bespoke Production]
 ```
 
 ---

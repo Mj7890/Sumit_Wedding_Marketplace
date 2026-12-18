@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ project.title }} — Arts By Graphic{% endblock %}
+
+{% block extra_css %}
+<style>
+.vp-page {
+  min-height: 90vh; padding: 4rem 1.5rem;
+  background: radial-gradient(ellipse at 50% 30%, #1a0a28 0%, #0d0d1a 60%, #05050d 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.vp-card {
+  background: #141420; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; width: 100%; max-width: 840px; overflow: hidden;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.8);
+  display: grid; grid-template-columns: 340px 1fr;
+}
+
+/* Video Player Column */
+.vp-player-col {
+  background: #000; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 9/16; max-height: 600px; overflow: hidden;
+}
+.vp-video {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.vp-watermark-tag {
+  position: absolute; top: 12px; left: 12px; z-index: 5;
+  background: rgba(220, 38, 38, 0.85); color: white;
+  font-size: 0.62rem; padding: 0.2rem 0.6rem; border-radius: 4px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+/* Info Column */
+.vp-info-col {
+  padding: 2.5rem; display: flex; flex-direction: column;
+  justify-content: space-between;
+}
+.vp-eyebrow {
+  font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: #f0d080; margin-bottom: 0.6rem;
+}
+.vp-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 2.2rem;
+  color: white; font-weight: 300; margin-bottom: 0.4rem; line-height: 1.2;
+}
+.vp-sub {
+  font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-bottom: 1.5rem;
+}
+
+/* Action Buttons */
+.vp-actions { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1.5rem; }
+.vp-btn {
+  padding: 0.85rem 1.4rem; border-radius: 6px; text-decoration: none;
+  font-family: 'Jost', sans-serif; font-size: 0.82rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  transition: all 0.25s; border: none;
+}
+.vp-btn-wa {
+  background: linear-gradient(135deg, #25d366, #128c7e); color: white;
+  box-shadow: 0 4px 20px rgba(37,211,102,0.35);
+}
+.vp-btn-wa:hover {
+  transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37,211,102,0.5);
+}
+.vp-btn-dl {
+  background: linear-gradient(135deg, #c8962e, #8b5a0a); color: white;
+  box-shadow: 0 4px 15px rgba(200,150,46,0.35);
+}
+.vp-btn-dl:hover {
+  transform: translateY(-2px); box-shadow: 0 8px 25px rgba(200,150,46,0.5);
+}
+.vp-btn-edit {
+  background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.vp-btn-edit:hover { background: rgba(255,255,255,0.12); color: white; }
+
+@keyframes spinLoader {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@media(max-width: 768px) {
+  .vp-card { grid-template-columns: 1fr; }
+  .vp-player-col { max-height: 480px; }
+  .vp-info-col { padding: 1.8rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="vp-page">
+  <div class="vp-card">
+    <!-- PLAYER / PREVIEW / LIVE RENDERING -->
+    <div class="vp-player-col" id="playerCol">
+      {% if project.is_watermarked and project.user.username != 'skcards123' and not user.is_staff and not user.is_superuser %}
+      <span class="vp-watermark-tag">Draft (Watermarked)</span>
+      {% endif %}
+
+      {% if project.status == 'completed' and project.rendered_video_url %}
+        {% if 'youtube.com' in project.rendered_video_url %}
+        <iframe src="{{ project.rendered_video_url }}?autoplay=1&mute=0" class="vp-video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        {% else %}
+        <video src="{{ project.rendered_video_url }}" class="vp-video" controls autoplay loop playsinline></video>
+        {% endif %}
+      {% else %}
+        <!-- INSTANT PREVIEW (<250ms) WITH LIVE BACKGROUND RENDERING HUD -->
+        <div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;">
+          <!-- Instant Preview Frame Image -->
+          <img id="instantPreviewImg" src="/api/video/project/{{ project.pk }}/preview-frame/?scene=0" class="vp-video" style="object-fit:cover;" alt="Instant Invitation Preview">
+
+          <!-- Instant Preview Tag -->
+          <div style="position:absolute;top:12px;left:12px;z-index:7;background:rgba(200,150,46,0.92);color:#100305;font-weight:700;font-size:0.64rem;padding:0.25rem 0.65rem;border-radius:20px;letter-spacing:0.06em;text-transform:uppercase;box-shadow:0 2px 10px rgba(0,0,0,0.5);">
+            ⚡ Instant Preview
+          </div>
+
+          <!-- Scene Quick Switcher -->
+          <div style="position:absolute;top:12px;right:12px;z-index:7;display:flex;gap:4px;">
+            <button type="button" onclick="switchPreviewScene(0)" class="scene-pill active-pill" id="pillScene0" style="background:rgba(0,0,0,0.7);border:1px solid #f0d080;color:#f0d080;font-size:0.6rem;padding:2px 7px;border-radius:10px;cursor:pointer;">S1</button>
+            <button type="button" onclick="switchPreviewScene(1)" class="scene-pill" id="pillScene1" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);color:#eee;font-size:0.6rem;padding:2px 7px;border-radius:10px;cursor:pointer;">S2</button>
+            <button type="button" onclick="switchPreviewScene(2)" class="scene-pill" id="pillScene2" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);color:#eee;font-size:0.6rem;padding:2px 7px;border-radius:10px;cursor:pointer;">S3</button>
+            <button type="button" onclick="switchPreviewScene(3)" class="scene-pill" id="pillScene3" style="background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.25);color:#eee;font-size:0.6rem;padding:2px 7px;border-radius:10px;cursor:pointer;">S4</button>
+          </div>
+
+          <!-- Bottom Live Rendering HUD -->
+          <div id="renderingHud" style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top, rgba(10,10,18,0.96) 0%, rgba(10,10,18,0.82) 70%, transparent 100%);padding:1.4rem 1.2rem 1rem;z-index:6;text-align:center;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:0.4rem;">
+              <div style="width:14px;height:14px;border:2px solid rgba(240,208,128,0.3);border-top:2px solid #f0d080;border-radius:50%;animation:spinLoader 0.9s linear infinite;"></div>
+              <span id="liveStatusLabel" style="font-size:0.75rem;color:#f0d080;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;">
+                Rendering Full 1080p Video (FFmpeg)...
+              </span>
+            </div>
+            <div style="width:100%;background:rgba(255,255,255,0.12);height:5px;border-radius:3px;overflow:hidden;margin-bottom:0.45rem;">
+              <div id="progressFillBar" style="width:{{ project.render_progress|default:'35' }}%;height:100%;background:linear-gradient(90deg,#f0d080,#f472b6);border-radius:3px;transition:width 0.4s ease;"></div>
+            </div>
+            <span style="font-size:0.68rem;color:rgba(255,255,255,0.65);">
+              Displaying Instant Preview (&lt;250ms) while full HD animation renders.
+            </span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- INFO & DELIVERY ACTIONS -->
+    <div class="vp-info-col">
+      <div>
+        <p class="vp-eyebrow">✦ Personalized Wedding Invitation</p>
+        <h1 class="vp-title">{{ project.title }}</h1>
+        <p class="vp-sub">
+          Template: {{ project.template.title }}<br>
+          Aspect Ratio: 9:16 Vertical HD (WhatsApp, Instagram &amp; Family distribution)
+        </p>
+
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.4rem;">
+            <span style="color:rgba(255,255,255,0.5);">⚡ Instant Preview:</span>
+            <span style="color:#22c55e;font-weight:600;">Ready (&lt; 250ms) ✓</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.4rem;">
+            <span style="color:rgba(255,255,255,0.5);">🎬 Full 1080p Render:</span>
+            <span id="detailStatusText" style="color:{% if project.status == 'completed' %}#22c55e{% else %}#f0d080{% endif %};font-weight:600;">
+              {% if project.status == 'completed' %}Completed ✓{% else %}Processing (FFmpeg){% endif %}
+            </span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+            <span style="color:rgba(255,255,255,0.5);">Video Quality:</span>
+            <span style="color:#f0d080;">1080 × 1920 MP4 Video (9:16)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="vp-actions">
+        <!-- 1-Click WhatsApp Share -->
+        <a href="https://api.whatsapp.com/send?text={{ whatsapp_msg|urlencode }}" target="_blank" class="vp-btn vp-btn-wa" id="btnShareWa">
+          <span>💬</span> Share on WhatsApp
+        </a>
+
+        <!-- Direct Download -->
+        {% if project.status == 'completed' and project.rendered_video_url %}
+        <a href="{{ project.rendered_video_url }}" download="Wedding_Invitation_{{ project.pk }}.mp4" class="vp-btn vp-btn-dl" id="btnDownloadVideo">
+          <span>📥</span> Download Video (MP4)
+        </a>
+        {% else %}
+        <button disabled class="vp-btn vp-btn-dl" id="btnDownloadDisabled" style="opacity:0.6;cursor:not-allowed;">
+          <span>⏳</span> Processing Video Download...
+        </button>
+        {% endif %}
+
+        <!-- Edit in Studio -->
+        <a href="{% url 'video_studio' project.template.video_id %}?project_id={{ project.pk }}" class="vp-btn vp-btn-edit">
+          <span>✏️</span> Return to Studio
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const projectId = {{ project.pk }};
+
+function switchPreviewScene(idx) {
+  const img = document.getElementById('instantPreviewImg');
+  if (img) {
+    img.src = `/api/video/project/${projectId}/preview-frame/?scene=${idx}&t=${Date.now()}`;
+  }
+  for (let i = 0; i < 4; i++) {
+    const pill = document.getElementById(`pillScene${i}`);
+    if (pill) {
+      if (i === idx) {
+        pill.style.borderColor = '#f0d080';
+        pill.style.color = '#f0d080';
+      } else {
+        pill.style.borderColor = 'rgba(255,255,255,0.25)';
+        pill.style.color = '#eee';
+      }
+    }
+  }
+}
+
+(function() {
+  const currentStatus = "{{ project.status }}";
+
+  if (currentStatus !== 'completed' && currentStatus !== 'failed') {
+    let pollAttempts = 0;
+    const maxPollAttempts = 80;
+
+    const interval = setInterval(async () => {
+      pollAttempts++;
+      try {
+        const resp = await fetch(`/api/video/project/${projectId}/status/`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        const statusLabel = document.getElementById('liveStatusLabel');
+        const detailStatusText = document.getElementById('detailStatusText');
+        const progressBar = document.getElementById('progressFillBar');
+
+        const stageName = (data.stage || data.status || 'Processing')
+          .replace(/_/g, ' ')
+          .replace(/\b\w/g, l => l.toUpperCase());
+
+        if (statusLabel) {
+          statusLabel.textContent = `${stageName} (${data.progress || 0}%)`;
+        }
+        if (detailStatusText) {
+          detailStatusText.textContent = `${stageName} (${data.progress || 0}%)`;
+        }
+        if (progressBar && data.progress !== undefined) {
+          progressBar.style.width = `${Math.max(10, data.progress)}%`;
+        }
+
+        if (data.status === 'completed') {
+          clearInterval(interval);
+          // Refresh page seamlessly to load finished video player & direct download button
+          window.location.reload();
+        } else if (data.status === 'failed') {
+          clearInterval(interval);
+          if (statusLabel) {
+            statusLabel.textContent = 'Render Failed: ' + (data.error || 'Please retry');
+            statusLabel.style.color = '#ef4444';
+          }
+          if (detailStatusText) {
+            detailStatusText.textContent = 'Failed';
+            detailStatusText.style.color = '#ef4444';
+          }
+        }
+      } catch (e) {
+        console.warn('Poll error:', e);
+      }
+
+      if (pollAttempts >= maxPollAttempts) {
+        clearInterval(interval);
+      }
+    }, 1500);
+  }
+})();
+</script>
+{% endblock %}

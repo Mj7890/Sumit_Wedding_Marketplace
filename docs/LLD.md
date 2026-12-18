@@ -221,7 +221,7 @@ erDiagram
 | Column | Type | Constraints | Description |
 | :--- | :--- | :--- | :--- |
 | `id` | `BigAutoField` | PK, Auto | Internal primary key. |
-| `video_id` | `CharField(64)` | Unique, Index | External / Invito catalog identifier. |
+| `video_id` | `CharField(64)` | Unique, Index | Unique video template identifier. |
 | `title` | `CharField(255)` | Non-null | Title of 9:16 vertical video invitation. |
 | `category` | `CharField(100)` | Index | Category (e.g. Royal Wedding, Floral, Haldi-Mehendi). |
 | `price` | `DecimalField(8, 2)` | Default=399.00 | Digital invitation license fee in INR. |
@@ -336,6 +336,43 @@ Located in `templates/cards/home.html` (lines 4220–4540):
   - `guest_name` is mandatory (returns HTTP 400 if blank).
   - `party_size` is clamped between 1 and 10.
   - Rejects non-POST methods with HTTP 405 Method Not Allowed.
+
+### 4.2 Instant Quote & Enquiry API (`POST /contact/`)
+* **Endpoint**: `/contact/`
+* **Supported Protocols**:
+  - Asynchronous AJAX: Request header `X-Requested-With: XMLHttpRequest` or POST parameter `ajax: 1`.
+  - Standard HTML Form POST (redirect with Django messages).
+* **Payload Format**:
+  ```json
+  {
+    "name": "Ananya Sharma",
+    "phone": "+91 98765 43210",
+    "email": "ananya@example.com",
+    "wedding_date": "2026-12-18",
+    "invitation_type": "Bespoke Royal Suite (Physical + 9:16 Video)",
+    "quantity": "250-500",
+    "message": "Interested in deep velvet crimson with 24K gold foil stamping and matching WhatsApp video invite."
+  }
+  ```
+* **Success Response (HTTP 200 OK)**:
+  ```json
+  {
+    "success": true,
+    "message": "Thank you Ananya Sharma! Your enquiry for Bespoke Royal Suite (Physical + 9:16 Video) has been received. Our master designers will call or WhatsApp you at +91 98765 43210 within 24 hours."
+  }
+  ```
+* **Failure Response (HTTP 400 Bad Request)**:
+  ```json
+  {
+    "success": false,
+    "error": "Please fill in your name, phone number, and wedding enquiry message."
+  }
+  ```
+* **Backend Processing Rules**:
+  1. Validates that `name`, `phone`, and `message` are non-empty after string trimming.
+  2. Assembles plain-text `enquiry_summary` including estimated quantity, wedding date, and requested invitation suite.
+  3. Dispatches asynchronous email notification to atelier desk (`DEFAULT_FROM_EMAIL`) via `django.core.mail.send_mail`.
+  4. Returns JSON for AJAX clients or redirects to `next_url` / `/contact/` with flash toast for traditional form submissions.
 
 ---
 

@@ -1,9 +1,14 @@
 env/
+.env
 *.sqlite3
 __pycache__/
 *.pyc
+.pytest_cache/
 staticfiles/
 media/card_images/cache/
+media/test_renders/
+scratch/
+resources/archives/
 *.zip
 .DS_Store
 *.log

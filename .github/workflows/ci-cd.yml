@@ -43,7 +43,7 @@ jobs:
       - name: 🔍 Lint Code with Flake8 (Syntax & Imports)
         run: |
           # Stop the build if there are Python syntax errors or undefined names
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=env,venv,.venv,migrations
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=env,venv,.venv,migrations,backups
 
       - name: ⚙️ Django System Integrity Check
         run: |
@@ -78,26 +78,32 @@ jobs:
 
       # Deployment Option A: PythonAnywhere API Reload
       - name: 🌐 Deploy to PythonAnywhere (if configured)
-        if: env.PYTHONANYWHERE_TOKEN != ''
         env:
-          PYTHONANYWHERE_TOKEN: 001463c801150fa6c549d93ee5ac2d72e0b5a86b
-          PYTHONANYWHERE_USER: jain13355
-          PYTHONANYWHERE_DOMAIN: https://jain13355.pythonanywhere.com/
+          PYTHONANYWHERE_TOKEN: ${{ secrets.PYTHONANYWHERE_TOKEN }}
+          PYTHONANYWHERE_USER: ${{ secrets.PYTHONANYWHERE_USER }}
+          PYTHONANYWHERE_DOMAIN: ${{ secrets.PYTHONANYWHERE_DOMAIN }}
         run: |
+          if [ -z "$PYTHONANYWHERE_TOKEN" ] || [ -z "$PYTHONANYWHERE_USER" ] || [ -z "$PYTHONANYWHERE_DOMAIN" ]; then
+            echo "PythonAnywhere secrets not configured — skipping PythonAnywhere reload."
+            exit 0
+          fi
           echo "Deploying to PythonAnywhere web app: $PYTHONANYWHERE_DOMAIN"
-          curl -X POST \
+          curl -f -sS -X POST \
             -H "Authorization: Token $PYTHONANYWHERE_TOKEN" \
             "https://www.pythonanywhere.com/api/v0/user/$PYTHONANYWHERE_USER/webapps/$PYTHONANYWHERE_DOMAIN/reload/"
           echo "✅ PythonAnywhere web app successfully reloaded!"
 
       # Deployment Option B: Generic SSH Deploy (VPS / DigitalOcean / AWS EC2)
       - name: 🖥️ Deploy via SSH (if SSH keys configured)
-        if: env.SERVER_SSH_KEY != ''
         env:
           SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
         run: |
+          if [ -z "$SERVER_SSH_KEY" ] || [ -z "$SERVER_HOST" ] || [ -z "$SERVER_USER" ]; then
+            echo "SSH secrets not configured — skipping SSH deploy."
+            exit 0
+          fi
           echo "Deploying to server via SSH..."
           mkdir -p ~/.ssh
           echo "$SERVER_SSH_KEY" > ~/.ssh/id_rsa

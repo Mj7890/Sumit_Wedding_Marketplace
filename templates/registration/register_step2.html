@@ -3,22 +3,22 @@
 {% block extra_css %}
 <style>
 .auth-page{min-height:85vh;display:flex;align-items:center;justify-content:center;padding:4rem 1rem;
-  background:radial-gradient(ellipse 70% 60% at 50% 40%,#f0e4d4,var(--cream));}
-.auth-card{background:white;padding:3rem;border-radius:4px;box-shadow:0 20px 60px var(--shadow);width:100%;max-width:440px;}
+  background:radial-gradient(ellipse 70% 60% at 50% 40%,var(--bg-secondary),var(--cream));}
+.auth-card{background:var(--bg-card);border:1px solid var(--border-card);color:var(--text-main);padding:3rem;border-radius:4px;box-shadow:0 20px 60px var(--shadow);width:100%;max-width:440px;}
 .auth-step-bar{display:flex;gap:0;margin-bottom:2rem;border-radius:20px;overflow:hidden;background:var(--ivory);}
-.auth-step{flex:1;padding:0.5rem;text-align:center;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.4;}
-.auth-step.done{background:var(--gold);color:white;opacity:1;}
-.auth-step.active{background:var(--deep);color:white;opacity:1;}
+.auth-step{flex:1;padding:0.5rem;text-align:center;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);opacity:0.7;}
+.auth-step.done{background:var(--gold);color:#1a0a00;opacity:1;}
+.auth-step.active{background:#2e0516;color:white;opacity:1;}
 .auth-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;margin-bottom:0.3rem;color:var(--deep);}
 .auth-sub{font-size:0.83rem;opacity:0.6;margin-bottom:2rem;line-height:1.6;}
 .email-tag{background:var(--ivory);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.82rem;color:var(--gold);font-weight:500;}
 
 /* OTP input boxes */
 .otp-row{display:flex;gap:0.6rem;justify-content:center;margin:1.5rem 0;}
-.otp-box{width:52px;height:60px;border:2px solid rgba(59,42,42,0.15);border-radius:3px;text-align:center;
+.otp-box{width:52px;height:60px;border:2px solid var(--input-border);border-radius:3px;text-align:center;
   font-size:1.6rem;font-weight:600;color:var(--deep);font-family:'Cormorant Garamond',serif;outline:none;
-  transition:border-color 0.2s;background:var(--cream);}
-.otp-box:focus{border-color:var(--gold);background:white;}
+  transition:border-color 0.2s;background:var(--input-bg);}
+.otp-box:focus{border-color:var(--gold);background:var(--bg-surface);}
 .otp-box.filled{border-color:var(--gold);}
 
 .timer-row{text-align:center;font-size:0.78rem;opacity:0.55;margin-bottom:1rem;}

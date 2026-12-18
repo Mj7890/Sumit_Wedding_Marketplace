@@ -21,9 +21,9 @@ The **Arts By Graphic** platform delivers a unified hybrid commerce architecture
 1. **Interactive 3D WebGL Folio Engine**: Real-time bi-fold wedding invitation cards using Three.js with reciprocal royal velvet crimson paper, 24K hot-stamped gold foil embossing, and realistic hinge physics.
 2. **Modern 3D Luxury Invitation Carousel**: Multi-category card showcase with smooth perspective transformations, 180° flip hints, and instant modal previews.
 3. **9:16 Vertical Video Invitation Studio**: Real-time multi-scene timeline customization, music preview, and AI caricature face-swap integration.
-4. **Interactive Bento Grid Itinerary & Live RSVP**: Guest micro-site featuring live ceremony countdowns, venue links on Google Maps, and instant RSVP tracking.
-5. **Dhananjay Printer Order System**: Bilingual matrimonial printing workflow capturing Bride/Groom lineage, Gotra, and ritual timelines into print-ready templates.
-6. **Multi-Technique Web Scraper Service**: Continuous catalog enrichment via BeautifulSoup DOM scraping, Wikimedia Commons Action REST API, and search engine integration.
+4. **Dhananjay Printer Order System**: Bilingual matrimonial printing workflow capturing Bride/Groom lineage, Gotra, and ritual timelines into print-ready templates.
+5. **Multi-Technique Web Scraper Service**: Continuous catalog enrichment via BeautifulSoup DOM scraping, Wikimedia Commons Action REST API, and search engine integration.
+6. **Instant Quote & Bespoke Atelier Consultation**: Rapid customer quote generation via asynchronous web forms and WhatsApp direct routing.
 
 ---
 
@@ -36,8 +36,8 @@ flowchart TD
         ThreeJS["Three.js WebGL 3D Folio Engine"]
         M3D_Carousel["Modern 3D Luxury Card Carousel"]
         Video_Studio["9:16 Vertical Video Studio & Canvas"]
-        Bento_RSVP["Bento Grid Itinerary & AJAX RSVP"]
         Printer_UI["Dhananjay Bilingual Matrimonial Form"]
+        Quote_UI["Instant Quote & Consultation Form"]
     end
 
     subgraph AppTier["Application Tier (Django 4.2+ MVC/MVT)"]
@@ -59,7 +59,7 @@ flowchart TD
         Mailbuster["Email Service / Mailbuster API"]
         Wikimedia_API["Wikimedia Commons Action REST API"]
         Google_Maps["Google Maps Navigation Links"]
-        Invito_API["Invito AI Video Catalog API"]
+        Video_Engine["Native Video Rendering Engine (Pillow / FFmpeg)"]
     end
 
     ClientTier -->|HTTPS / DTL / JSON| AppTier
@@ -88,9 +88,8 @@ flowchart TD
 * **Multi-Layer Customization**: Personalized Bride/Groom typography, event timings, and background instrumental tracks.
 * **AI Caricature Injection**: Upload couple portraits, isolate transparent face cutouts, and position them onto caricature body coordinates defined in template JSON graphs.
 
-### Module 4: Interactive Bento Grid Itinerary & Live RSVP
-* **Micro-Site Experience (`/itinerary/`)**: Modern modular Bento layout displaying live countdown timers, event attire chips, and venue navigation via Google Maps.
-* **Real-Time RSVP API (`/api/rsvp/submit/`)**: Accepts JSON and form-encoded submissions, validates party sizes (1–10), and logs guest attendance.
+### Module 4: Guest RSVP API Service
+* **Real-Time RSVP API (`/api/rsvp/`)**: Accepts JSON and form-encoded submissions, validates party sizes (1–10), and logs guest attendance into `GuestRSVP`.
 
 ### Module 5: Traditional Dhananjay Printer Form
 * **Bilingual Matrimonial Form**: Captures Bride & Groom lineage, Nanihal, Gotra, Lagna, Bhat, Barat, Pheras, and Preetibhoj.
@@ -100,6 +99,11 @@ flowchart TD
 * **BeautifulSoup DOM Parsing**: Scrapes public stationery galleries, extracts `<img>` attributes, sanitizes titles, and downloads artwork.
 * **Wikimedia Commons REST API**: Executes generator searches for high-res Indian wedding invitation imagery with metadata extraction.
 * **Automated Django Sync**: Automatically converts images to RGB JPEG via PIL and updates `WeddingCard` records with realistic pricing and categories.
+
+### Module 7: Instant Quote & Bespoke Atelier Consultation Engine
+* **Multi-Channel Engagement**: Captures leads via floating navigation WhatsApp pills, Section J Instant Quote forms (`#instantQuoteForm`), and standalone `/contact/` portal.
+* **Asynchronous Dual-Mode Submission**: Supports AJAX JSON endpoints (`/contact/`) with client-side feedback and native HTTP POST fallback.
+* **Automated Atelier Dispatch**: Assembles formatted lead summaries (name, phone, email, wedding date, invitation type, estimated quantity, special requirements) and transmits to studio operations.
 
 ---
 
@@ -157,6 +161,32 @@ sequenceDiagram
     Bento-->>Guest: Display Confirmation Card & Add to Calendar Prompt
 ```
 
+### 4.3 Instant Quote & Consultation Lead Workflow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Shopper as Couple / Family Shopper
+    participant UI as Browser (Landing / Nav)
+    participant WA as WhatsApp API / Web
+    participant Server as Django /contact/ View
+    participant Email as Studio Mail Relay
+
+    alt WhatsApp Direct Consultation
+        Shopper->>UI: Click "💬 Get a Quote (WhatsApp)" Pill
+        UI->>WA: Open https://wa.me/919312666004?text=...
+        WA-->>Shopper: Pre-populated Consultation Chat Initiated
+    else Asynchronous Web Quote Request
+        Shopper->>UI: Fill Instant Quote Form (Name, Phone, Qty, Type, Message)
+        Shopper->>UI: Click "Submit Quote Request"
+        UI->>Server: POST /contact/ (AJAX FormData + CSRF)
+        Server->>Server: Validate Name, Phone, and Message
+        Server->>Email: Dispatch Structured Lead Summary
+        Server-->>UI: 200 OK (JSON: success=true, message="Thank you...")
+        UI-->>Shopper: Render Green Success Toast (Guaranteed 24h SLA)
+    end
+```
+
 ---
 
 ## 5. Technology Stack Summary
@@ -182,7 +212,7 @@ sequenceDiagram
 | `/card/<slug>/customize/` | `cards.views.customize_card` | `cards/customize_card.html` | WYSIWYG stationery customizer, live text/font/motif editor. |
 | `/videos/` | `cards.views.video_catalog` | `cards/video_catalog.html` | 9:16 vertical video invitation catalog & category filters. |
 | `/videos/studio/<video_id>/` | `cards.views.video_studio` | `cards/video_studio.html` | Multi-scene video editor, music selection, face-swap upload. |
-| `/itinerary/` | `cards.views.bento_itinerary` | `cards/bento_itinerary.html` | Interactive Bento Grid wedding schedule & countdown. |
-| `/api/rsvp/submit/` | `cards.views.api_submit_rsvp` | N/A (JSON API) | Real-time guest RSVP submission endpoint. |
+| `/api/rsvp/` | `cards.views.api_submit_rsvp` | N/A (JSON API) | Real-time guest RSVP submission endpoint. |
 | `/printer-card/` | `cards.views.printer_card_form` | `cards/printer_card_form.html` | Dhananjay traditional bilingual Hindi matrimonial print form. |
 | `/printer-card/success/<pk>/` | `cards.views.printer_card_success` | `cards/printer_card_success.html` | Print-ready receipt and formatted proof view. |
+| `/contact/` | `cards.views.contact` | `cards/contact.html` | Standalone contact page & AJAX Instant Quote backend endpoint. |

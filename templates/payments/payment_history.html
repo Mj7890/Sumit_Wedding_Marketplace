@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}My Payments — Arts By Graphic{% endblock %}
+
+{% block extra_css %}
+<style>
+.pay-wrap { max-width: 900px; margin: 0 auto; padding: 4.5rem 2rem; }
+.pay-wrap h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 400; margin-bottom: 1.5rem; }
+.pay-list { display: grid; gap: 1rem; }
+.pay-card {
+  background: var(--bg-card, #fff); border: 1px solid var(--border-subtle, rgba(212,175,55,0.25));
+  border-radius: 10px; padding: 1.25rem 1.5rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.pay-meta { font-size: 0.85rem; color: var(--text-muted, #666); margin-top: 0.25rem; }
+.pay-badge {
+  display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  background: rgba(16, 185, 129, 0.14); color: #059669;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pay-wrap">
+  <p class="eyebrow">✦ Payment Ledger</p>
+  <h1>My Payment Transactions</h1>
+  {% if transactions %}
+  <div class="pay-list">
+    {% for tx in transactions %}
+    <div class="pay-card">
+      <div>
+        <strong>#{{ tx.pk }} — {{ tx.get_purpose_display }}</strong>
+        <div class="pay-meta">
+          Gateway: {{ tx.get_gateway_display }} · Ref: {{ tx.gateway_order_id|default:"N/A" }} · {{ tx.created_at|date:"M d, Y H:i" }}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.15rem;font-weight:600;">₹{{ tx.amount }}</div>
+        <span class="pay-badge">{{ tx.get_status_display }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="opacity:0.7;">You have no payment transactions recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

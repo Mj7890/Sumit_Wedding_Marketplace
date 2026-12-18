@@ -15,8 +15,8 @@
 .cat-pill {
   display:inline-flex; align-items:center; gap:0.4rem;
   padding:0.5rem 1.1rem; border-radius:30px;
-  border:1.5px solid rgba(185,28,28,0.15);
-  background:white; cursor:pointer; text-decoration:none; color:var(--text);
+  border:1.5px solid var(--border-subtle);
+  background:var(--bg-card); cursor:pointer; text-decoration:none; color:var(--text-main);
   font-size:0.75rem; font-weight:500; letter-spacing:0.04em;
   transition:all 0.25s; box-shadow:0 1px 6px var(--shadow);
   touch-action: manipulation;
@@ -25,19 +25,234 @@
 .cat-pill.active { background:linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color:white; border-color:#ffd97d; box-shadow:0 4px 14px rgba(185,28,28,0.35); font-weight:700; }
 .cat-pill-icon   { font-size:1rem; }
 
-/* Sort/search bar */
-.search-row{display:flex;gap:0.8rem;max-width:560px;margin:0 auto 2rem;flex-wrap:wrap;}
-.search-input{flex:1;min-width:200px;padding:0.75rem 1rem;border:1px solid rgba(185,28,28,0.2);
-  border-radius:4px;background:white;font-family:'Jost',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
-.search-input:focus{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(185,28,28,0.1);}
-.sort-select{padding:0.75rem 1rem;border:1px solid rgba(185,28,28,0.2);border-radius:4px;
-  font-family:'Jost',sans-serif;font-size:0.85rem;background:white;cursor:pointer;outline:none;}
+/* Full Sort & Filter Controls */
+.mp-controls-panel {
+  max-width: 1080px;
+  margin: 0 auto 1.65rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--aura-shadow);
+}
+.search-row {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-input {
+  flex: 1 1 240px;
+  min-width: 200px;
+  padding: 0.72rem 1rem;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input:focus {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+}
+.sort-select {
+  padding: 0.72rem 0.95rem;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.85rem;
+  background: var(--input-bg);
+  color: var(--text-main);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.sort-select:focus { border-color: var(--gold); }
+.filter-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.72rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-toggle-btn:hover,
+.filter-toggle-btn.has-filters {
+  border-color: var(--gold);
+  color: var(--text-heading);
+}
+.filter-badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--crimson);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Quick Sort Bar */
+.quick-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+.quick-sort-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+.quick-sort-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.38rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.quick-sort-pill:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.quick-sort-pill.active {
+  background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+  color: #fff;
+  border-color: #ffd97d;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.26);
+}
+
+/* Expandable Advanced Filters Drawer */
+.advanced-filters-drawer {
+  display: none;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.85rem;
+  align-items: end;
+}
+.advanced-filters-drawer.open {
+  display: grid;
+}
+.adv-field label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+.adv-field .sort-select,
+.adv-field .search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+}
+.featured-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 41px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.featured-check-pill input {
+  accent-color: var(--crimson);
+  width: 16px;
+  height: 16px;
+}
+
+/* Active Filters Chips */
+.active-filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 auto 1.2rem;
+  max-width: 1080px;
+}
+.active-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: var(--text-main);
+  font-size: 0.76rem;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.active-filter-chip:hover {
+  background: rgba(212, 175, 55, 0.25);
+}
+.active-filter-reset {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--crimson);
+  text-decoration: underline;
+  margin-left: 0.35rem;
+}
 
 /* Empty state */
 .empty-state{text-align:center;padding:5rem 2rem;opacity:0.5;grid-column:1/-1;}
 .empty-state p{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-style:italic;margin-bottom:1rem;color:var(--crimson);}
 
-.results-count{font-size:0.78rem;opacity:0.7;text-align:center;margin-bottom:1.5rem;color:var(--text-muted);}
+.results-count{font-size:0.82rem;opacity:0.78;text-align:center;margin-bottom:1.25rem;color:var(--text-muted);}
+.card-featured-tag {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
 
 /* 3D Flip Card System for Marketplace */
 .cards-grid {
@@ -63,6 +278,12 @@
 .flip-hint-btn:hover { background: #bef264; color: #142a04; border-color: #365314; }
 
 @media (max-width: 768px) {
+  .marketplace-hero {
+    padding: 3rem 1.1rem 2rem;
+  }
+  .section {
+    padding: 2.5rem 1rem;
+  }
   .cat-filter-bar {
     display: flex;
     flex-wrap: nowrap;
@@ -91,10 +312,21 @@
     flex-direction: column;
     width: 100%;
   }
-  .search-input, .sort-select, .search-row .btn {
+  .search-input, .sort-select, .search-row .btn, .filter-toggle-btn {
     width: 100%;
     min-height: 44px;
     font-size: 16px !important;
+  }
+  .quick-sort-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.35rem;
+  }
+  .quick-sort-bar::-webkit-scrollbar { display: none; }
+  .advanced-filters-drawer.open {
+    grid-template-columns: 1fr;
   }
   .cards-grid {
     grid-template-columns: 1fr;
@@ -118,59 +350,157 @@
 
   <!-- Category filter pills -->
   <div class="cat-filter-bar">
-    <a href="{% url 'marketplace' %}{% if search %}?q={{ search }}{% endif %}"
+    <a href="{{ all_cards_url }}"
        class="cat-pill {% if not selected_category %}active{% endif %}">
       <span class="cat-pill-icon">🃏</span> All Cards
     </a>
-    {% for cat in categories %}
-    <a href="{% url 'marketplace' %}?category={{ cat.slug }}{% if search %}&q={{ search }}{% endif %}"
-       class="cat-pill {% if selected_category == cat.slug %}active{% endif %}">
+    {% for entry in category_links %}
+    <a href="{{ entry.url }}"
+       class="cat-pill {% if entry.active %}active{% endif %}">
       <span class="cat-pill-icon">
-        {% if cat.slug == 'hindu' %}🕉
-        {% elif cat.slug == 'south-indian' %}🌺
-        {% elif cat.slug == 'muslim' %}☪
-        {% elif cat.slug == 'christian' %}✝
-        {% elif cat.slug == 'marathi' %}🌾
-        {% elif cat.slug == 'bengali' %}🎨
-        {% elif cat.slug == 'sikh' %}☬
-        {% elif cat.slug == 'rajasthani' %}🏰
-        {% elif cat.slug == 'generic' %}💌
+        {% if entry.cat.slug == 'hindu' %}🕉
+        {% elif entry.cat.slug == 'south-indian' %}🌺
+        {% elif entry.cat.slug == 'muslim' %}☪
+        {% elif entry.cat.slug == 'christian' %}✝
+        {% elif entry.cat.slug == 'marathi' %}🌾
+        {% elif entry.cat.slug == 'bengali' %}🎨
+        {% elif entry.cat.slug == 'sikh' %}☬
+        {% elif entry.cat.slug == 'rajasthani' %}🏰
+        {% elif entry.cat.slug == 'generic' %}💌
         {% else %}🃏{% endif %}
       </span>
-      {{ cat.name }} Cards
+      {{ entry.cat.name }} Cards
     </a>
     {% endfor %}
   </div>
 
-  <!-- Search + Sort -->
-  <form method="get" class="search-row">
-    <input type="text" name="q" value="{{ search|default:'' }}"
-           placeholder="🔍  Search designs..." class="search-input">
-    {% if selected_category %}
-    <input type="hidden" name="category" value="{{ selected_category }}">
-    {% endif %}
-    <select name="sort" class="sort-select" onchange="this.form.submit()">
-      <option value="newest"     {% if sort == 'newest'     %}selected{% endif %}>Newest First</option>
-      <option value="price_asc"  {% if sort == 'price_asc'  %}selected{% endif %}>Price ↑</option>
-      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price ↓</option>
-    </select>
-    <button type="submit" class="btn btn-dark">Search</button>
-  </form>
+  <!-- Search + Full Sort + Filter System -->
+  <div class="mp-controls-panel" id="marketplaceControlsWrap">
+    <form method="get" id="marketplaceFilterForm">
+      {% if selected_category %}
+      <input type="hidden" name="category" value="{{ selected_category }}">
+      {% endif %}
+
+      <div class="search-row">
+        <input type="text" name="q" value="{{ search|default:'' }}"
+               placeholder="🔍  Search designs, themes, rituals..." class="search-input">
+
+        <select name="sort" id="marketplaceSortSelect" class="sort-select" aria-label="Sort cards" onchange="this.form.submit()">
+          {% for val, label in sort_options %}
+          <option value="{{ val }}" {% if sort == val %}selected{% endif %}>Sort: {{ label }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="button"
+                id="filterDrawerBtn"
+                class="filter-toggle-btn {% if advanced_filter_count %}has-filters{% endif %}"
+                aria-expanded="{% if advanced_filter_count %}true{% else %}false{% endif %}"
+                onclick="toggleMarketplaceFilters()">
+          🎛️ Filters
+          {% if advanced_filter_count %}
+          <span class="filter-badge-count">{{ advanced_filter_count }}</span>
+          {% endif %}
+        </button>
+
+        <button type="submit" class="btn btn-dark">Search</button>
+      </div>
+
+      <!-- Quick Sort Pills -->
+      <div class="quick-sort-bar" id="quickSortBar" role="navigation" aria-label="Quick sort options">
+        <span class="quick-sort-label">Sort by:</span>
+        {% for sp in sort_pills %}
+        <a href="{{ sp.url }}"
+           class="quick-sort-pill {% if sp.active %}active{% endif %}"
+           data-sort="{{ sp.value }}">
+          <span>{{ sp.icon }}</span>
+          <span>{{ sp.label }}</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <!-- Advanced Filters Drawer -->
+      <div class="advanced-filters-drawer {% if advanced_filter_count %}open{% endif %}" id="advancedFiltersDrawer">
+        <div class="adv-field">
+          <label for="paletteFilterSelect">Style / Palette</label>
+          <select name="palette" id="paletteFilterSelect" class="sort-select">
+            <option value="">All Styles</option>
+            {% for p_val, p_label in palettes %}
+            <option value="{{ p_val }}" {% if selected_palette == p_val %}selected{% endif %}>{{ p_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="adv-field">
+          <label for="budgetFilterSelect">Price Budget</label>
+          <select name="budget" id="budgetFilterSelect" class="sort-select" onchange="applyBudgetPreset(this.value)">
+            <option value="">Any Budget</option>
+            <option value="0-10" {% if selected_budget == '0-10' or selected_max_price == '10' and not selected_min_price %}selected{% endif %}>Under ₹10</option>
+            <option value="11-50" {% if selected_budget == '11-50' or selected_min_price == '11' and selected_max_price == '50' %}selected{% endif %}>₹11 – ₹50</option>
+            <option value="51-100" {% if selected_budget == '51-100' or selected_min_price == '51' and selected_max_price == '100' %}selected{% endif %}>₹51 – ₹100</option>
+            <option value="101-" {% if selected_budget == '101-' or selected_min_price == '101' and not selected_max_price %}selected{% endif %}>Over ₹100</option>
+          </select>
+        </div>
+
+        <div class="adv-field">
+          <label for="minPriceInput">Min ₹</label>
+          <input type="number" min="0" step="1" name="min_price" id="minPriceInput"
+                 value="{{ selected_min_price|default:'' }}" placeholder="e.g. 10" class="search-input">
+        </div>
+
+        <div class="adv-field">
+          <label for="maxPriceInput">Max ₹</label>
+          <input type="number" min="0" step="1" name="max_price" id="maxPriceInput"
+                 value="{{ selected_max_price|default:'' }}" placeholder="e.g. 100" class="search-input">
+        </div>
+
+        <div class="adv-field">
+          <label>Spotlight</label>
+          <label class="featured-check-pill" for="featuredOnlyCheckbox">
+            <input type="checkbox" name="featured" value="1" id="featuredOnlyCheckbox" {% if featured_only %}checked{% endif %}>
+            <span>✨ Featured Only</span>
+          </label>
+        </div>
+
+        <div class="adv-field" style="display:flex;gap:0.5rem;">
+          <button type="submit" class="btn btn-dark" style="flex:1;">Apply</button>
+          <a href="{% url 'marketplace' %}" class="btn btn-outline" style="flex:1;text-align:center;">Reset</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {% if active_filters %}
+  <div class="active-filters-bar" id="activeFiltersBar">
+    {% for af in active_filters %}
+    <a href="{{ af.remove_url }}" class="active-filter-chip" title="Remove filter">
+      <span>{{ af.label }}</span>
+      <span aria-hidden="true">✕</span>
+    </a>
+    {% endfor %}
+    <a href="{% url 'marketplace' %}" class="active-filter-reset">Clear all</a>
+  </div>
+  {% endif %}
 
   <p class="results-count drop-fast">
-    {{ cards|length }} design{{ cards|length|pluralize }} found
+    <strong>{{ cards|length }}</strong> design{{ cards|length|pluralize }} found
     {% if selected_category %}in <strong>{{ selected_category|title }}</strong>{% endif %}
+    {% if selected_min_price or selected_max_price %}
+      within <strong>{% if selected_min_price %}₹{{ selected_min_price }}{% else %}₹0{% endif %} – {% if selected_max_price %}₹{{ selected_max_price }}{% else %}More{% endif %}</strong>
+    {% endif %}
     {% if search %}for <strong>"{{ search }}"</strong>{% endif %}
   </p>
 
   <!-- Cards grid with 3D Flip Invitation Cards -->
   <div class="cards-grid">
     {% for card in cards %}
-    <div class="card-3d-wrap">
+    <div class="card-3d-wrap" data-detail-url="{% url 'card_detail' card.slug %}">
       <div class="card-3d-inner">
         <!-- Front side of 3D card -->
         <div class="card-3d-front product-card" style="box-shadow:none;border-radius:6px;display:flex;flex-direction:column;">
-          <button type="button" class="flip-hint-btn" onclick="event.preventDefault();this.closest('.card-3d-wrap').classList.toggle('flipped');">Flip Leaf ↺</button>
+          <button type="button" class="flip-hint-btn" onclick="event.preventDefault();event.stopPropagation();this.closest('.card-3d-wrap').classList.toggle('flipped');">Flip Leaf ↺</button>
+          {% if card.is_featured %}
+          <span class="card-featured-tag">★ Featured</span>
+          {% endif %}
           <div class="product-thumb">
             {% if card.image %}
             <img src="{{ card.image.url }}" alt="{{ card.name }}"
@@ -233,12 +563,44 @@
 
 {% block extra_js %}
 <script>
-// Reliable 3D flip card interaction for mobile tap & desktop click
+function toggleMarketplaceFilters() {
+  const drawer = document.getElementById('advancedFiltersDrawer');
+  const btn = document.getElementById('filterDrawerBtn');
+  if (!drawer || !btn) return;
+  const isOpen = drawer.classList.toggle('open');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+function applyBudgetPreset(val) {
+  const minInp = document.getElementById('minPriceInput');
+  const maxInp = document.getElementById('maxPriceInput');
+  if (!minInp || !maxInp) return;
+  if (val === '0-10') {
+    minInp.value = '';
+    maxInp.value = '10';
+  } else if (val === '11-50') {
+    minInp.value = '11';
+    maxInp.value = '50';
+  } else if (val === '51-100') {
+    minInp.value = '51';
+    maxInp.value = '100';
+  } else if (val === '101-') {
+    minInp.value = '101';
+    maxInp.value = '';
+  } else {
+    minInp.value = '';
+    maxInp.value = '';
+  }
+}
+
+// Clicking anywhere on a card navigates to its Product Detail page (Flip Leaf button flips without navigating)
 document.querySelectorAll('.card-3d-wrap').forEach(wrap => {
   wrap.addEventListener('click', (e) => {
-    // If the tap/click is on an action button or link inside the card, allow normal execution
-    if (e.target.closest('a') || e.target.closest('button')) return;
-    wrap.classList.toggle('flipped');
+    if (e.target.closest('button') || e.target.closest('a')) return;
+    const detailUrl = wrap.dataset.detailUrl;
+    if (detailUrl) {
+      window.location.href = detailUrl;
+    }
   });
 });
 </script>

@@ -1,5 +1,5 @@
 # Digital Video Invitation System Architecture & Implementation Blueprint
-**Module Name:** Animated 9:16 Video Invitation Engine (Invito AI Architecture)  
+**Module Name:** Animated 9:16 Video Invitation Engine (Native Architecture)  
 **Parent System:** Arts By Graphic (Vows & Blooms)  
 **Document Type:** High-Level Design (HLD) & Low-Level Design (LLD)  
 **Location:** `docs/VIDEO_INVITATION_SYSTEM_ARCHITECTURE.md`  
@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-This document specifies the architectural blueprint to integrate an **interactive, animated 9:16 vertical MP4 video invitation system** (reverse-engineered from Invito AI) into the existing Django wedding card marketplace.
+This document specifies the architectural blueprint for the **interactive, animated 9:16 vertical MP4 video invitation system** built natively into the existing Django wedding card marketplace.
 
 ### Core Architectural Principle
 Video rendering is **never performed in the client's browser**. Instead:

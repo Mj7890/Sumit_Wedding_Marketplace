@@ -17,7 +17,7 @@ class Migration(migrations.Migration):
             name='VideoTemplate',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('video_id', models.IntegerField(unique=True, verbose_name='Invito Video ID')),
+                ('video_id', models.IntegerField(unique=True, verbose_name='Video Template ID')),
                 ('title', models.CharField(max_length=250)),
                 ('category', models.CharField(max_length=100)),
                 ('description', models.TextField(blank=True)),

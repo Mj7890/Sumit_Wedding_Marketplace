@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 980" width="100%" height="100%" style="background:#0d0d16; font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd97d"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#996515"/>
+    </linearGradient>
+    <linearGradient id="boxDevGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="boxCiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141a29"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="boxCdGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="boxFailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#450a0a"/>
+      <stop offset="100%" stop-color="#1c0505"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffd97d"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <!-- Title & Banner -->
+  <rect x="30" y="25" width="1040" height="75" rx="12" fill="#141422" stroke="#d4af37" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="550" y="58" text-anchor="middle" fill="url(#headerGrad)" font-size="22" font-weight="700" letter-spacing="1.5">ARTS BY GRAPHIC — AUTOMATED CI/CD PIPELINE</text>
+  <text x="550" y="82" text-anchor="middle" fill="#a1a1aa" font-size="13">Continuous Integration, 94 Automated Tests &amp; Zero-Downtime Deployment Flow</text>
+
+  <!-- 1. DEVELOPER STAGE -->
+  <g transform="translate(180, 125)">
+    <rect width="740" height="95" rx="10" fill="url(#boxDevGrad)" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="20" y="15" width="36" height="36" rx="18" fill="#4f46e5" opacity="0.3"/>
+    <text x="38" y="39" text-anchor="middle" fill="#c7d2fe" font-size="18">💻</text>
+    <text x="70" y="38" fill="#ffffff" font-size="16" font-weight="700">1. Local Developer Workstation</text>
+    <text x="70" y="60" fill="#94a3b8" font-size="12">Developer updates video studio, templates, or views • Runs local test verification: <tspan fill="#ffd97d">python manage.py test</tspan></text>
+    <rect x="70" y="68" width="580" height="2" fill="#334155"/>
+    <text x="70" y="85" fill="#38bdf8" font-size="11" font-weight="600">Action: Developer commits and pushes branch to GitHub (git push origin main / feature-branch)</text>
+  </g>
+
+  <!-- Connector Line 1 -->
+  <line x1="550" y1="220" x2="550" y2="255" stroke="#ffd97d" stroke-width="2.5" marker-end="url(#arrowGold)"/>
+
+  <!-- 2. CI (GITHUB ACTIONS) CONTAINER -->
+  <g transform="translate(60, 260)">
+    <rect width="980" height="360" rx="12" fill="url(#boxCiGrad)" stroke="#38bdf8" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="25" y="15" width="930" height="35" rx="6" fill="#1e293b"/>
+    <text x="490" y="38" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="700" letter-spacing="1">2. CONTINUOUS INTEGRATION (CI) — GITHUB ACTIONS RUNNER (UBUNTU CLOUD SANDBOX)</text>
+
+    <!-- 6 Sub-steps Grid (2 rows of 3) -->
+    <!-- Step 2.1 -->
+    <g transform="translate(25, 65)">
+      <rect width="295" height="125" rx="8" fill="#111827" stroke="#334155" stroke-width="1"/>
+      <text x="15" y="28" fill="#ffd97d" font-size="13" font-weight="700">2.1 Setup Python &amp; Cache</text>
+      <text x="15" y="52" fill="#94a3b8" font-size="11">Boots Python 3.11 environment</text>
+      <text x="15" y="70" fill="#94a3b8" font-size="11">Caches pip packages for fast builds</text>
+      <rect x="15" y="85" width="265" height="24" rx="4" fill="#1e293b"/>
+      <text x="25" y="101" fill="#34d399" font-family="monospace" font-size="10">pip install -r requirements.txt</text>
+    </g>
+
+    <!-- Step 2.2 -->
+    <g transform="translate(342, 65)">
+      <rect width="295" height="125" rx="8" fill="#111827" stroke="#334155" stroke-width="1"/>
+      <text x="15" y="28" fill="#ffd97d" font-size="13" font-weight="700">2.2 Syntax Linting (Flake8)</text>
+      <text x="15" y="52" fill="#94a3b8" font-size="11">Static syntax inspection</text>
+      <text x="15" y="70" fill="#94a3b8" font-size="11">Catches undefined vars &amp; typos</text>
+      <rect x="15" y="85" width="265" height="24" rx="4" fill="#1e293b"/>
+      <text x="25" y="101" fill="#34d399" font-family="monospace" font-size="10">flake8 . --select=E9,F63,F7,F82</text>
+    </g>
+
+    <!-- Step 2.3 -->
+    <g transform="translate(660, 65)">
+      <rect width="295" height="125" rx="8" fill="#111827" stroke="#334155" stroke-width="1"/>
+      <text x="15" y="28" fill="#ffd97d" font-size="13" font-weight="700">2.3 Django System Check</text>
+      <text x="15" y="52" fill="#94a3b8" font-size="11">Validates settings.py &amp; models</text>
+      <text x="15" y="70" fill="#94a3b8" font-size="11">Verifies URL patterns &amp; apps</text>
+      <rect x="15" y="85" width="265" height="24" rx="4" fill="#1e293b"/>
+      <text x="25" y="101" fill="#34d399" font-family="monospace" font-size="10">python manage.py check</text>
+    </g>
+
+    <!-- Step 2.4 -->
+    <g transform="translate(25, 210)">
+      <rect width="295" height="125" rx="8" fill="#111827" stroke="#334155" stroke-width="1"/>
+      <text x="15" y="28" fill="#ffd97d" font-size="13" font-weight="700">2.4 Migration Consistency</text>
+      <text x="15" y="52" fill="#94a3b8" font-size="11">Fails if models were modified</text>
+      <text x="15" y="70" fill="#94a3b8" font-size="11">without making migrations</text>
+      <rect x="15" y="85" width="265" height="24" rx="4" fill="#1e293b"/>
+      <text x="25" y="101" fill="#34d399" font-family="monospace" font-size="10">makemigrations --check --dry-run</text>
+    </g>
+
+    <!-- Step 2.5 -->
+    <g transform="translate(342, 210)">
+      <rect width="295" height="125" rx="8" fill="#111827" stroke="#334155" stroke-width="1"/>
+      <text x="15" y="28" fill="#ffd97d" font-size="13" font-weight="700">2.5 Static Assets Check</text>
+      <text x="15" y="52" fill="#94a3b8" font-size="11">Validates WhiteNoise MD5 hashing</text>
+      <text x="15" y="70" fill="#94a3b8" font-size="11">Ensures CSS/JS/Fonts compile</text>
+      <rect x="15" y="85" width="265" height="24" rx="4" fill="#1e293b"/>
+      <text x="25" y="101" fill="#34d399" font-family="monospace" font-size="10">collectstatic --noinput</text>
+    </g>
+
+    <!-- Step 2.6 -->
+    <g transform="translate(660, 210)">
+      <rect width="295" height="125" rx="8" fill="#111827" stroke="#34d399" stroke-width="1.5"/>
+      <text x="15" y="28" fill="#34d399" font-size="13" font-weight="700">2.6 Run 94 Unit Tests</text>
+      <text x="15" y="52" fill="#94a3b8" font-size="11">Video engine, face slots, motion,</text>
+      <text x="15" y="70" fill="#94a3b8" font-size="11">particles, skcards123 permissions</text>
+      <rect x="15" y="85" width="265" height="24" rx="4" fill="#064e3b"/>
+      <text x="25" y="101" fill="#a7f3d0" font-family="monospace" font-size="10">python manage.py test cards</text>
+    </g>
+  </g>
+
+  <!-- Connector Line 2 -->
+  <line x1="550" y1="620" x2="550" y2="655" stroke="#ffd97d" stroke-width="2.5" marker-end="url(#arrowGold)"/>
+
+  <!-- 3. QUALITY GATE DECISION DIAMOND -->
+  <g transform="translate(390, 660)">
+    <rect width="320" height="70" rx="8" fill="#1e293b" stroke="#d4af37" stroke-width="2" filter="url(#shadow)"/>
+    <text x="160" y="32" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">QUALITY GATE DECISION</text>
+    <text x="160" y="54" text-anchor="middle" fill="#cbd5e1" font-size="12">Did all 94 Automated Tests Pass?</text>
+  </g>
+
+  <!-- Branch: Tests FAILED -->
+  <path d="M 390 695 L 180 695 L 180 755" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrowRed)"/>
+  <g transform="translate(60, 760)">
+    <rect width="240" height="90" rx="8" fill="url(#boxFailGrad)" stroke="#ef4444" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="120" y="32" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">❌ BUILD BLOCKED</text>
+    <text x="120" y="55" text-anchor="middle" fill="#fecaca" font-size="11">Deployment aborted.</text>
+    <text x="120" y="72" text-anchor="middle" fill="#fecaca" font-size="11">Live production stays 100% safe.</text>
+  </g>
+
+  <!-- Branch: Tests PASSED -->
+  <path d="M 710 695 L 820 695 L 820 755" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <g transform="translate(700, 760)">
+    <rect width="240" height="90" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="120" y="32" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="700">✅ APPROVED</text>
+    <text x="120" y="55" text-anchor="middle" fill="#d1fae5" font-size="11">All 94 tests passed cleanly.</text>
+    <text x="120" y="72" text-anchor="middle" fill="#d1fae5" font-size="11">Target branch == main verified.</text>
+  </g>
+
+  <!-- Connector Line 3 (From Passed to CD) -->
+  <path d="M 820 850 L 820 875 L 550 875 L 550 890" fill="none" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+  <!-- 4. CONTINUOUS DEPLOYMENT (CD) STAGE -->
+  <g transform="translate(180, 895)">
+    <rect width="740" height="70" rx="10" fill="url(#boxCdGrad)" stroke="#34d399" stroke-width="2" filter="url(#shadow)"/>
+    <text x="40" y="30" fill="#a7f3d0" font-size="18">🚀</text>
+    <text x="75" y="30" fill="#ffffff" font-size="15" font-weight="700">4. Continuous Deployment (CD) — Zero-Downtime Reload</text>
+    <text x="75" y="52" fill="#a7f3d0" font-size="12">Triggers PythonAnywhere WebApp Reload API / VPS Gunicorn restart • Live website updated automatically!</text>
+  </g>
+</svg>
