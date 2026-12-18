@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — Vows & Blooms{% endblock %}
+
+{% block extra_css %}
+<style>
+.cart-wrap{max-width:900px;margin:0 auto;padding:5rem 2rem;}
+.cart-wrap h1{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;margin-bottom:2rem;color:var(--deep);}
+.cart-item{display:grid;grid-template-columns:auto 1fr auto;gap:1.5rem;align-items:center;
+  background:var(--bg-card);border:1px solid var(--border-card);padding:1.5rem;border-radius:3px;box-shadow:0 2px 15px var(--shadow);margin-bottom:1rem;color:var(--text-main);}
+.item-thumb{width:80px;height:110px;border-radius:3px;overflow:hidden;flex-shrink:0;}
+.item-thumb .card-visual{height:100%;border-radius:3px;padding:0.5rem;font-size:1.5rem;}
+.item-info h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;margin-bottom:0.4rem;}
+.item-custom{font-size:0.8rem;opacity:0.6;line-height:1.6;}
+.item-price{font-size:1.2rem;color:var(--gold);font-weight:300;text-align:right;}
+.item-qty{font-size:0.8rem;opacity:0.5;text-align:right;margin-bottom:0.5rem;}
+.remove-btn{font-size:0.74rem;font-weight:600;color:#ef4444;background:rgba(239,68,68,0.09);border:1px solid rgba(239,68,68,0.35);border-radius:999px;cursor:pointer;
+  letter-spacing:0.06em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:0.3rem;margin-top:0.55rem;padding:0.35rem 0.8rem;min-height:34px;position:relative;z-index:2;transition:background 0.2s,transform 0.2s;}
+.remove-btn:hover{background:rgba(239,68,68,0.18);transform:translateY(-1px);}
+.cart-summary{background:var(--ivory);padding:2rem;border-radius:3px;margin-top:2rem;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;font-size:0.9rem;}
+.summary-total{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--deep);}
+.empty-cart{text-align:center;padding:5rem 2rem;}
+.empty-cart p{font-family:'Cormorant Garamond',serif;font-size:2rem;font-style:italic;opacity:0.5;margin-bottom:1.5rem;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-wrap">
+  <p class="eyebrow">✦ Your Cart</p>
+  <h1>Shopping Cart
+    {% if items %}<span style="font-size:1rem;opacity:0.4;font-family:'Jost',sans-serif;font-weight:300;"> ({{ items|length }} item{{ items|length|pluralize }})</span>{% endif %}
+  </h1>
+
+  {% if items %}
+    {% for item in items %}
+    <div class="cart-item">
+      <div class="item-thumb">
+        {% if item.card.image %}
+        <img src="{{ item.card.image.url }}" alt="{{ item.card.name }}" style="width:100%;height:100%;object-fit:cover;display:block;">
+        {% else %}
+        <div class="card-visual palette-{{ item.card.palette }}">
+          <span>{{ item.card.ornament }}</span>
+        </div>
+        {% endif %}
+      </div>
+      <div class="item-info">
+        <h3>{{ item.card.name }}</h3>
+        {% if item.is_design_only %}
+        <div class="item-custom" style="opacity:0.85;">
+          <span style="display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;font-size:0.72rem;font-weight:700;background:rgba(212,175,55,0.16);color:var(--gold);border:1px solid rgba(212,175,55,0.4);">🎨 Design Only (Without Print)</span><br>
+          Single card design purchase — no physical cards required
+        </div>
+        {% elif item.customization %}
+        <div class="item-custom">
+          <strong>{{ item.customization.bride_name }} &amp; {{ item.customization.groom_name }}</strong><br>
+          {{ item.customization.wedding_date }}<br>
+          {% if item.customization.venue %}{{ item.customization.venue }}{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <div style="text-align:right;min-width:160px;">
+        {% if item.is_design_only %}
+        <div style="font-size:0.75rem;color:var(--gold);font-weight:600;margin-bottom:0.35rem;">Design Fee Only</div>
+        <div class="item-price">₹{{ item.subtotal|floatformat:0 }}</div>
+        <div style="font-size:0.7rem;opacity:0.55;margin-top:0.15rem;">1 Design (No card printing)</div>
+        {% else %}
+        <!-- Qty updater (native submit buttons for +/- step, works with or without JS) -->
+        <form method="post" action="{% url 'cart' %}" style="display:flex;align-items:center;gap:0.4rem;justify-content:flex-end;margin-bottom:0.5rem;">
+          {% csrf_token %}
+          <input type="hidden" name="action"  value="update_qty">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <button type="submit" name="qty_step" value="-50" aria-label="Decrease quantity by 50"
+            style="width:32px;height:32px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-main);border-radius:6px;cursor:pointer;font-size:1rem;font-weight:700;line-height:1;">−</button>
+          <input type="number" name="quantity" value="{{ item.quantity }}"
+                 min="100" max="100000" step="1"
+                 style="width:70px;height:32px;text-align:center;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text-main);border-radius:6px;
+                        padding:0.25rem 0.3rem;font-family:'Jost',sans-serif;font-size:0.85rem;"
+                 onchange="this.form.submit()">
+          <button type="submit" name="qty_step" value="50" aria-label="Increase quantity by 50"
+            style="width:32px;height:32px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-main);border-radius:6px;cursor:pointer;font-size:1rem;font-weight:700;line-height:1;">+</button>
+        </form>
+        <div style="font-size:0.65rem;color:var(--gold);opacity:0.7;margin-bottom:0.4rem;">Min. 100 cards</div>
+        <div class="item-price">₹{{ item.subtotal|floatformat:0 }}</div>
+        <div style="font-size:0.7rem;opacity:0.45;margin-top:0.15rem;">₹{{ item.card.price }} × {{ item.quantity }}</div>
+        {% endif %}
+        <form method="post" action="{% url 'remove_from_cart' item.id %}" style="display:flex;justify-content:flex-end;">
+          {% csrf_token %}
+          <button type="submit" class="remove-btn" aria-label="Remove {{ item.card.name }}">🗑 Remove</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span>₹{{ total }}</span></div>
+      <div class="summary-row"><span>Digital Delivery</span><span style="color:var(--sage)">Free</span></div>
+      <hr style="border:none;border-top:1px solid rgba(59,42,42,0.1);margin:1rem 0;">
+      <div class="summary-row">
+        <span style="font-weight:500;">Total</span>
+        <span class="summary-total">₹{{ total }}</span>
+      </div>
+      <a href="{% url 'checkout' %}" class="btn btn-dark" style="display:block;text-align:center;margin-top:1.5rem;width:100%;">Proceed to Checkout</a>
+      <a href="{% url 'marketplace' %}" class="btn btn-outline" style="display:block;text-align:center;margin-top:0.8rem;width:100%;">Continue Shopping</a>
+      <form method="post" action="{% url 'cart' %}" style="margin-top:0.8rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="clear_cart">
+        <button type="submit" class="remove-btn" style="width:100%;justify-content:center;padding:0.55rem 1rem;" id="clearCartBtn">🗑 Clear Cart</button>
+      </form>
+    </div>
+
+  {% else %}
+    <div class="empty-cart">
+      <p>Your cart is empty</p>
+      <a href="{% url 'marketplace' %}" class="btn btn-dark">Browse Collection</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function stepQty(btn, delta) {
+  const inp = btn.parentElement.querySelector('input[name="quantity"]');
+  let v = parseInt(inp.value, 10) || 100;
+  v = Math.max(100, v + delta);
+  inp.value = v;
+  inp.form.submit();
+}
+</script>
+{% endblock %}

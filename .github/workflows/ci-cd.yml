@@ -1,0 +1,120 @@
+name: Arts By Graphic — CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ══════════════════════════════════════════════════════════════
+  # 1. CONTINUOUS INTEGRATION (CI): Test, Validate & Verify
+  # ══════════════════════════════════════════════════════════════
+  continuous-integration:
+    name: 🧪 Automated Test & Quality Check
+    runs-on: ubuntu-latest
+
+    env:
+      DJANGO_SETTINGS_MODULE: wedding_marketplace.settings
+      SECRET_KEY: test-secret-key-for-ci-pipeline-abcdef123456
+      DEBUG: '1'
+
+    steps:
+      - name: 📥 Check out repository code
+        uses: actions/checkout@v4
+
+      - name: 🐍 Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: 📦 Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8
+
+      - name: 🔍 Lint Code with Flake8 (Syntax & Imports)
+        run: |
+          # Stop the build if there are Python syntax errors or undefined names
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=env,venv,.venv,migrations,backups
+
+      - name: ⚙️ Django System Integrity Check
+        run: |
+          python manage.py check
+
+      - name: 🗄️ Verify Database Migrations Consistency
+        run: |
+          # Fails if any model changes were committed without creating migrations
+          python manage.py makemigrations --check --dry-run
+
+      - name: 🎨 Verify Static Files Collection (WhiteNoise)
+        run: |
+          python manage.py collectstatic --noinput
+
+      - name: 🧪 Run Automated Modular Unit Test Suite
+        run: |
+          # Runs all tests across core, accounts, cards, orders, payments, and digital_videos
+          python manage.py test --verbosity=2
+
+  # ══════════════════════════════════════════════════════════════
+  # 2. CONTINUOUS DEPLOYMENT (CD): Zero-Downtime Deploy to Production
+  # ══════════════════════════════════════════════════════════════
+  continuous-deployment:
+    name: 🚀 Production Deployment
+    needs: continuous-integration
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Check out repository code
+        uses: actions/checkout@v4
+
+      # Deployment Option A: PythonAnywhere API Reload
+      - name: 🌐 Deploy to PythonAnywhere (if configured)
+        env:
+          PYTHONANYWHERE_TOKEN: ${{ secrets.PYTHONANYWHERE_TOKEN }}
+          PYTHONANYWHERE_USER: ${{ secrets.PYTHONANYWHERE_USER }}
+          PYTHONANYWHERE_DOMAIN: ${{ secrets.PYTHONANYWHERE_DOMAIN }}
+        run: |
+          if [ -z "$PYTHONANYWHERE_TOKEN" ] || [ -z "$PYTHONANYWHERE_USER" ] || [ -z "$PYTHONANYWHERE_DOMAIN" ]; then
+            echo "PythonAnywhere secrets not configured — skipping PythonAnywhere reload."
+            exit 0
+          fi
+          echo "Deploying to PythonAnywhere web app: $PYTHONANYWHERE_DOMAIN"
+          curl -f -sS -X POST \
+            -H "Authorization: Token $PYTHONANYWHERE_TOKEN" \
+            "https://www.pythonanywhere.com/api/v0/user/$PYTHONANYWHERE_USER/webapps/$PYTHONANYWHERE_DOMAIN/reload/"
+          echo "✅ PythonAnywhere web app successfully reloaded!"
+
+      # Deployment Option B: Generic SSH Deploy (VPS / DigitalOcean / AWS EC2)
+      - name: 🖥️ Deploy via SSH (if SSH keys configured)
+        env:
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          if [ -z "$SERVER_SSH_KEY" ] || [ -z "$SERVER_HOST" ] || [ -z "$SERVER_USER" ]; then
+            echo "SSH secrets not configured — skipping SSH deploy."
+            exit 0
+          fi
+          echo "Deploying to server via SSH..."
+          mkdir -p ~/.ssh
+          echo "$SERVER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST << 'EOF'
+            cd /home/$USER/Wedding_Card_Sumit
+            git pull origin main
+            source env/bin/activate || source venv/bin/activate
+            pip install -r requirements.txt
+            python manage.py migrate --noinput
+            python manage.py collectstatic --noinput
+            touch /var/www/*_wsgi.py || sudo systemctl reload gunicorn
+          EOF
+          echo "✅ Production server updated and restarted!"

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 980" width="100%" height="100%" style="background:#0d0d16; font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+  <defs>
+    <linearGradient id="goldHdr" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd97d"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#996515"/>
+    </linearGradient>
+    <linearGradient id="bgInput" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="bgAi" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="bgMotion" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#831843"/>
+      <stop offset="100%" stop-color="#500724"/>
+    </linearGradient>
+    <linearGradient id="bgParticle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <linearGradient id="bgComp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <marker id="arrowGold2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffd97d"/>
+    </marker>
+  </defs>
+
+  <!-- Title & Banner -->
+  <rect x="30" y="25" width="1040" height="75" rx="12" fill="#141422" stroke="#d4af37" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="550" y="58" text-anchor="middle" fill="url(#goldHdr)" font-size="22" font-weight="700" letter-spacing="1.5">ANIMATED VIDEO &amp; FESTIVE PARTICLE ENGINE</text>
+  <text x="550" y="82" text-anchor="middle" fill="#a1a1aa" font-size="13">Multi-Layer Procedural Kinematics, Particle Dynamics &amp; 1080×1920 MP4 Video Architecture</text>
+
+  <!-- 1. USER INPUTS & ASSETS -->
+  <g transform="translate(60, 125)">
+    <rect width="980" height="110" rx="10" fill="url(#bgInput)" stroke="#a855f7" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="30" y="32" fill="#e9d5ff" font-size="15" font-weight="700">1. User Project Inputs &amp; Assets</text>
+    
+    <g transform="translate(30, 45)">
+      <rect width="280" height="50" rx="6" fill="#1e1b4b" stroke="#7e22ce" stroke-width="1"/>
+      <text x="15" y="24" fill="#f5d0fe" font-size="12" font-weight="600">👰 Bride Face Cutout (Left: 340, 720)</text>
+      <text x="15" y="40" fill="#a855f7" font-size="11">🤵 Groom Face Cutout (Right: 560, 720)</text>
+    </g>
+
+    <g transform="translate(350, 45)">
+      <rect width="280" height="50" rx="6" fill="#1e1b4b" stroke="#7e22ce" stroke-width="1"/>
+      <text x="15" y="24" fill="#f5d0fe" font-size="12" font-weight="600">Event Ceremony Data</text>
+      <text x="15" y="40" fill="#a855f7" font-size="11">Haldi, Mehendi, Sangeet, Varmala, Reception</text>
+    </g>
+
+    <g transform="translate(670, 45)">
+      <rect width="280" height="50" rx="6" fill="#1e1b4b" stroke="#7e22ce" stroke-width="1"/>
+      <text x="15" y="24" fill="#f5d0fe" font-size="12" font-weight="600">Music Track &amp; Timing</text>
+      <text x="15" y="40" fill="#a855f7" font-size="11">Shehnai, Dhol Beats • 3-5 sec/scene</text>
+    </g>
+  </g>
+
+  <!-- Connector Line 1 -->
+  <line x1="550" y1="235" x2="550" y2="265" stroke="#ffd97d" stroke-width="2.5" marker-end="url(#arrowGold2)"/>
+
+  <!-- 2. AI EVENT CHOREOGRAPHER -->
+  <g transform="translate(180, 270)">
+    <rect width="740" height="95" rx="10" fill="url(#bgAi)" stroke="#38bdf8" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="30" y="32" fill="#7dd3fc" font-size="15" font-weight="700">2. Free AI Event Choreographer (cards/services/ai_choreographer.py)</text>
+    <text x="30" y="55" fill="#cbd5e1" font-size="12">Inspects event metadata • Maps ceremony to exact motion, particle &amp; mood parameters</text>
+    <text x="30" y="75" fill="#f0abfc" font-size="11">Haldi: seated_haldi + marigold | Sangeet: sangeet_bounce + confetti | Varmala: varmala_lean + rose_petals</text>
+  </g>
+
+  <!-- Connector Line 2 (Split into 2 engines) -->
+  <path d="M 550 365 L 550 395" fill="none" stroke="#ffd97d" stroke-width="2.5"/>
+  <path d="M 300 395 L 800 395" fill="none" stroke="#ffd97d" stroke-width="2.5"/>
+  <line x1="300" y1="395" x2="300" y2="425" stroke="#ffd97d" stroke-width="2.5" marker-end="url(#arrowGold2)"/>
+  <line x1="800" y1="395" x2="800" y2="425" stroke="#ffd97d" stroke-width="2.5" marker-end="url(#arrowGold2)"/>
+
+  <!-- 3. PROCEDURAL ENGINES (SIDE BY SIDE) -->
+  <!-- Engine 1: Character Motion -->
+  <g transform="translate(60, 430)">
+    <rect width="460" height="200" rx="10" fill="url(#bgMotion)" stroke="#f43f5e" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="25" y="32" fill="#fecdd3" font-size="14" font-weight="700">3A. Character Motion Engine (Pillow)</text>
+    <text x="25" y="52" fill="#fda4af" font-size="11">cards/services/character_motion.py</text>
+    
+    <g transform="translate(25, 65)">
+      <text x="0" y="18" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Gentle Sway:</tspan> Breathing (4px), head tilt (±2.5°)</text>
+      <text x="0" y="40" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Sangeet Bounce:</tspan> Dance bounce (12px), tempo 1.8Hz</text>
+      <text x="0" y="62" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Varmala Lean:</tspan> Couple inward tilt (±3.5°)</text>
+      <text x="0" y="84" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Royal Namaste:</tspan> Respectful greeting bow &amp; zoom</text>
+      <text x="0" y="106" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Seated Haldi:</tspan> Low-profile seated shoulder sway</text>
+    </g>
+  </g>
+
+  <!-- Engine 2: Particle Dynamics -->
+  <g transform="translate(580, 430)">
+    <rect width="460" height="200" rx="10" fill="url(#bgParticle)" stroke="#f59e0b" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="25" y="32" fill="#fef3c7" font-size="14" font-weight="700">3B. Particle Dynamics Engine (Pillow)</text>
+    <text x="25" y="52" fill="#fde68a" font-size="11">cards/services/particle_engine.py</text>
+
+    <g transform="translate(25, 65)">
+      <text x="0" y="18" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Rose Petals:</tspan> 50 red petals with sinusoidal flutter &amp; 3D spin</text>
+      <text x="0" y="40" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Marigold Shower:</tspan> 38 golden Genda Phool blossom drops</text>
+      <text x="0" y="62" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Gold Confetti:</tspan> 60 metallic foil ribbons &amp; twinkle stars</text>
+      <text x="0" y="84" fill="#ffffff" font-size="12">• <tspan font-weight="700" fill="#ffd97d">Fairy Sparkles:</tspan> 45 ambient golden bokeh discs &amp; specks</text>
+      <text x="0" y="106" fill="#ffffff" font-size="12">• Zero external GPU cost • Real-time CPU generation</text>
+    </g>
+  </g>
+
+  <!-- Connector Line 3 (Merge into Compositor) -->
+  <path d="M 300 630 L 300 665 L 550 665" fill="none" stroke="#ffd97d" stroke-width="2.5"/>
+  <path d="M 800 630 L 800 665 L 550 665" fill="none" stroke="#ffd97d" stroke-width="2.5"/>
+  <line x1="550" y1="665" x2="550" y2="695" stroke="#ffd97d" stroke-width="2.5" marker-end="url(#arrowGold2)"/>
+
+  <!-- 4. MULTI-LAYER VIDEO COMPOSITOR -->
+  <g transform="translate(140, 700)">
+    <rect width="820" height="115" rx="10" fill="url(#bgComp)" stroke="#10b981" stroke-width="2" filter="url(#cardShadow)"/>
+    <text x="30" y="32" fill="#a7f3d0" font-size="15" font-weight="700">4. Multi-Layer Video Compositor (cards/services/video_engine.py)</text>
+    <text x="30" y="58" fill="#d1fae5" font-size="12">Composites per frame: Base 1080x1920 Background + Animated Characters + Particle Overlay + Gold Typography</text>
+    <text x="30" y="82" fill="#6ee7b7" font-size="12">Encodes into H.264 / ISO-MP4 9:16 vertical video container (6–15 FPS) in under 3 seconds</text>
+  </g>
+
+  <!-- Connector Line 4 -->
+  <line x1="550" y1="815" x2="550" y2="850" stroke="#ffd97d" stroke-width="2.5" marker-end="url(#arrowGold2)"/>
+
+  <!-- 5. DELIVERY -->
+  <g transform="translate(230, 855)">
+    <rect width="640" height="90" rx="10" fill="#141422" stroke="#d4af37" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="320" y="35" text-anchor="middle" fill="url(#goldHdr)" font-size="16" font-weight="700">5. Instant WhatsApp &amp; Family Distribution</text>
+    <text x="320" y="60" text-anchor="middle" fill="#e2e8f0" font-size="12">Playable 9:16 Video Player • 1-Click WhatsApp Share • Direct MP4 Download</text>
+    <text x="320" y="78" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600">Zero Watermark for skcards123 • Full 1080×1920 High-Definition</text>
+  </g>
+</svg>

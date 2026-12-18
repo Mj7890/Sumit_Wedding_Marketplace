@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arts By Graphic — Pipeline Flowcharts (Offline Viewer)</title>
+  <style>
+    :root {
+      --bg-dark: #0a0a12;
+      --card-bg: #141422;
+      --border-gold: #d4af37;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --gold-gradient: linear-gradient(135deg, #ffd97d 0%, #d4af37 50%, #996515 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 2rem 1.5rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      padding-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      background: var(--card-bg);
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--border-gold);
+    }
+
+    .tab-btn.active {
+      background: var(--gold-gradient);
+      color: #1a0f00;
+      border-color: #ffd97d;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .action-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: #d4af37;
+      color: #1a0f00;
+      font-weight: 600;
+      border-color: #ffd97d;
+    }
+    .btn-gold:hover {
+      background: #ffd97d;
+      color: #1a0f00;
+    }
+
+    .viewer-card {
+      background: var(--card-bg);
+      border: 1.5px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+      margin-bottom: 2rem;
+    }
+
+    .viewer-content {
+      padding: 1.5rem;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      background: #0d0d16;
+    }
+
+    .viewer-content img, .viewer-content svg {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .flowchart-panel {
+      display: none;
+    }
+
+    .flowchart-panel.active {
+      display: block;
+    }
+
+    .desc-box {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .desc-box h2 {
+      font-size: 1.25rem;
+      color: #ffd97d;
+      margin-bottom: 0.8rem;
+    }
+
+    .desc-box p, .desc-box li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .desc-box ul {
+      margin-left: 1.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .code-box {
+      position: relative;
+      background: #09090f;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #34d399;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 1rem;
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #10b981;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 1000;
+    }
+
+    @media print {
+      body { background: white; color: black; padding: 0; }
+      .toolbar, header p { display: none; }
+      .viewer-card { border: none; box-shadow: none; }
+      .desc-box { background: white; border: 1px solid #ddd; }
+      h1 { -webkit-text-fill-color: black; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>ARTS BY GRAPHIC — OFFLINE PIPELINE FLOWCHARTS</h1>
+    <p class="subtitle">Complete Visual Architecture Diagrams (100% Offline Standalone Viewer)</p>
+  </header>
+
+  <!-- Controls Toolbar -->
+  <div class="toolbar">
+    <div class="tab-group">
+      <button class="tab-btn active" onclick="switchTab('cicd')">🛠️ 1. CI/CD Pipeline Flowchart</button>
+      <button class="tab-btn" onclick="switchTab('video')">🎬 2. Video Animation Engine Flowchart</button>
+    </div>
+
+    <div class="action-group">
+      <button class="btn btn-gold" onclick="copyCurrentMermaid()">📋 Copy Mermaid Code</button>
+      <a id="btnDownloadSvg" href="ci_cd_pipeline_flowchart.svg" download="ci_cd_pipeline_flowchart.svg" class="btn">📥 Save SVG Image</a>
+      <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: CI/CD PIPELINE FLOWCHART -->
+  <div id="panel-cicd" class="flowchart-panel active">
+    <div class="viewer-card">
+      <div class="viewer-content">
+        <img src="ci_cd_pipeline_flowchart.svg" alt="CI/CD Pipeline Flowchart" style="width: 100%; min-width: 800px;">
+      </div>
+    </div>
+
+    <div class="desc-box">
+      <h2>✦ How the CI/CD Pipeline Operates</h2>
+      <p>This automated quality inspector runs on every single push or pull request to keep your live website completely safe and error-free:</p>
+      <ul>
+        <li><strong>Step 1: Developer Machine</strong> — Code written locally, tests verified with <code>python manage.py test cards</code>.</li>
+        <li><strong>Step 2: Continuous Integration (CI) Sandbox</strong> — GitHub Actions runs:
+          Flake8 syntax linter, Django system integrity check, DB migration consistency check, WhiteNoise static files compilation, and all <strong>94 automated unit tests</strong>.
+        </li>
+        <li><strong>Step 3: Automated Quality Gate</strong> — If any test fails, merge is automatically blocked ❌. If all 94 pass, approved ✅.</li>
+        <li><strong>Step 4: Continuous Deployment (CD)</strong> — If on <code>main</code> branch, triggers PythonAnywhere reload API or VPS Gunicorn reload with zero downtime.</li>
+      </ul>
+
+      <div class="code-box" id="code-cicd">flowchart TD
+    subgraph Developer ["1. Developer Machine"]
+        A["Developer writes code\n(e.g., updates video studio or cards)"]
+        B["Pushes branch to GitHub\n(git push origin main)"]
+    end
+
+    subgraph CI ["2. Continuous Integration (GitHub Actions)"]
+        C["Triggered on every Push / Pull Request"]
+        C --> D["Setup Python 3.11 & Cache Pip Packages"]
+        D --> E["Lint Code (Flake8)"]
+        E --> F["Django System Check (manage.py check)"]
+        F --> G["Check DB Migrations (makemigrations --check)"]
+        G --> H["Compile Static Assets (collectstatic)"]
+        H --> I["Run 94 Unit Tests (manage.py test cards)"]
+    end
+
+    subgraph Gate ["3. Quality Gate"]
+        I -->|"Tests Fail ❌"| J["Block Merge & Alert Developer\n(Live site stays 100% safe)"]
+        I -->|"All 94 Pass ✅"| K["Quality Approved"]
+    end
+
+    subgraph CD ["4. Continuous Deployment (CD)"]
+        K --> L{"Branch is main?"}
+        L -->|"Yes"| M["Deploy to Production"]
+        M --> N["PythonAnywhere WebApp API Reload\nOR\nVPS SSH Pull & Gunicorn Reload"]
+        N --> O["Live Website Updated Automatically! 🚀"]
+    end
+
+    A --> B --> C</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ANIMATED VIDEO ENGINE FLOWCHART -->
+  <div id="panel-video" class="flowchart-panel">
+    <div class="viewer-card">
+      <div class="viewer-content">
+        <img src="video_animation_pipeline_flowchart.svg" alt="Animated Video Engine Flowchart" style="width: 100%; min-width: 800px;">
+      </div>
+    </div>
+
+    <div class="desc-box">
+      <h2>✦ How the Animated Video Engine Operates</h2>
+      <p>This multi-layer procedural pipeline creates high-definition (1080×1920) wedding invitation videos with event-specific character motions and celebratory particle dynamics at zero external API cost:</p>
+      <ul>
+        <li><strong>1. User Inputs &amp; Assets</strong> — Bride face cutout (Left: 340, 720) and Groom face cutout (Right: 560, 720) on 2 dedicated character bodies.</li>
+        <li><strong>2. AI Event Choreographer</strong> (<code>cards/services/ai_choreographer.py</code>) — Analyzes wedding ceremony (Haldi, Mehendi, Sangeet, Varmala, Reception) and selects exact motion and particle parameters.</li>
+        <li><strong>3. Character Motion Engine</strong> (<code>cards/services/character_motion.py</code>) — Renders sinusoidal gentle breathing sway, Sangeet dance bounce (12px), and Varmala inward lean (±3.5°).</li>
+        <li><strong>4. Particle Dynamics Engine</strong> (<code>cards/services/particle_engine.py</code>) — Simulates cascading red rose petals, golden marigold drops, and gold confetti sparkles.</li>
+        <li><strong>5. Multi-Layer Video Compositor</strong> (<code>cards/services/video_engine.py</code>) — Blends all layers and encodes high-definition MP4 in under 3 seconds.</li>
+      </ul>
+
+      <div class="code-box" id="code-video">flowchart TD
+    subgraph Inputs ["1. User Inputs & Assets"]
+        A["Bride & Groom Photos\n(Katrina & Hrithik Cutouts)"]
+        B["Event Type & Scene Captions\n(Haldi, Mehendi, Sangeet, Varmala, Reception)"]
+        C["Scene Music & Timing\n(Shehnai, Dhol Beats, 3-5 sec/scene)"]
+    end
+
+    subgraph Choreography ["2. Free AI Event Director (Gemini API Free Tier)"]
+        D["AI Wedding Choreographer"]
+        D -->|"Analyzes ceremony mood"| E["Tool: event_choreography_tool()"]
+        E --> F["Choreography Config\n- Motion preset & tempo\n- Particle dynamics preset\n- Cultural poetic verse"]
+    end
+
+    subgraph Engines ["3. Local Procedural Motion Engines (Zero Cost)"]
+        F --> G["CharacterMotionEngine\n- Torso & Head sinusoidal sway\n- Sangeet dance bounce\n- Varmala inward tilt\n- Seated Haldi posture"]
+        F --> H["ParticleDynamicsEngine\n- Red rose petal shower\n- Golden marigold drops\n- Festive gold confetti\n- Amber firefly bokeh"]
+        F --> I["TypographyEngine\n- Gold-foil shimmer text\n- Normalized 1080x1920 layout"]
+    end
+
+    subgraph Assembly ["4. Multi-Layer Video Compositor"]
+        J["1080x1920 Base Scene Frame"] --> K["Layer 1: Animated Background"]
+        G --> L["Layer 2: Animated Couple Characters"]
+        H --> M["Layer 3: Celebration Particle Overlay"]
+        I --> N["Layer 4: Shimmering Gold Typography"]
+        
+        K & L & M & N --> O["Frame Blender (RGBA Alpha Merge)"]
+        O --> P["H.264 / ISO-MP4 Video Encoder\n(1080x1920 @ 6-15 FPS)"]
+    end
+
+    subgraph Delivery ["5. Instant WhatsApp & Guest Sharing"]
+        P --> Q["Interactive 9:16 Video Player\n(video_project_detail.html)"]
+        Q --> R["1-Click Download MP4"]
+        Q --> S["Share Directly on WhatsApp"]
+    end
+
+    A & B & C --> D</div>
+    </div>
+  </div>
+</div>
+
+<div class="copy-toast" id="toast">✔ Copied to clipboard!</div>
+
+<script>
+  let activeTab = 'cicd';
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.flowchart-panel').forEach(panel => panel.classList.remove('active'));
+
+    if (tab === 'cicd') {
+      document.querySelectorAll('.tab-btn')[0].classList.add('active');
+      document.getElementById('panel-cicd').classList.add('active');
+      document.getElementById('btnDownloadSvg').href = 'ci_cd_pipeline_flowchart.svg';
+      document.getElementById('btnDownloadSvg').download = 'ci_cd_pipeline_flowchart.svg';
+    } else {
+      document.querySelectorAll('.tab-btn')[1].classList.add('active');
+      document.getElementById('panel-video').classList.add('active');
+      document.getElementById('btnDownloadSvg').href = 'video_animation_pipeline_flowchart.svg';
+      document.getElementById('btnDownloadSvg').download = 'video_animation_pipeline_flowchart.svg';
+    }
+  }
+
+  function copyCurrentMermaid() {
+    const codeId = activeTab === 'cicd' ? 'code-cicd' : 'code-video';
+    const text = document.getElementById(codeId).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast();
+    }).catch(err => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    });
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2500);
+  }
+</script>
+
+</body>
+</html>

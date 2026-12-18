@@ -70,21 +70,62 @@
   flex: 1; padding: 0.8rem 1rem; border: none; cursor: pointer;
   font-family: 'Jost', sans-serif; font-size: 0.72rem;
   letter-spacing: 0.1em; text-transform: uppercase;
-  transition: all 0.3s; background: white; color: var(--text);
-  opacity: 0.5; display: flex; align-items: center; justify-content: center;
-  gap: 0.4rem; border-right: 1px solid rgba(59,42,42,0.08);
+  transition: all 0.3s; background: var(--bg-card); color: var(--text-main);
+  opacity: 0.72; display: flex; align-items: center; justify-content: center;
+  gap: 0.4rem; border-right: 1px solid var(--border-card);
 }
 .stab:last-child { border-right: none; }
-.stab.active { background: var(--deep); color: white; opacity: 1; }
+.stab.active { background: #2e0516; color: #ffffff; opacity: 1; }
 .stab-icon { font-size: 0.9rem; }
 
 .tab-pane { display: none; }
 .tab-pane.active { display: block; }
 
 /* ── INFO PANEL ── */
-.detail-info h1 { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; margin-bottom:0.5rem; color:var(--deep); }
-.detail-price   { font-size:2rem; color:var(--gold); font-weight:300; margin:0.8rem 0; }
-.detail-desc    { font-size:0.9rem; line-height:1.8; opacity:0.7; margin-bottom:1.5rem; }
+.detail-info h1 { font-family:'Cormorant Garamond',serif; font-size:2.5rem; font-weight:600; margin-bottom:0.4rem; color:var(--text-heading); line-height:1.15; }
+.detail-rating-row { display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.75rem; font-size:0.8rem; color:var(--text-muted); }
+.detail-rating-pill { display:inline-flex; align-items:center; gap:0.35rem; padding:0.25rem 0.7rem; border-radius:999px; background:var(--bg-secondary); border:1px solid var(--border-subtle); color:var(--text-main); font-weight:600; }
+.detail-price   { font-family:'Cinzel',serif; font-size:1.95rem; color:var(--crimson); font-weight:700; margin:0.45rem 0 1.15rem; }
+html[data-theme="dark"] .detail-price { color:var(--gold-light); }
+.detail-desc-box { background:var(--bg-secondary); border:1px solid var(--border-card); border-left:3px solid var(--gold); border-radius:10px; padding:1.15rem 1.25rem; margin:1.35rem 0 1rem; }
+.detail-desc    { font-size:0.9rem; line-height:1.78; color:var(--text-main); margin:0; }
+.detail-features-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1.5rem; }
+.detail-feat-card { display:flex; align-items:center; gap:0.7rem; padding:0.8rem 0.95rem; border-radius:10px; background:var(--bg-card); border:1px solid var(--border-card); box-shadow:0 4px 12px var(--shadow); }
+.detail-feat-icon { font-size:1.25rem; flex-shrink:0; }
+.detail-feat-title { font-size:0.82rem; font-weight:700; color:var(--text-heading); line-height:1.2; }
+.detail-feat-sub { font-size:0.72rem; color:var(--text-muted); margin-top:0.12rem; }
+
+/* ── QUANTITY + PRINT OPTION + GROOM/BRIDE SELECTOR ── */
+.opt-block-lbl { font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:700; color:var(--text-muted); margin-bottom:0.5rem; display:block; }
+.qty-row { display:flex; align-items:center; gap:0.9rem; flex-wrap:wrap; margin-bottom:1.25rem; }
+.qty-stepper { display:inline-flex; align-items:center; border:1.5px solid var(--border-subtle); border-radius:999px; background:var(--bg-card); overflow:hidden; height:40px; }
+.qty-step-btn { width:38px; height:100%; border:none; background:transparent; color:var(--text-heading); font-size:1.05rem; font-weight:700; cursor:pointer; }
+.qty-step-btn:hover { background:var(--bg-secondary); }
+.qty-val-input { width:62px; text-align:center; border:none; background:transparent; color:var(--text-heading); font-weight:700; font-size:0.9rem; outline:none; }
+.print-opt-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:1.25rem; }
+.print-opt-card {
+  position:relative; padding:1rem 0.9rem; border-radius:12px; text-align:center; cursor:pointer;
+  background:var(--bg-card); border:1.5px solid var(--border-card); color:var(--text-main);
+  transition:all 0.22s ease; display:flex; flex-direction:column; align-items:center; gap:0.25rem;
+}
+.print-opt-card:hover { border-color:var(--gold); transform:translateY(-1px); }
+.print-opt-card.active { border-color:var(--gold); background:rgba(212,175,55,0.08); box-shadow:0 6px 18px rgba(212,175,55,0.16); }
+.print-opt-check {
+  position:absolute; top:0.55rem; right:0.6rem; width:18px; height:18px; border-radius:50%;
+  border:1.5px solid var(--border-subtle); display:flex; align-items:center; justify-content:center;
+  font-size:0.65rem; font-weight:700; color:transparent;
+}
+.print-opt-card.active .print-opt-check { background:var(--gold); border-color:var(--gold); color:#ffffff; }
+.print-opt-icon { font-size:1.35rem; margin-bottom:0.15rem; }
+.print-opt-title { font-size:0.86rem; font-weight:700; color:var(--text-heading); }
+.print-opt-sub { font-size:0.72rem; color:var(--text-muted); }
+
+.customize-for-section { margin-bottom:1.35rem; transition:opacity 0.25s ease, filter 0.25s ease; }
+.customize-for-section.disabled { opacity:0.42; pointer-events:none; filter:grayscale(0.5); }
+.customize-for-hint { font-size:0.72rem; color:var(--text-muted); margin-top:0.4rem; }
+
+.card-large img.card-detail-photo { width:100%; height:100%; object-fit:cover; display:block; }
+
 .detail-meta    { display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding:1.2rem 1.5rem; background:var(--ivory); border-radius:3px; margin-bottom:1.5rem; }
 .meta-item label { font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:0.25rem; }
 .meta-item span  { font-size:0.88rem; }
@@ -96,18 +137,18 @@
 /* Type toggle */
 .type-toggle { display:flex; gap:0.5rem; margin-bottom:1.5rem; }
 .ttype-btn {
-  flex: 1; padding: 0.75rem 0.8rem; border: 1px solid rgba(59,42,42,0.15);
-  background: white; cursor: pointer; border-radius: 3px;
+  flex: 1; padding: 0.75rem 0.8rem; border: 1px solid var(--border-subtle);
+  background: var(--bg-card); cursor: pointer; border-radius: 3px;
   font-family: 'Noto Serif Devanagari', sans-serif; font-size: 0.88rem; font-weight: 600;
   transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
-  color: var(--text); opacity: 0.6;
+  color: var(--text-main); opacity: 0.8;
 }
 .ttype-btn.b-active { background:linear-gradient(135deg,#c0507a,#8b1a2a); color:white; border-color:transparent; box-shadow:0 4px 15px rgba(180,60,100,0.35); opacity:1; }
 .ttype-btn.g-active { background:linear-gradient(135deg,#c8962e,#8b5a0a); color:white; border-color:transparent; box-shadow:0 4px 15px rgba(200,150,46,0.35); opacity:1; }
 
 /* Printer form fields */
 .pf-section { margin-bottom:1.2rem; }
-.pf-lbl { font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:#8b1a1a; display:block; margin-bottom:0.4rem; font-family:'Noto Sans Devanagari',sans-serif; }
+.pf-lbl { font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--crimson-deep); display:block; margin-bottom:0.4rem; font-family:'Noto Sans Devanagari',sans-serif; }
 .pf-inline { display:flex; align-items:center; gap:0.3rem; flex-wrap:wrap; }
 .pf-sep { font-family:'Noto Serif Devanagari',serif; font-size:0.78rem; font-weight:600; color:var(--text); white-space:nowrap; opacity:0.7; }
 .pf-inline .form-input { margin-bottom:0; }
@@ -122,7 +163,7 @@
 /* Signature */
 .sig-grid { display:grid; grid-template-columns:1fr 1px 1fr; margin:1rem 0; }
 .sig-c { padding:0 0.5rem; }
-.sig-c-lbl { font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase; color:#8b1a1a; margin-bottom:0.4rem; font-family:'Noto Sans Devanagari',sans-serif; }
+.sig-c-lbl { font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--crimson-deep); margin-bottom:0.4rem; font-family:'Noto Sans Devanagari',sans-serif; }
 .sig-divline { background:rgba(59,42,42,0.1); }
 
 /* Print submit */
@@ -138,19 +179,87 @@
 
 /* ── REVIEWS ── */
 .reviews-section { padding: 0 3rem 5rem; }
-.review-card     { background:white; padding:1.5rem; border-radius:3px; box-shadow:0 2px 15px var(--shadow); margin-bottom:1.2rem; }
+.review-card     { background:var(--bg-card); border:1px solid var(--border-card); padding:1.5rem; border-radius:3px; box-shadow:0 2px 15px var(--shadow); margin-bottom:1.2rem; }
 .review-header   { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; }
 .reviewer-name   { font-weight:500; font-size:0.9rem; }
 .review-stars    { color:var(--gold); font-size:0.8rem; }
 .review-text     { font-size:0.88rem; line-height:1.7; opacity:0.75; }
 .review-date     { font-size:0.65rem; opacity:0.4; margin-top:0.5rem; }
-.add-review      { background:var(--ivory); padding:2rem; border-radius:3px; margin-top:2rem; }
+.add-review      {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 1.55rem 1.75rem;
+  margin-top: 1.75rem;
+  max-width: 660px;
+  box-shadow: var(--aura-shadow);
+}
+.star-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin: 0.35rem 0 1.05rem;
+}
+.star-rating-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.star-pick-btn {
+  background: none;
+  border: none;
+  padding: 0.15rem 0.22rem;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: rgba(180, 160, 150, 0.42);
+  cursor: pointer;
+  transition: transform 0.16s ease, color 0.16s ease, text-shadow 0.16s ease;
+}
+.star-pick-btn.filled {
+  color: #f59e0b;
+  text-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+}
+.star-pick-btn.hovered {
+  transform: scale(1.16);
+  color: #fbbf24;
+}
+.star-rating-hint {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.add-review .form-textarea {
+  min-height: 96px;
+  max-height: 190px;
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-main);
+  resize: vertical;
+  margin-bottom: 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.add-review .form-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+}
 .divider         { border:none; border-top:1px solid rgba(59,42,42,0.1); margin:2rem 0; }
 
 @media(max-width:900px) {
   .detail-grid { grid-template-columns:1fr; gap:2rem; padding:3rem 1.5rem; }
+  .desc-split-grid { grid-template-columns:1fr !important; }
   .preview-col { position:static; }
   .reviews-section { padding:0 1.5rem 3rem; }
+}
+@media(max-width:600px) {
+  .detail-grid { padding:1.8rem 1rem; gap:1.5rem; }
+  .detail-info h1 { font-size:2rem; }
+  .detail-features-grid { grid-template-columns:1fr; }
+  .stab { font-size:0.65rem; padding:0.7rem 0.45rem; }
+  .reviews-section { padding:0 1rem 2.5rem; }
 }
 </style>
 {% endblock %}
@@ -164,6 +273,9 @@
     <!-- Digital card preview (default) -->
     <div id="previewDigital">
       <div class="card-large">
+        {% if card.image %}
+        <img src="{{ card.image.url }}" alt="{{ card.name }}" class="card-detail-photo">
+        {% else %}
         <div class="card-visual palette-{{ card.palette }}">
           <div class="card-large-ornament">{{ card.ornament }}</div>
           <div class="card-large-text">
@@ -173,6 +285,7 @@
             <div class="card-large-sub" id="prevVenue" style="margin-top:0.3rem;"></div>
           </div>
         </div>
+        {% endif %}
       </div>
     </div>
 
@@ -181,7 +294,7 @@
       <div class="printer-mini-outer b-outer" id="pmOuter">
         <div class="printer-mini-paper">
           <div class="pm-head">
-            <div class="pm-bless"><span>जय श्री राम ।। जय माता दी ।।</span><span>9312666004</span></div>
+            <div class="pm-bless"><span>जय श्री राम ।। जय माता दी ।।</span><span>9315703576</span></div>
             <div class="pm-shop">धंनजय प्रिन्टर्स एण्ड कार्ड</div>
             <span class="pm-badge b" id="pmBadge">लड़की का कार्ड फॉर्म</span>
           </div>
@@ -204,22 +317,101 @@
 
   <!-- ════════════ RIGHT: INFO + TABS ════════════ -->
   <div class="detail-info">
-    <p class="eyebrow">✦ {{ card.get_palette_display }}</p>
+    <p class="eyebrow">✦ {{ card.category|default:card.get_palette_display }}</p>
     <h1>{{ card.name }}</h1>
-    <div class="stars" style="font-size:1rem;">
-      {% for i in "12345" %}{% if forloop.counter <= card.average_rating %}★{% else %}☆{% endif %}{% endfor %}
-      <span style="font-size:0.8rem;opacity:0.5;margin-left:0.4rem">{{ card.reviews.count }} review{{ card.reviews.count|pluralize }}</span>
+    <div class="detail-rating-row">
+      <span class="detail-rating-pill">
+        ★ {% if card.average_rating %}{{ card.average_rating }}{% else %}4.9{% endif %}
+        <span style="opacity:0.65;font-weight:400;">({{ card.reviews.count }} review{{ card.reviews.count|pluralize }})</span>
+      </span>
+      <span id="detailMinQtyBadge">• Min. qty: 100</span>
     </div>
-    <div class="detail-price">₹{{ card.price }}</div>
-    <p class="detail-desc">{{ card.description }}</p>
+    <div class="detail-price">₹{{ card.price|floatformat:0 }} <span id="detailPriceUnitLabel" style="font-size:0.85rem;font-weight:400;opacity:0.65;">per card (With Print)</span></div>
 
-    <div class="detail-meta">
-      <div class="meta-item"><label>Collection</label><span>{{ card.category }}</span></div>
-      <div class="meta-item"><label>Style</label><span>{{ card.get_palette_display }}</span></div>
-      <div class="meta-item"><label>Ornament</label><span>{{ card.ornament }}</span></div>
-      <div class="meta-item"><label>Format</label><span>Digital Download</span></div>
+    <!-- Quantity Stepper (for With Print) -->
+    <div id="detailQtyBlock">
+      <span class="opt-block-lbl">Quantity</span>
+      <div class="qty-row">
+        <div class="qty-stepper">
+          <button type="button" class="qty-step-btn" onclick="adjustDetailQty(-25)" aria-label="Decrease quantity">−</button>
+          <input type="number" id="detailQtyInput" class="qty-val-input" value="100" min="100" max="100000" onchange="clampDetailQty()">
+          <button type="button" class="qty-step-btn" onclick="adjustDetailQty(25)" aria-label="Increase quantity">+</button>
+        </div>
+        <span style="font-size:0.78rem;color:var(--text-muted);">Minimum <strong>100</strong> cards per order</span>
+      </div>
     </div>
 
+    <!-- Design Only Notice (shown when Without Print is selected) -->
+    <div id="designOnlyNotice" style="display:none;margin:0.8rem 0 1.25rem;padding:0.85rem 1rem;border-radius:12px;border:1px solid rgba(212,175,55,0.45);background:rgba(212,175,55,0.08);font-size:0.84rem;color:var(--text-main);line-height:1.5;">
+      🎨 <strong style="color:var(--text-heading);">Design Only (Without Print):</strong> No need to order physical cards — only pay <strong>₹{{ card.price|floatformat:0 }}</strong> for this card design.
+    </div>
+
+    <!-- Print Option Selector: With Print vs Without Print -->
+    <span class="opt-block-lbl">Print Option</span>
+    <div class="print-opt-grid" id="printOptionGroup">
+      <button type="button" class="print-opt-card active" id="optWithPrint" data-print="with_print" onclick="selectPrintOption('with_print')">
+        <span class="print-opt-check" aria-hidden="true">✓</span>
+        <span class="print-opt-icon" aria-hidden="true">🖨️</span>
+        <span class="print-opt-title">With Print</span>
+        <span class="print-opt-sub">Fully customized &amp; printed</span>
+      </button>
+      <button type="button" class="print-opt-card" id="optWithoutPrint" data-print="without_print" onclick="selectPrintOption('without_print')">
+        <span class="print-opt-check" aria-hidden="true">✓</span>
+        <span class="print-opt-icon" aria-hidden="true">🎨</span>
+        <span class="print-opt-title">Without Print</span>
+        <span class="print-opt-sub">Design only • No cards</span>
+      </button>
+    </div>
+
+    <!-- Customize Card For: Groom / Bride (Enabled only when With Print is selected) -->
+    <div class="customize-for-section" id="customizeForSection" aria-disabled="false">
+      <span class="opt-block-lbl">Customize Card For</span>
+      <div class="print-opt-grid" style="margin-bottom:0.35rem;">
+        <button type="button" class="print-opt-card" id="sideGroomBtn" onclick="selectCardSide('groom')">
+          <span class="print-opt-check" aria-hidden="true">✓</span>
+          <span class="print-opt-icon" aria-hidden="true">🤵</span>
+          <span class="print-opt-title">Groom</span>
+          <span class="print-opt-sub">For Groom's side</span>
+        </button>
+        <button type="button" class="print-opt-card" id="sideBrideBtn" onclick="selectCardSide('bride')">
+          <span class="print-opt-check" aria-hidden="true">✓</span>
+          <span class="print-opt-icon" aria-hidden="true">👰</span>
+          <span class="print-opt-title">Bride</span>
+          <span class="print-opt-sub">For Bride's side</span>
+        </button>
+      </div>
+      <div class="customize-for-hint" id="customizeForHint">Choose Groom or Bride to open the Custom Design form.</div>
+      <div id="customDesignLinkWrap" style="display:none;margin-top:0.75rem;">
+        <a href="{% url 'printer_card_form' %}" id="customDesignSideLink" class="btn btn-gold" style="width:100%;text-align:center;text-decoration:none;">
+          ✍ Open Custom Design Form →
+        </a>
+      </div>
+    </div>
+
+    <!-- Design Only Order Action (visible only when Without Print is selected) -->
+    <div class="detail-actions" style="margin-bottom:1.25rem;align-items:center;">
+      {% if user.is_authenticated %}
+      <button type="button" class="btn btn-gold" id="primaryOrderActionBtn" style="display:none;" onclick="triggerPrimaryCardOrder()">
+        🎨 Pay for Design Only — ₹{{ card.price|floatformat:0 }}
+      </button>
+      <form method="post" id="blankCardOrderForm" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="design_only_order" value="1">
+        <input type="hidden" name="quantity" id="blankOrderQty" value="1">
+      </form>
+      {% else %}
+      <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-gold" id="primaryOrderLoginBtn">✦ Login to Order</a>
+      {% endif %}
+      <a href="{% url 'marketplace' %}" class="btn btn-outline">← Back</a>
+    </div>
+
+    {% if card.description %}
+    <div class="detail-desc-box">
+      <p class="detail-desc">{{ card.description|truncatewords:32 }}</p>
+    </div>
+    {% endif %}
+
+    <div id="legacyDetailTabsWrap" style="display:none;" aria-hidden="true">
     {% if user.is_authenticated %}
 
     <!-- ════ TABS: Preview / Customize / Print Order ════ -->
@@ -240,6 +432,12 @@
       <p class="eyebrow" style="margin-bottom:0.8rem;">✦ Quick Preview</p>
       <input type="text" class="form-input" id="inp_bride" placeholder="Bride's name" oninput="updateDigital()">
       <input type="text" class="form-input" id="inp_groom" placeholder="Groom's name" oninput="updateDigital()">
+      <div style="display:flex;gap:0.4rem;align-items:center;margin-bottom:0.8rem;">
+        <input type="date" id="inp_date_cal" class="form-input" style="flex:1;cursor:pointer;margin-bottom:0;" onchange="onCardDetailDatePicked(this.value)" title="Choose date from calendar">
+        <button type="button" class="btn btn-outline" style="padding:0.6rem 0.8rem;font-size:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.35rem;" onclick="openCardDetailCalendar()">
+          📅 Calendar
+        </button>
+      </div>
       <input type="text" class="form-input" id="inp_date"  placeholder="Wedding date"  oninput="updateDigital()">
       <input type="text" class="form-input" id="inp_venue" placeholder="Venue"          oninput="updateDigital()">
       <div class="detail-actions" style="margin-top:1.5rem;">
@@ -380,9 +578,19 @@
           <label class="pf-lbl">फोन नं. / Phone *</label>
           <input type="tel" name="phone" class="form-input" placeholder="मोबाइल नंबर" required oninput="liveUpdate()">
 
-          <button type="submit" class="print-submit bs" id="printSubmitBtn">
+          <button type="submit" name="submit_action" value="save" class="print-submit bs" id="printSubmitBtn">
             💾 ऑर्डर सबमिट करें
           </button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-top:0.65rem;">
+            <button type="submit" name="submit_action" value="whatsapp"
+              style="padding:0.7rem 0.9rem;border:none;border-radius:3px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-family:'Noto Serif Devanagari',serif;font-size:0.84rem;font-weight:600;cursor:pointer;">
+              💬 WhatsApp पर भेजें
+            </button>
+            <button type="submit" name="submit_action" value="email"
+              style="padding:0.7rem 0.9rem;border:none;border-radius:3px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-family:'Noto Serif Devanagari',serif;font-size:0.84rem;font-weight:600;cursor:pointer;">
+              📧 Email पर भेजें
+            </button>
+          </div>
         </form>
       </div>
     </div><!-- /pane-print -->
@@ -394,9 +602,84 @@
       <a href="{% url 'marketplace' %}" class="btn btn-outline">← Back</a>
     </div>
     {% endif %}
+    </div><!-- /legacyDetailTabsWrap -->
 
   </div><!-- /detail-info -->
 </div><!-- /detail-grid -->
+
+<!-- ════════════ PRODUCT DESCRIPTION ════════════ -->
+<section class="reviews-section" id="productDescriptionSection" style="padding-bottom:2rem;">
+  <hr class="divider" style="margin-top:0;">
+  <div class="section-header" style="margin-bottom:1.5rem;">
+    <p class="eyebrow">✦ Card Details &amp; Specifications</p>
+    <h2 class="section-title">Product <em>Description</em></h2>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:2rem;align-items:start;" class="desc-split-grid">
+    <div class="detail-desc-box" style="margin:0;">
+      <p class="detail-desc" style="margin-bottom:1rem;">
+        {% if card.description %}
+          {{ card.description }}
+        {% else %}
+          The <strong>{{ card.name }}</strong> is a thoughtfully crafted invitation card designed to bring timeless elegance to your wedding celebrations. Available both <strong>With Print</strong> (fully customized for Bride or Groom side with pre-print proof) and <strong>Without Print</strong> (pay only for the card design — no card printing needed).
+        {% endif %}
+      </p>
+      <div style="font-size:0.86rem;line-height:1.75;color:var(--text-main);">
+        <strong style="display:block;margin-bottom:0.45rem;color:var(--text-heading);">🎨 Key Features</strong>
+        <ul style="margin:0 0 1rem 1.2rem;padding:0;display:flex;flex-direction:column;gap:0.35rem;">
+          <li><strong>Traditional Craftsmanship:</strong> Refined {{ card.get_palette_display }} styling with signature {{ card.ornament }} motif.</li>
+          <li><strong>Flexible Printing:</strong> Order <strong>With Print</strong> (Bride or Groom custom ceremony wording, min. 100 cards) or <strong>Without Print</strong> (design fee only, no physical cards ordered).</li>
+          <li><strong>Stock Quality:</strong> Crisp 300 GSM textured card stock suitable for foil stamping &amp; clean ink finishing.</li>
+          <li><strong>Complimentary Digital Proof:</strong> Review names, family details, dates, and venue before final printing.</li>
+        </ul>
+        <strong style="display:block;margin-bottom:0.35rem;color:var(--text-heading);">💖 Why Choose This Card</strong>
+        <p style="margin:0;color:var(--text-muted);">
+          Crafted to honor family traditions while keeping ordering simple — whether you need bulk printed wedding invitations or just the card design.
+        </p>
+      </div>
+    </div>
+
+    <div>
+      <div class="detail-meta" style="margin-bottom:1rem;">
+        <div class="meta-item"><label>Collection</label><span>{{ card.category|default:"Wedding Stationery" }}</span></div>
+        <div class="meta-item"><label>Palette</label><span>{{ card.get_palette_display }}</span></div>
+        <div class="meta-item"><label>Motif</label><span>{{ card.ornament }}</span></div>
+        <div class="meta-item"><label>Min. Order (Print)</label><span>100 Cards (or Design Only)</span></div>
+      </div>
+
+      <div class="detail-features-grid" style="margin-bottom:0;">
+        <div class="detail-feat-card">
+          <span class="detail-feat-icon" aria-hidden="true">🖨️</span>
+          <div>
+            <div class="detail-feat-title">Premium Print</div>
+            <div class="detail-feat-sub">300 GSM matte finish</div>
+          </div>
+        </div>
+        <div class="detail-feat-card">
+          <span class="detail-feat-icon" aria-hidden="true">🚀</span>
+          <div>
+            <div class="detail-feat-title">Fast Delivery</div>
+            <div class="detail-feat-sub">2–4 business days</div>
+          </div>
+        </div>
+        <div class="detail-feat-card">
+          <span class="detail-feat-icon" aria-hidden="true">✏️</span>
+          <div>
+            <div class="detail-feat-title">Free Edits</div>
+            <div class="detail-feat-sub">Proof shared before print</div>
+          </div>
+        </div>
+        <div class="detail-feat-card">
+          <span class="detail-feat-icon" aria-hidden="true">🔒</span>
+          <div>
+            <div class="detail-feat-title">Secure Payment</div>
+            <div class="detail-feat-sub">Safe checkout &amp; tracking</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ════════════ REVIEWS ════════════ -->
 <section class="reviews-section">
@@ -409,7 +692,10 @@
   {% for review in reviews %}
   <div class="review-card">
     <div class="review-header">
-      <span class="reviewer-name">{{ review.user.username }}</span>
+      <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+        <span class="reviewer-name">{{ review.user.username }}</span>
+        <span style="font-size:0.65rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:999px;background:var(--badge-success-bg);color:var(--badge-success-text);">✓ Verified Buyer</span>
+      </div>
       <span class="review-stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
     </div>
     <p class="review-text">{{ review.comment }}</p>
@@ -420,19 +706,44 @@
   {% endfor %}
 
   {% if user.is_authenticated %}
-  <div class="add-review">
-    <p class="eyebrow" style="margin-bottom:1rem;">✦ Leave a Review</p>
-    <form method="post">
-      {% csrf_token %}
-      <input type="hidden" name="review_submit" value="1">
-      <label class="form-label">Rating</label>
-      {{ review_form.rating }}
-      <label class="form-label">Your review</label>
-      {{ review_form.comment }}
-      {% for error in review_form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
-      <button type="submit" class="btn btn-dark" style="margin-top:0.5rem;">Submit Review</button>
-    </form>
-  </div>
+    {% if has_purchased and not has_reviewed %}
+    <div class="add-review">
+      <p class="eyebrow" style="margin-bottom:0.85rem;">✦ Leave a Verified Review</p>
+      <form method="post" id="cardReviewForm">
+        {% csrf_token %}
+        <input type="hidden" name="review_submit" value="1">
+        <input type="hidden" name="rating" id="reviewRatingInput" value="{{ review_form.rating.value|default:'5' }}">
+
+        <label class="form-label" style="margin-bottom:0.15rem;">Your Rating</label>
+        <div class="star-rating-row">
+          <div class="star-rating-picker" id="starRatingPicker" role="radiogroup" aria-label="Star rating">
+            <button type="button" class="star-pick-btn filled" data-val="1" aria-label="1 star">★</button>
+            <button type="button" class="star-pick-btn filled" data-val="2" aria-label="2 stars">★</button>
+            <button type="button" class="star-pick-btn filled" data-val="3" aria-label="3 stars">★</button>
+            <button type="button" class="star-pick-btn filled" data-val="4" aria-label="4 stars">★</button>
+            <button type="button" class="star-pick-btn filled" data-val="5" aria-label="5 stars">★</button>
+          </div>
+          <span class="star-rating-hint" id="starRatingHint">5 / 5 — Loved it!</span>
+        </div>
+
+        <label class="form-label" for="{{ review_form.comment.id_for_label }}">Your Review</label>
+        {{ review_form.comment }}
+        {% for error in review_form.comment.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        {% for error in review_form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        <button type="submit" class="btn btn-dark" style="margin-top:0.25rem;">Submit Review →</button>
+      </form>
+    </div>
+    {% elif has_reviewed %}
+    <div class="add-review" id="alreadyReviewedNotice" style="padding:1.15rem 1.4rem;">
+      <p style="margin:0;font-size:0.86rem;color:var(--text-main);">✓ Thank you! You have already submitted a verified review for this card.</p>
+    </div>
+    {% else %}
+    <div class="add-review" id="purchaseRequiredReviewNotice" style="padding:1.15rem 1.4rem;">
+      <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+        🔒 <strong style="color:var(--text-heading);">Verified Buyers Only:</strong> Purchase this card design to submit a review.
+      </p>
+    </div>
+    {% endif %}
   {% else %}
   <p style="opacity:0.6;font-size:0.88rem;margin-top:1rem;">
     <a href="{% url 'login' %}" style="color:var(--gold);">Login</a> to leave a review.
@@ -441,8 +752,116 @@
 </section>
 
 <script>
+/* ── PRINT OPTION (WITH PRINT vs WITHOUT PRINT) & GROOM/BRIDE GUARD ── */
+let selectedPrintMode = 'with_print';
+let selectedCardSide = null;
+const printerCardBaseUrl = "{% url 'printer_card_form' %}";
+const customizeStudioUrl = "{% url 'customize_card' card.slug %}";
+const cardDesignPriceLabel = "{{ card.price|floatformat:0 }}";
+
+function clampDetailQty() {
+  const inp = document.getElementById('detailQtyInput');
+  if (!inp) return 100;
+  let val = parseInt(inp.value, 10);
+  if (isNaN(val) || val < 100) val = 100;
+  if (val > 100000) val = 100000;
+  inp.value = val;
+  return val;
+}
+
+function adjustDetailQty(delta) {
+  const inp = document.getElementById('detailQtyInput');
+  if (!inp) return;
+  const cur = clampDetailQty();
+  inp.value = Math.max(100, cur + delta);
+  clampDetailQty();
+}
+
+function selectPrintOption(mode) {
+  selectedPrintMode = mode === 'without_print' ? 'without_print' : 'with_print';
+  const withPrint = selectedPrintMode === 'with_print';
+
+  const optWith = document.getElementById('optWithPrint');
+  const optWithout = document.getElementById('optWithoutPrint');
+  if (optWith) optWith.classList.toggle('active', withPrint);
+  if (optWithout) optWithout.classList.toggle('active', !withPrint);
+
+  const qtyBlock = document.getElementById('detailQtyBlock');
+  const designNotice = document.getElementById('designOnlyNotice');
+  const minQtyBadge = document.getElementById('detailMinQtyBadge');
+  const priceUnitLabel = document.getElementById('detailPriceUnitLabel');
+  if (qtyBlock) qtyBlock.style.display = withPrint ? 'block' : 'none';
+  if (designNotice) designNotice.style.display = withPrint ? 'none' : 'block';
+  if (minQtyBadge) {
+    minQtyBadge.textContent = withPrint ? '• Min. qty: 100' : '• Design Only (No cards required)';
+  }
+  if (priceUnitLabel) {
+    priceUnitLabel.textContent = withPrint ? 'per card (With Print)' : 'for Design Only (Without Print)';
+  }
+
+  const sideSec = document.getElementById('customizeForSection');
+  const sideHint = document.getElementById('customizeForHint');
+  const sideBtns = document.querySelectorAll('#customizeForSection button');
+  const linkWrap = document.getElementById('customDesignLinkWrap');
+  if (sideSec) {
+    sideSec.classList.toggle('disabled', !withPrint);
+    sideSec.setAttribute('aria-disabled', withPrint ? 'false' : 'true');
+  }
+  sideBtns.forEach(btn => { btn.disabled = !withPrint; });
+  if (!withPrint) {
+    selectedCardSide = null;
+    sideBtns.forEach(btn => btn.classList.remove('active'));
+    if (linkWrap) linkWrap.style.display = 'none';
+  }
+  if (sideHint) {
+    sideHint.textContent = withPrint
+      ? 'Choose Groom or Bride to open the Custom Print Form.'
+      : 'Not needed for "Without Print" — you only pay for the card design.';
+  }
+
+  const primaryBtn = document.getElementById('primaryOrderActionBtn');
+  if (primaryBtn) {
+    primaryBtn.style.display = withPrint ? 'none' : 'inline-flex';
+    primaryBtn.className = 'btn btn-gold';
+    primaryBtn.textContent = `🎨 Pay for Design Only — ₹${cardDesignPriceLabel}`;
+  }
+}
+
+function selectCardSide(side) {
+  if (selectedPrintMode !== 'with_print') return;
+  selectedCardSide = side === 'groom' ? 'groom' : 'bride';
+  const gBtn = document.getElementById('sideGroomBtn');
+  const bBtn = document.getElementById('sideBrideBtn');
+  if (gBtn) gBtn.classList.toggle('active', selectedCardSide === 'groom');
+  if (bBtn) bBtn.classList.toggle('active', selectedCardSide === 'bride');
+
+  const targetUrl = `${printerCardBaseUrl}?type=${selectedCardSide}`;
+  const linkWrap = document.getElementById('customDesignLinkWrap');
+  const sideLink = document.getElementById('customDesignSideLink');
+  if (sideLink) {
+    sideLink.href = targetUrl;
+    sideLink.textContent = selectedCardSide === 'groom'
+      ? "✍ Open Custom Print Form (Groom's Side) →"
+      : "✍ Open Custom Print Form (Bride's Side) →";
+  }
+  if (linkWrap) linkWrap.style.display = 'block';
+}
+
+function triggerPrimaryCardOrder() {
+  if (selectedPrintMode === 'without_print') {
+    const form = document.getElementById('blankCardOrderForm');
+    const blankQty = document.getElementById('blankOrderQty');
+    if (blankQty) blankQty.value = 1;
+    if (form) form.submit();
+    return;
+  }
+  const qty = clampDetailQty();
+  window.location.href = `${customizeStudioUrl}?qty=${qty}`;
+}
+
 /* ── TAB SWITCHING ── */
 function switchStab(name) {
+  if (name === 'print' && selectedPrintMode !== 'with_print') return;
   document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.getElementById('stab-' + name).classList.add('active');
@@ -461,6 +880,43 @@ function switchStab(name) {
 }
 
 /* ── DIGITAL PREVIEW ── */
+function openCardDetailCalendar() {
+  const cal = document.getElementById('inp_date_cal');
+  if (!cal) return;
+  if (cal.showPicker) {
+    try { cal.showPicker(); } catch(e) { cal.focus(); }
+  } else {
+    cal.focus();
+  }
+}
+
+function onCardDetailDatePicked(val) {
+  if (!val) return;
+  const parts = val.split('-');
+  if (parts.length === 3) {
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    const d = new Date(year, month, day);
+
+    const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const getOrdinal = (n) => {
+      const s = ['th', 'st', 'nd', 'rd'];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
+
+    const formatted = `${weekdays[d.getDay()]}, ${getOrdinal(day)} ${months[d.getMonth()]} ${year}`;
+    const txtInput = document.getElementById('inp_date');
+    if (txtInput) {
+      txtInput.value = formatted;
+      updateDigital();
+    }
+  }
+}
+
 function updateDigital() {
   const bride = document.getElementById('inp_bride').value || 'Bride';
   const groom = document.getElementById('inp_groom').value || 'Groom';
@@ -528,6 +984,53 @@ function liveUpdate() {
 }
 
 // Init
+selectPrintOption('with_print');
 switchPType('bride');
+
+/* ── INTERACTIVE HOVER & CLICK 5-STAR REVIEW PICKER ── */
+(function initStarPicker() {
+  const picker = document.getElementById('starRatingPicker');
+  const inp = document.getElementById('reviewRatingInput');
+  const hint = document.getElementById('starRatingHint');
+  if (!picker || !inp) return;
+
+  const labels = {
+    1: '1 / 5 — Needs Improvement',
+    2: '2 / 5 — Fair',
+    3: '3 / 5 — Good',
+    4: '4 / 5 — Very Good',
+    5: '5 / 5 — Loved it!'
+  };
+  const stars = Array.from(picker.querySelectorAll('.star-pick-btn'));
+
+  function paint(activeVal, hoverVal) {
+    const showVal = hoverVal || activeVal;
+    stars.forEach(btn => {
+      const v = parseInt(btn.dataset.val, 10);
+      btn.classList.toggle('filled', v <= showVal);
+      btn.classList.toggle('hovered', Boolean(hoverVal) && v <= hoverVal);
+      btn.setAttribute('aria-checked', String(v === activeVal));
+    });
+    if (hint) hint.textContent = labels[showVal] || '';
+  }
+
+  let current = Math.min(5, Math.max(1, parseInt(inp.value, 10) || 5));
+  inp.value = String(current);
+  paint(current, 0);
+
+  stars.forEach(btn => {
+    const val = parseInt(btn.dataset.val, 10);
+    btn.addEventListener('mouseenter', () => paint(current, val));
+    btn.addEventListener('focus', () => paint(current, val));
+    btn.addEventListener('click', () => {
+      current = val;
+      inp.value = String(current);
+      paint(current, 0);
+    });
+  });
+
+  picker.addEventListener('mouseleave', () => paint(current, 0));
+  picker.addEventListener('focusout', () => paint(current, 0));
+})();
 </script>
 {% endblock %}

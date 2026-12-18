@@ -1,13 +1,16 @@
-# Low-Level Design (LLD) Document — Arts By Graphic (Vows & Blooms)
-**System Name:** Wedding Card Marketplace & Dhananjay Printer Order System  
-**Version:** 1.0.0  
-**Target Audience:** Backend Developers, Full-Stack Engineers, Database Administrators  
+# Low-Level Design (LLD) Document — Arts By Graphic
+## Technical Implementation, Data Models, Services & Algorithms
+
+**System Name:** Arts By Graphic (Vows & Blooms Atelier)  
+**Version:** 2.0.0  
+**Framework:** Django 4.2+ (Python 3.8+), Three.js WebGL, SQLite3 / PostgreSQL  
+**Target Audience:** Backend Developers, Full-Stack Engineers, Database Administrators, QA  
 
 ---
 
 ## 1. Database Schema & Entity-Relationship Model
 
-### 1.1 Complete ER Diagram
+### 1.1 Complete ER Diagram (12 Models)
 
 ```mermaid
 erDiagram
@@ -16,6 +19,7 @@ erDiagram
     auth_user ||--o{ cards_order : "places"
     auth_user ||--o{ cards_review : "writes"
     auth_user ||--o{ cards_printercardorder : "submits"
+    auth_user ||--o{ cards_videoproject : "owns"
 
     cards_category ||--o{ cards_weddingcard : "categorizes"
     cards_weddingcard ||--o{ cards_customization : "customized into"
@@ -27,6 +31,9 @@ erDiagram
     cards_customization ||--o| cards_orderitem : "attached to"
 
     cards_order ||--|{ cards_orderitem : "contains"
+
+    cards_videotemplate ||--o{ cards_videoproject : "instantiates"
+    cards_videoproject ||--o{ cards_guestrsvp : "receives rsvps"
 
     cards_emailotp {
         int id PK
@@ -142,321 +149,242 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+
+    cards_videotemplate {
+        int id PK
+        string video_id UK
+        string title
+        string category
+        text description
+        decimal price
+        int total_duration
+        string thumbnail_url
+        string preview_url
+        json coordinates_json
+        boolean has_caricature
+        boolean is_featured
+        boolean is_active
+        datetime created_at
+    }
+
+    cards_videoproject {
+        int id PK
+        int user_id FK
+        int template_id FK
+        string bride_name
+        string groom_name
+        string wedding_date
+        string venue
+        string audio_track
+        string custom_faces_zip
+        string rendered_video
+        string status
+        datetime created_at
+        datetime updated_at
+    }
+
+    cards_guestrsvp {
+        int id PK
+        int project_id FK
+        string guest_name
+        string phone
+        string email
+        string attendance_status
+        int party_size
+        json events_attending
+        text wishes_message
+        datetime created_at
+    }
 ```
 
 ---
 
-## 2. Detailed Data Dictionary & Model Specifications
+## 2. Data Dictionary & Model Specifications
 
-### 2.1 Model: `Category`
-Represents cultural or thematic categories of invitations.
-- **Table Name:** `cards_category`
-- **Fields:**
-  - `id`: `BigAutoField`, Primary Key, Auto Increment.
-  - `name`: `CharField(max_length=100)`. Display name (e.g. "Hindu", "South Indian", "Muslim").
-  - `slug`: `SlugField(unique=True)`. URL identifier (e.g. `hindu`, `south-indian`).
-- **Meta Options:** `verbose_name_plural = 'Categories'`.
-
-### 2.2 Model: `WeddingCard`
-Core catalog stationery item.
-- **Table Name:** `cards_weddingcard`
-- **Fields:**
-  - `id`: `BigAutoField`, Primary Key.
-  - `name`: `CharField(max_length=200)`. Product title.
-  - `slug`: `SlugField(unique=True)`. Clean URL path slug.
-  - `category`: `ForeignKey(Category, on_delete=SET_NULL, null=True, related_name='cards')`.
-  - `description`: `TextField(blank=True)`. Rich textual details.
-  - `palette`: `CharField(max_length=20, choices=PALETTE_CHOICES, default='floral')`. Choices:
-    - `'floral'`: Blush Floral
-    - `'botanical'`: Forest Botanical
-    - `'gold'`: Midnight Gold
-    - `'minimal'`: Soft Minimal
-    - `'classic'`: Classic Purple
-    - `'rustic'`: Earthy Rustic
-  - `ornament`: `CharField(max_length=10, default='❦')`. Default motif character.
-  - `price`: `DecimalField(max_digits=8, decimal_places=2)`. Base unit price in ₹ (INR).
-  - `image`: `ImageField(upload_to='card_images/', blank=True, null=True)`.
-  - `is_featured`: `BooleanField(default=False)`. Prioritizes card in coverflow and homepage.
-  - `is_active`: `BooleanField(default=True)`. Soft-delete / availability toggle.
-  - `created_at`: `DateTimeField(auto_now_add=True)`.
-- **Computed Properties:**
-  - `average_rating`: Computes arithmetic mean of all related `Review` instances rounded to 1 decimal place (`round(sum(r.rating) / count, 1)`), or `0` if no reviews exist.
-  - `get_absolute_url()`: Returns `reverse('card_detail', kwargs={'slug': self.slug})`.
-
-### 2.3 Model: `Review`
-Customer ratings and testimonials.
-- **Table Name:** `cards_review`
-- **Fields:**
-  - `card`: `ForeignKey(WeddingCard, on_delete=CASCADE, related_name='reviews')`.
-  - `user`: `ForeignKey(User, on_delete=CASCADE)`.
-  - `rating`: `IntegerField(choices=[(1,1)..(5,5)])`. Star scale.
-  - `comment`: `TextField()`. User feedback.
-  - `created_at`: `DateTimeField(auto_now_add=True)`.
-- **Constraints:** `unique_together = ('card', 'user')` (prevents multiple reviews from the same user for a single card).
-
-### 2.4 Model: `Customization`
-Stores the customized personalization parameters for a wedding invitation card.
-- **Table Name:** `cards_customization`
-- **Fields:**
-  - `user`: `ForeignKey(User, on_delete=CASCADE, related_name='customizations')`.
-  - `card`: `ForeignKey(WeddingCard, on_delete=CASCADE, related_name='customizations')`.
-  - `bride_name`: `CharField(max_length=100)`.
-  - `groom_name`: `CharField(max_length=100)`.
-  - `wedding_date`: `CharField(max_length=100)`.
-  - `venue`: `CharField(max_length=200, blank=True)`.
-  - `font_choice`: `CharField(max_length=20, default='cormorant')`. Options: `'cormorant'`, `'jost'`, `'georgia'`.
-  - `card_style`: `CharField(max_length=20, default='portrait')`. Options: `'portrait'`, `'landscape'`, `'square'`.
-  - `palette`: `CharField(max_length=20, default='floral')`.
-  - `ornament`: `CharField(max_length=10, default='❦')`.
-  - `created_at`: `DateTimeField(auto_now_add=True)`.
-
-### 2.5 Model: `CartItem`
-Shopping cart line item before checkout.
-- **Table Name:** `cards_cartitem`
-- **Fields:**
-  - `user`: `ForeignKey(User, on_delete=CASCADE, related_name='cart_items')`.
-  - `card`: `ForeignKey(WeddingCard, on_delete=CASCADE)`.
-  - `customization`: `ForeignKey(Customization, on_delete=SET_NULL, null=True, blank=True)`.
-  - `quantity`: `PositiveIntegerField(default=1)`. (Validated to be ≥ 100 in view logic).
-  - `added_at`: `DateTimeField(auto_now_add=True)`.
-- **Computed Properties:**
-  - `subtotal`: `self.card.price * self.quantity`.
-
-### 2.6 Model: `Order` & `OrderItem`
-Finalized, immutable purchase records.
-- **Table Name:** `cards_order`
-  - `user`: `ForeignKey(User, on_delete=CASCADE, related_name='orders')`.
-  - `status`: `CharField(max_length=20, default='pending')`. Choices: `pending`, `confirmed`, `processing`, `delivered`, `cancelled`.
-  - `total`: `DecimalField(max_digits=10, decimal_places=2)`.
-  - `created_at`, `updated_at`: `DateTimeField`.
-- **Table Name:** `cards_orderitem`
-  - `order`: `ForeignKey(Order, on_delete=CASCADE, related_name='items')`.
-  - `card`: `ForeignKey(WeddingCard, on_delete=CASCADE)`.
-  - `customization`: `ForeignKey(Customization, on_delete=SET_NULL, null=True, blank=True)`.
-  - `quantity`: `PositiveIntegerField(default=1)`.
-  - `price`: `DecimalField(max_digits=8, decimal_places=2)`. Snapshotted unit price.
-  - `subtotal`: `self.price * self.quantity`.
-
-### 2.7 Model: `PrinterCardOrder`
-Specialized Hindi Devanagari matrimonial order record for Dhananjay Printers.
-- **Table Name:** `cards_printercardorder`
-- **Fields:**
-  - `user`: `ForeignKey(User, on_delete=CASCADE, null=True, blank=True)`. Optional link to registered account.
-  - `card_type`: `CharField(max_length=10)`. Choices: `bride` (लड़की का कार्ड), `groom` (लड़के का कार्ड).
-  - `status`: `CharField(max_length=20, default='pending')`. Choices: `pending`, `confirmed`, `printed`, `delivered`.
-  - **Primary Person:** `primary_name`, `primary_father_name`, `primary_dada_name` (optional), `primary_address`.
-  - **Secondary Person:** `secondary_name`, `secondary_father_name`, `secondary_address`.
-  - **Engagement (सगाई):** `sagaai_date`, `sagaai_time`, `sagaai_preetibhoj`.
-  - **Wedding (शादी):** `shaadi_date`.
-  - **Bride-Specific:** `barat_swagat`, `shaadi_preetibhoj`, `vivah_sthal`.
-  - **Groom-Specific:** `ghudchadi_time`, `barat_prasthan`, `barat_destination`, `reception_date`, `reception_preetibhoj`, `reception_sthal`.
-  - **Ritual & Family Attribution:** `extra_info`, `bal_aakanksha`, `phone`, `darshanaabhilashi`, `vineet`.
-  - `created_at`, `updated_at`: `DateTimeField`.
-- **Meta:** `ordering = ['-created_at']`.
-
-### 2.8 Model: `EmailOTP`
-Transient authentication challenge store.
-- **Table Name:** `cards_emailotp`
-- **Fields:**
-  - `email`: `EmailField(unique=True)`. Lowercase trimmed address.
-  - `otp`: `CharField(max_length=6)`. 6-digit random numeric code.
-  - `is_verified`: `BooleanField(default=False)`.
-  - `created_at`: `DateTimeField(auto_now_add=True)`.
-  - `expires_at`: `DateTimeField()`. Defaults to `created_at + 10 minutes`.
-- **Methods:**
-  - `is_expired()`: Returns `timezone.now() > self.expires_at`.
-  - `generate_otp(email)`: Class method generating 6 random digits via `random.choices(string.digits, k=6)` and upserting the record with a fresh 10-minute expiry window.
-
----
-
-## 3. Forms & Data Transfer Objects
-
-| Form Class | Bound Model | Validated Fields | Custom Logic & Widgets |
+### 2.1 `WeddingCard`
+| Column | Type | Constraints | Description |
 | :--- | :--- | :--- | :--- |
-| `CustomizationForm` | `Customization` | `bride_name`, `groom_name`, `wedding_date`, `venue`, `font_choice`, `card_style`, `palette`, `ornament` | `palette` and `ornament` mapped to `HiddenInput` (set via UI interaction); placeholder attributes injected. |
-| `ReviewForm` | `Review` | `rating`, `comment` | Rating drop-down 1 to 5; comment formatted as 3-row textarea. |
-| `UserRegistrationForm` | `User` | `username`, `password1`, `password2` | Extends Django's `UserCreationForm`. Strips email validation (email is enforced through session-backed OTP flow). Cleans up verbose Django password help text. |
-| `PrinterCardOrderForm` | `PrinterCardOrder` | 24 ritual, contact, and lineage fields | Dynamic input styling helper `_fi()`; `card_type` as hidden field; telephone input mask for `phone`. |
+| `id` | `BigAutoField` | PK, Auto | Unique card identifier. |
+| `name` | `CharField(200)` | Non-null | Name of the wedding card design. |
+| `slug` | `SlugField` | Unique, Index | URL-safe slug for routing. |
+| `category` | `ForeignKey(Category)` | Nullable, SET_NULL | Cultural / design category. |
+| `description` | `TextField` | Blank=True | Detailed specification (e.g. 350 GSM cotton paper, foil stamping). |
+| `palette` | `CharField(20)` | Choices: `floral`, `botanical`, `gold`, `minimal`, `classic`, `rustic` | Default aesthetic visual palette. |
+| `ornament` | `CharField(10)` | Default='❦' | Auspicious glyph/symbol (`🕉`, `🌸`, `👑`, `🏰`). |
+| `price` | `DecimalField(8, 2)` | Non-null | Price in INR (e.g. 149.00). |
+| `image` | `ImageField` | `upload_to='card_images/'`, Blank=True | Relative path to uploaded/scraped card image. |
+| `is_featured` | `BooleanField` | Default=False | Displayed in Hero 3D Carousel & Featured Grid. |
+| `is_active` | `BooleanField` | Default=True | Toggles visibility across site. |
+| `created_at` | `DateTimeField` | Auto-now-add | Timestamp of creation. |
+
+### 2.2 `VideoTemplate`
+| Column | Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `BigAutoField` | PK, Auto | Internal primary key. |
+| `video_id` | `CharField(64)` | Unique, Index | Unique video template identifier. |
+| `title` | `CharField(255)` | Non-null | Title of 9:16 vertical video invitation. |
+| `category` | `CharField(100)` | Index | Category (e.g. Royal Wedding, Floral, Haldi-Mehendi). |
+| `price` | `DecimalField(8, 2)` | Default=399.00 | Digital invitation license fee in INR. |
+| `total_duration` | `IntegerField` | Default=45 | Duration in seconds (typically 45–60s). |
+| `thumbnail_url` | `URLField` | Blank=True | CDN URL or relative path for thumbnail. |
+| `preview_url` | `URLField` | Blank=True | Embed/MP4 video stream URL. |
+| `coordinates_json` | `JSONField` | Default=dict | Coordinate graph for text scenes & face cutouts. |
+| `has_caricature` | `BooleanField` | Default=False | True if template supports AI caricature face swapping. |
+| `is_featured` | `BooleanField` | Default=False | Highlighted on home page video gallery. |
+
+### 2.3 `GuestRSVP`
+| Column | Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `BigAutoField` | PK, Auto | Primary key. |
+| `project` | `ForeignKey(VideoProject)` | Nullable, SET_NULL | Optional link to specific wedding project. |
+| `guest_name` | `CharField(200)` | Non-null | Full name of attending guest. |
+| `phone` | `CharField(20)` | Blank=True | Contact telephone / WhatsApp number. |
+| `email` | `EmailField` | Blank=True | Guest email address. |
+| `attendance_status`| `CharField(20)` | Choices: `attending`, `declined`, `tentative` | RSVP status. |
+| `party_size` | `PositiveIntegerField` | Clamped: 1 to 10 | Number of attendees in party. |
+| `events_attending` | `JSONField` | Default=list | List of ceremonies attending (e.g. Sangeet, Pheras). |
+| `wishes_message` | `TextField` | Blank=True | Personal congratulatory message to the couple. |
+| `created_at` | `DateTimeField` | Auto-now-add | Timestamp of RSVP submission. |
 
 ---
 
-## 4. View Controllers & Business Algorithms
+## 3. Core Services & Algorithmic Modules
 
-### 4.1 Authentication & 3-Step OTP Workflow
+### 3.1 Multi-Technique Scraper Service (`cards.services.card_scraper.WeddingCardScraper`)
 
-```mermaid
-stateDiagram-v2
-    [*] --> Step1_EmailSubmission: GET /register/step1/
-    Step1_EmailSubmission --> Step1_EmailSubmission: Invalid / Duplicate Email
-    Step1_EmailSubmission --> Step2_OTPVerification: POST Valid Email\n(Generate 6-digit OTP, send via Mailbuster)
-    
-    Step2_OTPVerification --> Step1_EmailSubmission: Expired OTP (>10 mins)
-    Step2_OTPVerification --> Step2_OTPVerification: Incorrect OTP
-    Step2_OTPVerification --> Step2_OTPVerification: GET /register/step2/resend/
-    Step2_OTPVerification --> Step3_PasswordSet: POST Valid OTP\n(Mark is_verified=True in session)
-
-    Step3_PasswordSet --> Step3_PasswordSet: Password mismatch / validation error
-    Step3_PasswordSet --> Home_Authenticated: POST Valid Credentials\n(Create User, Delete OTP record, Login)
-    Home_Authenticated --> [*]
-```
-
-#### Algorithm: `send_otp_email(email, otp_code)`
-1. Always log the generated OTP to stdout/console (`print(f"OTP for {email}: {otp_code}")`) for local developer convenience and zero-block debugging.
-2. Read `MAILBUSTER_API_KEY` from Django settings/environment.
-3. If no key is set:
-   - Call Django's native `send_mail` using `EMAIL_BACKEND` (which points to console in dev mode) and exit gracefully.
-4. If key is present:
-   - Construct styled HTML payload with dark brand card styling and spaced 42px monospace OTP display.
-   - Dispatch `requests.post("https://api.mailbuster.io/api/send-email", json=payload, timeout=10)`.
-   - Wrap in `try/except requests.exceptions.RequestException` to ensure network issues never throw 500 errors to the client.
-
-#### Algorithm: `register_step3(request)`
-1. Read `email = request.session.get('otp_verified_email')`. If absent, redirect to Step 1.
-2. On `POST`:
-   - Bind `form = UserRegistrationForm(request.POST)`.
-   - If `form.is_valid()`:
-     - `user = form.save(commit=False)`
-     - Assign `user.email = email` and `user.is_active = True`.
-     - Save user instance (hashes password via PBKDF2).
-     - Clean up: `EmailOTP.objects.filter(email=email).delete()`.
-     - Purge session keys: `pending_email` and `otp_verified_email`.
-     - Authenticate against user database and call `login(request, auth_user)`.
-     - Redirect to home with welcome flash message.
-
----
-
-### 4.2 Marketplace Search & Filter Controller (`marketplace(request)`)
-
-```mermaid
-flowchart TD
-    Req[Incoming HTTP Request] --> ParseParams[Extract: category, palette, q, sort]
-    ParseParams --> BaseQuery[WeddingCard.objects.filter is_active=True]
-    
-    BaseQuery --> CheckCat{category_slug present?}
-    CheckCat -- Yes --> FilterCat[cards.filter category__slug=category_slug]
-    CheckCat -- No --> CheckPal
-    FilterCat --> CheckPal{palette present?}
-    
-    CheckPal -- Yes --> FilterPal[cards.filter palette=palette]
-    CheckPal -- No --> CheckSearch
-    FilterPal --> CheckSearch{q search query present?}
-    
-    CheckSearch -- Yes --> FilterSearch[cards.filter Q name__icontains | Q description__icontains]
-    CheckSearch -- No --> CheckSort
-    FilterSearch --> CheckSort{sort parameter?}
-    
-    CheckSort -- price_asc --> OrderPriceAsc[cards.order_by price]
-    CheckSort -- price_desc --> OrderPriceDesc[cards.order_by -price]
-    CheckSort -- popular --> OrderPopular[cards.order_by -reviews__rating]
-    CheckSort -- default / newest --> OrderNewest[cards.order_by -created_at]
-    
-    OrderPriceAsc --> Render[Render cards/marketplace.html]
-    OrderPriceDesc --> Render
-    OrderPopular --> Render
-    OrderNewest --> Render
-```
-
----
-
-### 4.3 Navigational Autocomplete API (`search_api(request)`)
-- **Route:** `/search-suggestions/`
-- **Method:** `GET`
-- **Query Parameter:** `q` (string)
-- **Execution:**
-  1. Strip whitespace: `q = request.GET.get('q', '').strip()`.
-  2. Guard clause: If `len(q) < 2`, return immediate `JsonResponse({'results': []})`.
-  3. Query:
-     ```python
-     WeddingCard.objects.filter(is_active=True).filter(
-         Q(name__icontains=q) | Q(description__icontains=q) | Q(category__name__icontains=q)
-     ).select_related('category')[:8]
-     ```
-  4. Serialize into lightweight JSON array containing `id`, `name`, `slug`, `ornament`, `palette`, `price`, `category`, and `image` URL.
-
----
-
-### 4.4 Customizer & Cart Bridge Controller (`customize_card(request, slug)`)
-1. Fetch target card: `get_object_or_404(WeddingCard, slug=slug, is_active=True)`.
-2. On `POST`:
-   - Validate `CustomizationForm`.
-   - Save customization linked to `request.user` and `card`.
-   - Read `quantity = int(request.POST.get('quantity', 100))`.
-   - **Business Constraint:** Enforce `if qty < 100: qty = 100`.
-   - Execute `CartItem.objects.get_or_create(user=request.user, card=card, customization=custom, defaults={'quantity': qty})`.
-   - If item already existed, update quantity to new batch count.
-   - Redirect to `cart`.
-
----
-
-### 4.5 Checkout Controller (`checkout(request)`)
-1. Fetch user's cart: `CartItem.objects.filter(user=request.user).select_related('card', 'customization')`.
-2. If cart is empty: Redirect to `cart` with warning message.
-3. Validate and enforce minimum 100 units on all items:
-   ```python
-   for item in items:
-       if item.quantity < 100:
-           item.quantity = 100
-           item.save()
-   ```
-4. Compute total: `sum(item.subtotal for item in items)`.
-5. On `POST`:
-   - Create `order = Order.objects.create(user=request.user, total=total, status='confirmed')`.
-   - Iterate items and create corresponding `OrderItem` records with frozen price.
-   - Delete all items from user's active cart: `items.delete()`.
-   - Redirect to `order_detail` with `order.pk`.
-
----
-
-### 4.6 Staff Merchant Collection Management (`admin_upload_collection(request)`)
-Protected by `@staff_member_required`.
-Handles rapid multi-action dispatching via `request.POST.get('action')`:
-- `add_card`: Validates title, auto-generates unique slug using `slugify(name)` with incrementing counter collision avoidance (`slug-1`, `slug-2`), handles multipart file uploads (`request.FILES.get('image')`), and persists new card.
-- `add_category`: Creates new category with slugified name.
-- `toggle_card`: Inverts `card.is_active` boolean flag.
-- `toggle_featured`: Inverts `card.is_featured` boolean flag.
-- `delete_card`: Deletes card record and its associated image from disk.
-
----
-
-## 5. Context Processors & Global Template Variables
-
-### `cards.context_processors.cart_count`
-Registered in `settings.TEMPLATES[0]['OPTIONS']['context_processors']`.
 ```python
-def cart_count(request):
-    if request.user.is_authenticated:
-        count = CartItem.objects.filter(user=request.user).count()
-    else:
-        count = 0
-    return {'cart_count': count}
+class WeddingCardScraper:
+    """
+    Multi-Technique Web Scraper & Metadata Extractor for Wedding Cards.
+    """
+    def scrape_with_beautifulsoup(self, url, limit=10):
+        # 1. Sends HTTP GET with browser-mimicking User-Agent
+        # 2. Parses DOM using BeautifulSoup (soup.select('li.gallerybox'))
+        # 3. Extracts <img>, captions, and traverses thumbnail URLs to full-res original
+        ...
+
+    def scrape_via_wikimedia_api(self, queries=None, limit=12):
+        # 1. Queries https://commons.wikimedia.org/w/api.php?action=query&generator=search
+        # 2. Fetches imageinfo (url, width, height, mime)
+        # 3. Formats titles and retrieves high-res JPG/PNG streams
+        ...
+
+    def download_and_process_image(self, url, target_filename, fallback_local_file=None):
+        # 1. Downloads image stream with 12s timeout
+        # 2. Uses PIL to convert mode to RGB (handles RGBA/P/LA)
+        # 3. Saves optimized JPEG into media/card_images/
+        ...
+
+    def sync_cards_to_database(self, card_specs):
+        # 1. Ensures Category records exist (Royal Luxury, Floral Garden, etc.)
+        # 2. Upserts WeddingCard models with slugs, specs, and prices
+        # 3. Binds downloaded image to card.image ImageField
+        ...
 ```
-Injects `{{ cart_count }}` globally into all template renders (used to dynamically badge the navbar cart icon across the site).
+
+### 3.2 3D WebGL Folio Procedural Texture Algorithms
+
+Located in `templates/cards/home.html` (lines 4220–4540):
+1. **`buildFrontCoverTexture()`**:
+   - Canvas resolution: 1024×1440 pixels.
+   - Radial gradient: `#5f0823` &rarr; `#420316` &rarr; `#1e010a` (Deep Royal Velvet Crimson).
+   - 24K Gold foil hot-stamped outer border: `ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 12;`.
+   - Corner filigrees (`❦`), embossed Ganesha shlok `॥ श्री गणेशाय नमः ॥`, monogram medallion `A & G`, couple names in radiant white & gold calligraphy, and 3D wax seal (`卐`).
+2. **`buildInsideLeftTexture()`**:
+   - Sacred Ganesha Mangal Shlok: `॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ॥`.
+   - Divine blessing, love quote, family invitation lineage, and golden Kalash insignia.
+3. **`buildInsideRightTexture()`**:
+   - Header: `॥ शुभ विवाह ॥` in glowing gold foil.
+   - Couple names: `Ananya Sharma & Vikramaditya Rathore`.
+   - Semi-translucent glass container (`rgba(28, 4, 11, 0.75)`) displaying 4-tier ceremony itinerary (Baraat, Jaimala, Pheras, Dinner).
+   - Venue & RSVP phone line.
+4. **Hinge Kinematics Controller**:
+   - Base leaf at `x = cardW / 2, y = 0, z = 0`.
+   - Hinge group pivot at spine `x = 0, z = cardT / 2`.
+   - Front cover swings to `targetHingeAngle = -168° * (Math.PI / 180)` with cubic smoothing: `currentHingeAngle += (targetHingeAngle - currentHingeAngle) * 0.08`.
+   - Center compensation: `targetGroupX = isOpen ? 0 : -cardW / 2`.
 
 ---
 
-## 6. Management Commands (`seed_cards.py`)
-- **Invocation:** `python manage.py seed_cards`
-- **Logic:**
-  1. Deletes obsolete legacy categories.
-  2. Seeds 9 standard Indian cultural categories: `Hindu`, `South Indian`, `Muslim`, `Christian`, `Marathi`, `Bengali`, `Sikh`, `Rajasthani`, `Generic`.
-  3. Iterates `SAMPLE_CARDS` dataset (18 predefined cards) with localized ornaments (`🕉`, `🌸`, `✦`, `✝`, `🌾`, `☬`, `🏰`), visual palettes, and pricing.
-  4. Upserts records without duplicating existing slugs.
+## 4. API Endpoints & Request / Response Formats
+
+### 4.1 RSVP Submission API (`POST /api/rsvp/submit/`)
+* **Accepts**: `application/json` or `application/x-www-form-urlencoded`.
+* **Payload**:
+  ```json
+  {
+    "guest_name": "Aman Varma",
+    "phone": "9876543210",
+    "email": "aman@example.com",
+    "attendance_status": "attending",
+    "party_size": 2,
+    "events_attending": ["Sangeet", "Pheras"],
+    "wishes_message": "Congratulations to the happy couple!"
+  }
+  ```
+* **Response (HTTP 200 OK)**:
+  ```json
+  {
+    "status": "success",
+    "message": "Thank you for celebrating with us! Your RSVP has been confirmed.",
+    "rsvp_id": 104,
+    "guest_name": "Aman Varma",
+    "party_size": 2
+  }
+  ```
+* **Validation Rules**:
+  - `guest_name` is mandatory (returns HTTP 400 if blank).
+  - `party_size` is clamped between 1 and 10.
+  - Rejects non-POST methods with HTTP 405 Method Not Allowed.
+
+### 4.2 Instant Quote & Enquiry API (`POST /contact/`)
+* **Endpoint**: `/contact/`
+* **Supported Protocols**:
+  - Asynchronous AJAX: Request header `X-Requested-With: XMLHttpRequest` or POST parameter `ajax: 1`.
+  - Standard HTML Form POST (redirect with Django messages).
+* **Payload Format**:
+  ```json
+  {
+    "name": "Ananya Sharma",
+    "phone": "+91 98765 43210",
+    "email": "ananya@example.com",
+    "wedding_date": "2026-12-18",
+    "invitation_type": "Bespoke Royal Suite (Physical + 9:16 Video)",
+    "quantity": "250-500",
+    "message": "Interested in deep velvet crimson with 24K gold foil stamping and matching WhatsApp video invite."
+  }
+  ```
+* **Success Response (HTTP 200 OK)**:
+  ```json
+  {
+    "success": true,
+    "message": "Thank you Ananya Sharma! Your enquiry for Bespoke Royal Suite (Physical + 9:16 Video) has been received. Our master designers will call or WhatsApp you at +91 98765 43210 within 24 hours."
+  }
+  ```
+* **Failure Response (HTTP 400 Bad Request)**:
+  ```json
+  {
+    "success": false,
+    "error": "Please fill in your name, phone number, and wedding enquiry message."
+  }
+  ```
+* **Backend Processing Rules**:
+  1. Validates that `name`, `phone`, and `message` are non-empty after string trimming.
+  2. Assembles plain-text `enquiry_summary` including estimated quantity, wedding date, and requested invitation suite.
+  3. Dispatches asynchronous email notification to atelier desk (`DEFAULT_FROM_EMAIL`) via `django.core.mail.send_mail`.
+  4. Returns JSON for AJAX clients or redirects to `next_url` / `/contact/` with flash toast for traditional form submissions.
 
 ---
 
-## 7. Security & Session Integrity Architecture
+## 5. Security Architecture & Controls
 
-1. **CSRF Protection**: Standard Django `{% csrf_token %}` injection on all state-altering forms; `CSRF_TRUSTED_ORIGINS` configured for production domains and local development.
-2. **Access Control**:
-   - Customer-level routes protected by `@login_required`.
-   - Order access checked: `if order.user and order.user != request.user and not request.user.is_staff: return redirect(...)`.
-   - Admin routes strictly protected by `@staff_member_required`.
-3. **Session Cookie Security**:
-   - `SESSION_COOKIE_AGE = 86400 * 7` (7 days duration).
-   - `SESSION_COOKIE_HTTPONLY = True` (prevents XSS cookie theft).
-   - `SESSION_SAVE_EVERY_REQUEST = True` (keeps sessions alive during active user interaction).
-4. **Custom Error Handlers**:
-   - `handler403 = 'cards.views.custom_403'`
-   - `handler404 = 'cards.views.custom_404'`
-   - Branded aesthetic 403 and 404 pages maintaining site theme without leaking stack traces.
-
+1. **Anti-CSRF Tokens**: All form submissions (POST) require `{% csrf_token %}`; AJAX calls extract `csrftoken` from cookie header.
+2. **SQL Injection Defense**: 100% parameterization via Django ORM; zero raw string SQL interpolation.
+3. **Session Hardening**:
+   - `SESSION_COOKIE_HTTPONLY = True` (prevents JavaScript cookie exfiltration).
+   - `SESSION_COOKIE_AGE = 604800` (7 days duration).
+   - `SESSION_SAVE_EVERY_REQUEST = True`.
+4. **Email OTP Cryptography**:
+   - 6-digit integer string generated via Python `secrets.randbelow(900000) + 100000`.
+   - Bound to email address with 10-minute expiration timestamp (`timezone.now() + timedelta(minutes=10)`).
+   - Flag `is_verified` prevents replay attacks.

@@ -1,0 +1,363 @@
+import json
+from decimal import Decimal
+from django.contrib.auth.models import User
+from django.test import Client, TestCase
+from django.urls import reverse
+
+from cards.models import Category, WeddingCard
+from digital_videos.models import VideoTemplate
+
+
+class CoreStorefrontViewsTests(TestCase):
+    """Test suite for shared storefront views (home, about, contact, design_system)."""
+
+    def setUp(self):
+        self.client = Client()
+        self.cat1 = Category.objects.create(name="Royal Floral", slug="royal-floral")
+        self.cat2 = Category.objects.create(name="Modern Botanical", slug="modern-botanical")
+
+        self.card1 = WeddingCard.objects.create(
+            name="Imperial Gold Leaf",
+            slug="imperial-gold-leaf",
+            category=self.cat1,
+            description="Lavish gold borders with rose motifs",
+            palette="gold",
+            price=Decimal("40.00"),
+            is_featured=True,
+            is_active=True,
+        )
+        self.card2 = WeddingCard.objects.create(
+            name="Forest Elegance",
+            slug="forest-elegance",
+            category=self.cat2,
+            description="Green leaves with rustic accents",
+            palette="botanical",
+            price=Decimal("25.00"),
+            is_featured=False,
+            is_active=True,
+        )
+        self.inactive_card = WeddingCard.objects.create(
+            name="Archived Card",
+            slug="archived-card",
+            category=self.cat1,
+            price=Decimal("30.00"),
+            is_active=False,
+        )
+        self.video_template = VideoTemplate.objects.create(
+            video_id=201,
+            title="Cinematic Golden Mandap",
+            category="Luxury",
+            description="Grand cinematic mandap scene",
+            price=Decimal("599.00"),
+            raw_json={"clips": [{"clipId": 1, "clipDuration": 10}]},
+            is_active=True,
+        )
+
+    def test_home_view(self):
+        """Home view should return HTTP 200, use core/home.html, and pass featured cards and categories."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/home.html")
+        self.assertIn("featured_cards", response.context)
+        self.assertIn("categories", response.context)
+        self.assertIn("total_cards", response.context)
+        self.assertEqual(response.context["total_cards"], 2)
+
+    def test_home_modern_3d_carousel_rendering(self):
+        """Home view renders the Modern 3D Luxury Invitation Carousel container and interactive elements."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("carousel_cards", response.context)
+        self.assertEqual(len(response.context["carousel_cards"]), 2)
+
+        content = response.content.decode("utf-8")
+        self.assertIn('id="modern3dStage"', content)
+        self.assertIn('id="m3dTrack"', content)
+        self.assertIn('class="m3d-card is-active"', content)
+        self.assertIn('data-title="Imperial Gold Leaf"', content)
+        self.assertIn('data-price="₹40.00"', content)
+        self.assertIn('id="m3dPrev"', content)
+        self.assertIn('id="m3dNext"', content)
+
+    def test_white_auramorphic_and_theme_toggle_elements(self):
+        """Base and Home views contain White Auramorphic default theme, Anti-FOUT script, and theme toggles."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn("abg_theme", content)
+        self.assertIn('data-theme="light"', content)
+        self.assertIn('data-theme="dark"', content)
+        self.assertIn('id="themeToggleBtn"', content)
+        self.assertIn('id="mobileThemeToggleBtn"', content)
+        self.assertIn("toggleGlobalTheme()", content)
+
+    def test_home_section1_3d_carousel_open_card_and_categories(self):
+        """Home Section 1 features 3D Category filters, physical envelope flap, and open-card 3D folio modal."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn('id="m3dCatFilterBar"', content)
+        self.assertIn('data-filter="all"', content)
+        self.assertIn('data-filter="Royal Luxury"', content)
+        self.assertIn('class="m3d-env-flap"', content)
+        self.assertIn('m3d-open-card-btn', content)
+        self.assertIn('id="m3dOpenActiveBtn"', content)
+        self.assertIn('id="m3dFolioModal"', content)
+        self.assertIn('m3d-unfolding-book', content)
+        self.assertIn('m3d-folio-left-wing', content)
+        self.assertIn('m3d-folio-right-wing', content)
+        self.assertIn('id="folioCoupleNames"', content)
+        self.assertIn('id="folioCustomizeBtn"', content)
+
+    def test_home_section2_video_invitation_templates_gallery(self):
+        """Home Section 2 features the 9:16 Video Invitation Templates Gallery and Preview Modal."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("video_templates", response.context)
+        content = response.content.decode("utf-8")
+
+        self.assertIn('id="videoGallery"', content)
+        self.assertIn('id="videoCatFilters"', content)
+        self.assertIn('id="videoCardsGrid"', content)
+        self.assertIn('id="videoPreviewModal"', content)
+        self.assertIn('id="modalVideoPlayer"', content)
+        self.assertIn('id="modalCustomizeLink"', content)
+        self.assertIn("openVideoPreviewModal", content)
+
+    def test_fresh_white_and_pink_theme_tokens_and_poppins_font(self):
+        """Home page loads the Poppins font, Three.js 3D WebGL script, and Fresh White & Pink theme tokens."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn("family=Poppins", content)
+        self.assertIn("three.min.js", content)
+        self.assertIn("--pink-primary: #ec4899;", content)
+        self.assertIn("--pink-light: #fbcfe8;", content)
+        self.assertIn("--pink-soft: #fdf2f8;", content)
+        self.assertIn("--pink-deep: #be185d;", content)
+        self.assertIn("--pink-glow:", content)
+
+    def test_landing_page_split_hero_and_3d_model_composition(self):
+        """Landing page features the 2022 gradient reference split-hero layout and interactive Three.js 3D model."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn('id="heroSplitGrid"', content)
+        self.assertIn('class="hero-content-col"', content)
+        self.assertIn('class="hero-3d-col"', content)
+        self.assertNotIn("NEW ROYAL COLLECTION", content)
+        self.assertNotIn("FRESH WHITE & ROSE GOLD PALETTE", content)
+        self.assertNotIn('class="hero-trust-row"', content)
+        self.assertNotIn("10,000+ Couples", content)
+        self.assertIn('class="pink-gradient-text"', content)
+
+        self.assertIn('id="heroBrowseCollectionBtn"', content)
+        self.assertIn('id="heroWatchVideoBtn"', content)
+        self.assertIn("hbtn-split-primary", content)
+        self.assertIn("hbtn-split-video", content)
+        self.assertIn("hbtn-sec-pill", content)
+
+        self.assertIn('id="hero3dContainer"', content)
+        self.assertIn('id="hero3dCanvas"', content)
+        self.assertIn('id="h3dOpenCardBtn"', content)
+        self.assertIn('id="h3dResetBtn"', content)
+        self.assertIn('id="h3dToggleBtn"', content)
+        self.assertIn('id="h3dOrbitBtn"', content)
+        self.assertNotIn("✦ Click Card to Open in 3D", content)
+        self.assertIn("initHero3DWebGL", content)
+        self.assertIn("toggleCardOpen", content)
+        self.assertIn("buildFrontCoverTexture", content)
+        self.assertIn("buildInsideLeftTexture", content)
+        self.assertIn("buildInsideRightTexture", content)
+        self.assertIn("hingeGroup", content)
+
+    def test_all_buttons_match_fresh_white_and_pink_theme(self):
+        """All buttons across navigation, hero, 3D carousel, video gallery, and forms match the fresh white & pink theme."""
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn(".btn-crimson,", content)
+        self.assertIn(".btn-primary", content)
+        self.assertIn("linear-gradient(135deg, #ec4899 0%, #db2777 45%, #be185d 100%)", content)
+        self.assertIn(".btn-register", content)
+        self.assertIn(".btn-outline", content)
+        self.assertIn(".m3d-cat-pill:hover, .m3d-cat-pill.active", content)
+        self.assertIn(".m3d-open-card-btn", content)
+        self.assertIn(".m3d-dot.active", content)
+        self.assertIn("linear-gradient(135deg, #f472b6, #ec4899)", content)
+        self.assertIn(".vcat-pill:hover, .vcat-pill.active", content)
+        self.assertIn(".btn-video-preview", content)
+        self.assertIn(".btn-video-studio", content)
+        self.assertIn(".video-play-disc", content)
+        self.assertIn("hbtn-split-primary", content)
+        self.assertIn("hbtn-split-video", content)
+        self.assertIn("h3d-primary-btn", content)
+
+    def test_design_system_view(self):
+        """design_system showcase view should return HTTP 200."""
+        response = self.client.get(reverse("design_system"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "core/design_system.html")
+
+    def test_home_calendar_picker(self):
+        """Home live studio exposes calendar picker."""
+        h_res = self.client.get(reverse("home"))
+        self.assertEqual(h_res.status_code, 200)
+        self.assertContains(h_res, 'id="homeCalendarPicker"')
+        self.assertContains(h_res, 'openHomeCalendarPicker()')
+
+
+class RedRoseLoaderAndThemeButtonsTests(TestCase):
+    """Test suite ensuring Red Rose preloader and theme-matched buttons render properly."""
+
+    def test_rose_loader_elements_present_in_base_and_home(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn('id="pageRoseLoader"', content)
+        self.assertIn('class="rose-loader-overlay"', content)
+        self.assertIn('class="rose-blossom-svg"', content)
+        self.assertIn('roseVelvetGrad1', content)
+        self.assertIn('rose-floating-petals-bg', content)
+        self.assertIn("window.showRoseLoader", content)
+        self.assertIn("window.hideRoseLoader", content)
+
+    def test_hero_buttons_and_theme_classes(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn("hero-primary-btns", content)
+        self.assertIn("hbtn-split-primary", content)
+        self.assertIn("hbtn-split-video", content)
+        self.assertIn("✦ BROWSE COLLECTION", content)
+        self.assertIn("WATCH VIDEO INVITES", content)
+        self.assertIn("hero-secondary-pills", content)
+        self.assertIn("hbtn-sec-pill", content)
+        self.assertIn("hbtn-sec-pill-cta", content)
+        self.assertNotIn("🍱 Bento Itinerary", content)
+        self.assertIn("✦ Explore Collections", content)
+        self.assertNotIn("🎨 Design System", content)
+
+    def test_reciprocal_3d_card_textures(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn("buildFrontCoverTexture", content)
+        self.assertIn("buildInsideLeftTexture", content)
+        self.assertIn("buildInsideRightTexture", content)
+        self.assertIn("buildBackCoverTexture", content)
+        self.assertIn("#5f0823", content)
+        self.assertIn("#ffd700", content)
+        self.assertIn("CLICK CARD TO OPEN IN 3D", content)
+        self.assertIn("॥ श्री गणेशाय नमः ॥", content)
+        self.assertIn("॥ शुभ विवाह ॥", content)
+
+    def test_home_hides_card_carousel_and_shows_price_tiers(self):
+        WeddingCard.objects.create(name="Budget Card 10", slug="budget-10", price=Decimal("10.00"), is_active=True)
+        WeddingCard.objects.create(name="Classic Card 50", slug="classic-50", price=Decimal("50.00"), is_active=True)
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+
+        self.assertIn('id="modern3dStage" style="display:none;" aria-hidden="true"', content)
+        self.assertIn('class="hero-3d-controls-overlay" style="display:none;" aria-hidden="true"', content)
+        self.assertIn('id="hero3dBottomCaption"', content)
+        self.assertIn('id="priceTierSection"', content)
+        self.assertIn('id="priceFilterPills"', content)
+        self.assertIn('id="pricePreviewGrid"', content)
+        self.assertIn("Under ₹10 Cards", content)
+        self.assertIn("₹11 – ₹50 Cards", content)
+        self.assertIn("₹51 – ₹100 Cards", content)
+        self.assertIn("₹100 &amp; More", content)
+        counts = response.context["price_tier_counts"]
+        self.assertEqual(counts["tier_10"], 1)
+        self.assertEqual(counts["tier_50"], 1)
+
+    def test_global_scroll_animation_and_progress_bar_present(self):
+        for route_name in ("home", "about", "contact", "marketplace"):
+            response = self.client.get(reverse(route_name))
+            self.assertEqual(response.status_code, 200)
+            content = response.content.decode("utf-8")
+
+            self.assertIn('id="scrollProgressBar"', content)
+            self.assertIn('id="scrollAuraCanvas"', content)
+            self.assertIn('id="scrollTopBtn"', content)
+            self.assertIn("updateScrollEffects", content)
+            self.assertIn("initScrollAuraCanvas", content)
+            self.assertIn("initKineticHeadings", content)
+            self.assertIn("kinetic-heading", content)
+            self.assertIn("sec-glide", content)
+            self.assertIn("secSeamSweep", content)
+            self.assertIn("getSeamProximity", content)
+            self.assertIn("sec-wave-handoff", content)
+            self.assertIn("sec-bg-tween", content)
+            self.assertIn("sec-curtain-hero", content)
+            self.assertIn("injectSectionWaveHandoffs", content)
+            self.assertIn("masterFrame", content)
+            self.assertIn("SCROLL_CONFIG", content)
+            self.assertIn("--scroll-overshoot-ease", content)
+            self.assertIn("magnetic-cta", content)
+            self.assertIn("data-speed", content)
+            self.assertIn("IntersectionObserver", content)
+            self.assertNotIn("water-drop-bridge", content)
+            if route_name == "home":
+                self.assertIn('data-speed="0.18"', content)
+                self.assertIn('data-speed="0.08"', content)
+                self.assertIn("scroll-deco-shape", content)
+                self.assertIn("--sec-wave-fill", content)
+
+
+class InstantQuoteAndContactTests(TestCase):
+    """Tests for Instant Quote and Contact View (FR-11)."""
+
+    def setUp(self):
+        self.client = Client()
+        self.contact_url = reverse('contact')
+
+    def test_contact_page_renders_successfully(self):
+        response = self.client.get(self.contact_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/contact.html')
+
+    def test_ajax_quote_submission_success(self):
+        payload = {
+            'name': 'Ananya Sharma',
+            'phone': '+91 98765 43210',
+            'email': 'ananya@example.com',
+            'wedding_date': '2026-12-18',
+            'invitation_type': 'Hybrid Package',
+            'quantity': '250-500',
+            'message': 'Interested in bespoke royal velvet folios with matching WhatsApp video.',
+            'ajax': '1',
+        }
+        response = self.client.post(self.contact_url, payload, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.content.decode('utf-8'))
+        self.assertTrue(data.get('success'))
+        self.assertIn('Ananya Sharma', data.get('message', ''))
+
+    def test_ajax_quote_submission_missing_required_fields(self):
+        payload = {'name': '', 'phone': '', 'message': '', 'ajax': '1'}
+        response = self.client.post(self.contact_url, payload, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(response.status_code, 400)
+        data = json.loads(response.content.decode('utf-8'))
+        self.assertFalse(data.get('success'))
+        self.assertIn('error', data)
+
+    def test_standard_post_quote_submission_redirects(self):
+        payload = {
+            'name': 'Vikram Rathore',
+            'phone': '9876543210',
+            'message': 'Need physical boxed cards for 400 guests.',
+        }
+        response = self.client.post(self.contact_url, payload)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, self.contact_url)
